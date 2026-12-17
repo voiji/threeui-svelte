@@ -1,3 +1,53 @@
+<script lang="ts">
+	import type { NewsletterFooterSectionProps } from '../dom/section-elements/types.js';
+
+	// SectionElements.tsx:74-105, with the SectionButton markup of :27-34 and the EnvelopeIcon
+	// markup of :65-72 inline.
+	let { class: className, ...rest }: NewsletterFooterSectionProps = $props();
+
+	let subscribed = $state(false);
+
+	// SectionElements.tsx:77-80. The browser checks the required email field before it sends
+	// the submit event, as in React.
+	function submit(event: SubmitEvent) {
+		event.preventDefault();
+		subscribed = true;
+	}
+</script>
+
+<footer {...rest} class={['section-element', 'section-element--newsletter-footer', className]}>
+	<div class="newsletter-footer__row">
+		<div class="newsletter-footer__brand">
+			<span class="newsletter-footer__mark" aria-label="Section marker"><span>01</span></span>
+			<p>A monthly edit of thoughtful interfaces,<br />practical patterns, and new experiments.</p>
+		</div>
+		<form
+			class={['newsletter-footer__form', subscribed && 'is-success']}
+			aria-label="Join the monthly design notes"
+			onsubmit={submit}
+		>
+			<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M20.5 9.55v4.9c0 1.56 0 2.34-.3 2.94a2.75 2.75 0 0 1-1.21 1.21c-.6.3-1.38.3-2.94.3h-8.1c-1.56 0-2.34 0-2.94-.3a2.75 2.75 0 0 1-1.21-1.21c-.3-.6-.3-1.38-.3-2.94v-4.9c0-1.56 0-2.34.3-2.94A2.75 2.75 0 0 1 5.01 5.4c.6-.3 1.38-.3 2.94-.3h8.1c1.56 0 2.34 0 2.94.3a2.75 2.75 0 0 1 1.21 1.21c.3.6.3 1.38.3 2.94Z" />
+				<path d="m3.55 6 6.61 5.14a3 3 0 0 0 3.68 0L20.45 6" fill="none" />
+			</svg>
+			<input aria-label="Email address" type="email" placeholder="Email for monthly notes" required />
+			<button class={['section-button', 'newsletter-footer__button']} type="submit">
+				<span class="section-button__title">{subscribed ? "You're subscribed" : 'Join the list'}</span>
+				<span class="section-button__circle" aria-hidden="true"></span>
+			</button>
+			<span class="newsletter-footer__ring" aria-hidden="true"></span>
+		</form>
+	</div>
+	<div class="newsletter-footer__wordmark" aria-label="Stay curious">STAY CURIOUS</div>
+	<div class="newsletter-footer__legal">
+		<span>© 2026. Built for thoughtful work.</span>
+		<a href="#privacy">Privacy</a>
+		<a href="#terms">Terms</a>
+		<a href="#contact">Contact</a>
+	</div>
+</footer>
+
+<style>
 .section-element,
 .section-element *,
 .section-element *::before,
@@ -126,238 +176,6 @@
   50% { transform: translate(0) rotate(180deg); }
   75% { transform: translateX(30px) rotate(270deg); }
   100% { transform: translate(0) rotate(360deg); }
-}
-
-.section-label {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 28px;
-  padding: 2px 16px 0;
-  overflow: hidden;
-  border-radius: 16px;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.65;
-  text-transform: uppercase;
-}
-
-.section-label::before,
-.section-label::after {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  content: "";
-}
-
-.section-label::before {
-  z-index: 3;
-  inset: 1.5px;
-  background: #0a0a0a;
-}
-
-.section-label::after {
-  z-index: 2;
-  border: 1.5px solid rgba(255, 255, 255, 0.05);
-  opacity: 0.25;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(170deg, #000, transparent 50%);
-  mask-image: linear-gradient(170deg, #000, transparent 50%);
-}
-
-.section-label__title {
-  position: relative;
-  z-index: 4;
-  opacity: 0.8;
-}
-
-.section-label__circle {
-  position: absolute;
-  z-index: 1;
-  top: calc(50% - 100px);
-  left: calc(50% - 100px);
-  width: 200px;
-  height: 200px;
-}
-
-.section-label__circle::before {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(from 180deg at 50% 51%, rgba(255, 255, 255, 0.012) 330deg, #fff 360deg);
-  filter: blur(15px);
-  animation: section-button-circle 3.6s linear infinite;
-  content: "";
-}
-
-.section-element--glass-button {
-  display: grid;
-  place-items: center;
-}
-
-.section-element--glass-button::before {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(62cqw, 440px);
-  height: min(50cqh, 240px);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.02);
-  filter: blur(54px);
-  transform: translate(-50%, -50%);
-  content: "";
-}
-
-.section-element--glass-button .section-button {
-  width: clamp(144px, 23cqw, 288px);
-  height: clamp(52px, 8.3cqw, 104px);
-  border-radius: 999px;
-  font-size: clamp(14px, 2.25cqw, 28px);
-}
-
-/* ---------------------------------------------------------------- *
-   Dark Glass on paper
-
-   The same material read on the other ground, and scoped to this one
-   composition so every other section keeps the dark stage it was drawn
-   on. Each authored layer keeps its geometry, mask, and timing; only its
-   direction flips — the body goes from smoked to frosted, and the two
-   white highlights (the revolving conic and the hover pool) become the
-   shade that white cast on charcoal, since white on paper is nothing.
- * ---------------------------------------------------------------- */
-.section-element--glass-button[data-mode="light"] {
-  background: #eeedeb;
-  color: rgba(17, 17, 17, 0.95);
-}
-
-.section-element--glass-button[data-mode="light"]::before {
-  background: rgba(17, 17, 17, 0.06);
-}
-
-.section-element--glass-button[data-mode="light"] .section-button {
-  color: rgba(17, 17, 17, 0.72);
-}
-
-.section-element--glass-button[data-mode="light"] .section-button::before {
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: inset 2px 4px 16px rgba(17, 17, 17, 0.05), 0 10px 26px -12px rgba(17, 17, 17, 0.4);
-}
-
-/* the hairline is masked to a quarter of its own opacity, which reads on
-   charcoal but not on paper, so the ink is both darker and less faded */
-.section-element--glass-button[data-mode="light"] .section-button::after {
-  border-color: rgba(17, 17, 17, 0.34);
-  opacity: 0.45;
-}
-
-.section-element--glass-button[data-mode="light"] .section-button__circle::before {
-  background: conic-gradient(from 180deg, rgba(17, 17, 17, 0.012) 180deg, rgba(17, 17, 17, 0.07) 360deg);
-}
-
-.section-element--glass-button[data-mode="light"] .section-button__circle::after {
-  background: rgba(17, 17, 17, 0.12);
-}
-.editorial-intro h2 {
-  margin: 0;
-  background: linear-gradient(93deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.5));
-  background-clip: text;
-  color: transparent;
-  font-size: clamp(18px, 4.1cqw, 54px);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.04;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.section-element--testimonial-intro {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: clamp(20px, 6cqh, 56px) 24px clamp(26px, 7cqh, 64px);
-  text-align: center;
-}
-
-.editorial-intro__graphic {
-  position: relative;
-  width: min(58cqh, 38cqw, 420px);
-  aspect-ratio: 1;
-  flex: 0 0 auto;
-}
-
-.editorial-intro__graphic::before,
-.editorial-intro__graphic::after {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 1px;
-  height: 20%;
-  background: rgba(255, 255, 255, 0.13);
-  content: "";
-  transform: translate(-50%, -50%);
-}
-
-.editorial-intro__graphic::before { top: -3%; }
-.editorial-intro__graphic::after { top: 103%; }
-
-.editorial-intro__dots,
-.editorial-intro__device,
-.editorial-intro__device > img:first-child {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.editorial-intro__dots {
-  animation: section-dots-drift 8s ease-in-out infinite alternate;
-}
-
-.editorial-intro__device {
-  animation: section-device-float 6s ease-in-out infinite;
-}
-
-.editorial-intro__keyboard {
-  position: absolute;
-  top: 59.6%;
-  left: 50%;
-  width: 40.2%;
-  transform: translateX(-50%);
-}
-
-.editorial-intro__copy {
-  position: relative;
-  z-index: 2;
-}
-
-.editorial-intro__copy .section-label {
-  margin-bottom: clamp(8px, 2cqh, 16px);
-}
-
-.editorial-intro__copy h2 {
-  font-size: clamp(23px, 6.6cqw, 84px);
-  line-height: 1;
-}
-
-.editorial-intro__copy p {
-  margin: clamp(8px, 3.6cqh, 32px) 0 0;
-  color: rgba(255, 255, 255, 0.64);
-  font-size: clamp(10px, 2.5cqw, 32px);
-  font-weight: 300;
-  line-height: 1.4;
-}
-
-@keyframes section-device-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-
-@keyframes section-dots-drift {
-  from { transform: rotate(-0.4deg) scale(0.995); }
-  to { transform: rotate(0.5deg) scale(1.008); }
 }
 
 .section-element--newsletter-footer {
@@ -565,14 +383,6 @@
 }
 
 @container (max-height: 360px) {
-  .section-element--testimonial-intro {
-    padding-block: 14px 18px;
-  }
-
-  .editorial-intro__copy p {
-    margin-top: 8px;
-  }
-
   .newsletter-footer__row {
     margin-bottom: 12px;
   }
@@ -590,3 +400,4 @@
     transition: none !important;
   }
 }
+</style>

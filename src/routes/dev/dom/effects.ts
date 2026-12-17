@@ -1,8 +1,11 @@
 import type { Component } from 'svelte';
 import {
 	CircleButtons,
-	LumenCta
+	EditorialIntroSection,
+	LumenCta,
+	NewsletterFooterSection
 } from '#lib';
+import DarkGlassButton from '#lib/dom/section-elements/DarkGlassButton.svelte';
 
 /**
  * Every DOM and CSS component of stage 3d, by catalog id. Internal components use a
@@ -12,4 +15,7 @@ import {
 export const DOM_DEV_EFFECTS: Record<string, Component<any>> = {
 	'circle-buttons': CircleButtons,
 	'lumen-cta': LumenCta,
+	'editorial-intro': EditorialIntroSection,
+	'newsletter-footer': NewsletterFooterSection,
+	'dark-glass-button': DarkGlassButton,
 };

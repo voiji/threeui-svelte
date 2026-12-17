@@ -138,3 +138,9 @@ export type {
 } from './dom/circle-buttons/circleButtons.js';
 export { default as LumenCta } from './components/LumenCta.svelte';
 export type { LumenCtaMode, LumenCtaOptions, LumenCtaProps, LumenCtaVariant } from './dom/lumen-cta/lumenCta.js';
+export { default as EditorialIntroSection } from './components/EditorialIntroSection.svelte';
+export { default as NewsletterFooterSection } from './components/NewsletterFooterSection.svelte';
+export type {
+	EditorialIntroSectionProps,
+	NewsletterFooterSectionProps
+} from './dom/section-elements/types.js';

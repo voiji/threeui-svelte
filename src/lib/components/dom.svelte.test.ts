@@ -7,6 +7,8 @@ import {
 } from '../test-utils/observers.js';
 import CircleButtons from './CircleButtons.svelte';
 import LumenCta from './LumenCta.svelte';
+import EditorialIntroSection from './EditorialIntroSection.svelte';
+import NewsletterFooterSection from './NewsletterFooterSection.svelte';
 
 // Every public DOM and CSS component, with a CSS selector for the root element that it renders
 // with no props. Tasks 2 to 6 add their imports and rows.
@@ -14,6 +16,8 @@ import LumenCta from './LumenCta.svelte';
 const PUBLIC_DOM_COMPONENTS: [name: string, component: Component<any>, rootSelector: string][] = [
 	['CircleButtons', CircleButtons, '.circle-buttons'],
 	['LumenCta', LumenCta, '.lumen-cta'],
+	['EditorialIntroSection', EditorialIntroSection, 'section.section-element--testimonial-intro'],
+	['NewsletterFooterSection', NewsletterFooterSection, 'footer.section-element--newsletter-footer'],
 ];
 
 describe('public DOM components', () => {
