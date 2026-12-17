@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { NEUFORM_EXPORTS } from './components/neuformExports.js';
+import { NEUFORM_EXPORTS } from './test-utils/neuformExports.js';
 import * as lib from './index.js';
 
 describe('package root', () => {

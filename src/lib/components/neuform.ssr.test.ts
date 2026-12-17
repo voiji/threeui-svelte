@@ -2,7 +2,7 @@ import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
 import * as lib from '../index.js';
-import { NEUFORM_EXPORTS } from './neuformExports.js';
+import { NEUFORM_EXPORTS } from '../test-utils/neuformExports.js';
 
 describe('Neuform effects on the server', () => {
 	test.each(NEUFORM_EXPORTS)('%s renders its root without an iframe', (name) => {
