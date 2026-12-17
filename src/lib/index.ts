@@ -129,3 +129,9 @@ export { default as PredictiveArcCanvas } from './components/PredictiveArcCanvas
 export type { PredictiveArcCanvasProps, PredictiveArcVariant } from './renderers/predictive-arc/collection.js';
 export type { PredictiveArcMode, PredictiveArcOptions } from './renderers/predictive-arc/predictiveArcRenderer.js';
 export type { DataPixelArcMode, DataPixelArcOptions } from './renderers/data-pixel-arc/dataPixelArcRenderer.js';
+export { default as EditorialIntroSection } from './components/EditorialIntroSection.svelte';
+export { default as NewsletterFooterSection } from './components/NewsletterFooterSection.svelte';
+export type {
+	EditorialIntroSectionProps,
+	NewsletterFooterSectionProps
+} from './dom/section-elements/types.js';
