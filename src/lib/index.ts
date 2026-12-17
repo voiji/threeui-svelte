@@ -56,3 +56,8 @@ export type {
 	GalleryHeadingWeight,
 	PerformanceGaugesVariant
 } from './neuform/isolated.js';
+export { default as JapaneseTowerLandscape } from './components/JapaneseTowerLandscape.svelte';
+export { default as LandscapeScene } from './components/LandscapeScene.svelte';
+export { default as KoiStudies } from './components/KoiStudies.svelte';
+export type { TowerCountry } from './iframes/japanese-tower/tower.js';
+export type { LandscapeVariant } from './iframes/landscape/landscape.js';
