@@ -1733,5 +1733,134 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "rectangle-buttons",
+		"reference": "/buttons/rectangle-buttons",
+		"port": "/dev/dom/rectangle-buttons",
+		"selector": ".section-element--glass-button",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "rectangle-buttons-trochil-signal",
+		"reference": "/buttons/rectangle-buttons/trochil-signal",
+		"port": "/dev/dom/rectangle-buttons",
+		"selector": ".threeui-page-button-stage",
+		"props": {
+			"variant": "trochil-signal"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "rectangle-buttons-attune-thermal",
+		"reference": "/buttons/rectangle-buttons/attune-thermal",
+		"port": "/dev/dom/rectangle-buttons",
+		"selector": ".threeui-page-button-stage",
+		"props": {
+			"variant": "attune-thermal"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "rectangle-buttons-tideform-outline",
+		"reference": "/buttons/rectangle-buttons/tideform-outline",
+		"port": "/dev/dom/rectangle-buttons",
+		"selector": ".threeui-page-button-stage",
+		"props": {
+			"variant": "tideform-outline"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "rectangle-buttons-understory-arrow-pill",
+		"reference": "/buttons/rectangle-buttons/understory-arrow-pill",
+		"port": "/dev/dom/rectangle-buttons",
+		"selector": ".threeui-page-button-stage",
+		"props": {
+			"variant": "understory-arrow-pill"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "rectangle-buttons-meridian-keycap-primary",
+		"reference": "/buttons/rectangle-buttons/meridian-keycap-primary",
+		"port": "/dev/dom/rectangle-buttons",
+		"selector": ".threeui-page-button-stage",
+		"props": {
+			"variant": "meridian-keycap-primary"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "rectangle-buttons-meridian-keycap-secondary",
+		"reference": "/buttons/rectangle-buttons/meridian-keycap-secondary",
+		"port": "/dev/dom/rectangle-buttons",
+		"selector": ".threeui-page-button-stage",
+		"props": {
+			"variant": "meridian-keycap-secondary"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "rectangle-buttons-halvorsen-arrow-pill",
+		"reference": "/buttons/rectangle-buttons/halvorsen-arrow-pill",
+		"port": "/dev/dom/rectangle-buttons",
+		"selector": ".threeui-page-button-stage",
+		"props": {
+			"variant": "halvorsen-arrow-pill"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "rectangle-buttons-aster-glass-access",
+		"reference": "/buttons/rectangle-buttons/aster-glass-access",
+		"port": "/dev/dom/rectangle-buttons",
+		"selector": ".threeui-page-button-stage",
+		"props": {
+			"variant": "aster-glass-access"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "rectangle-buttons-aster-glass-arrow",
+		"reference": "/buttons/rectangle-buttons/aster-glass-arrow",
+		"port": "/dev/dom/rectangle-buttons",
+		"selector": ".threeui-page-button-stage",
+		"props": {
+			"variant": "aster-glass-arrow"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "rectangle-buttons-lumen-cta-ghost",
+		"reference": "/buttons/rectangle-buttons/lumen-cta-ghost",
+		"port": "/dev/dom/rectangle-buttons",
+		"selector": ".lumen-cta",
+		"props": {
+			"variant": "lumen-cta-ghost"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

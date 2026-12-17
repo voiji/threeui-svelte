@@ -147,3 +147,5 @@ export type {
 export { default as TextAnimationCollection } from './components/TextAnimationCollection.svelte';
 export type { TextAnimationCollectionProps, TextAnimationVariant } from './dom/article-headings/collection.js';
 export type { ArticleHeadingsOptions } from './dom/article-headings/articleHeadings.js';
+export { default as RectangleButtons } from './components/RectangleButtons.svelte';
+export type { RectangleButtonsProps, RectangleButtonVariant } from './dom/rectangle-buttons/collection.js';
