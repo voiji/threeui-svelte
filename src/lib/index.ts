@@ -92,3 +92,6 @@ export { default as KageLandingPage } from './components/KageLandingPage.svelte'
 export { default as MengToSketchbookLandingPage } from './components/MengToSketchbookLandingPage.svelte';
 export { default as SylvaHero } from './components/SylvaHero.svelte';
 export type { PageTypographyProps } from './iframes/landing-pages/pageTypography.js';
+export { default as Sketchbook } from './components/Sketchbook.svelte';
+export { default as SylvaLivingWorldScene } from './components/SylvaLivingWorldScene.svelte';
+export type { SylvaLivingWorldVariant } from './iframes/sylva-living-world/document.js';

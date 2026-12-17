@@ -12,7 +12,9 @@ describe('srcdoc components on the server', () => {
 		['MorphingGlyphCloud', 'text-path-study'],
 		['ClothStudy', 'text-path-study'],
 		['RippleStudy', 'text-path-study'],
-		['BallStudy', 'text-path-study']
+		['BallStudy', 'text-path-study'],
+		['Sketchbook', 'sketchbook'],
+		['SylvaLivingWorldScene', 'sylva-living-world-scene']
 	])('%s renders its root without an iframe', (name, rootClass) => {
 		const Effect = (lib as Record<string, unknown>)[name] as Component;
 		const { body } = render(Effect);

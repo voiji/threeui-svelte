@@ -19,8 +19,10 @@ import {
 	OutlineTypeflow,
 	RippleStudy,
 	ShaderButtons,
+	Sketchbook,
 	SparkBadge,
 	SylvaHero,
+	SylvaLivingWorldScene,
 	TextPathStudies,
 	UplinkLoader,
 	WovenCloth
@@ -55,5 +57,7 @@ export const IFRAME_DEV_EFFECTS: Record<string, Component<any>> = {
 	'complete-shelf-landing-page': CompleteShelfLandingPage,
 	'kage-landing-page': KageLandingPage,
 	'meng-to-sketchbook-landing-page': MengToSketchbookLandingPage,
-	'sylva-hero': SylvaHero
+	'sylva-hero': SylvaHero,
+	sketchbook: Sketchbook,
+	'sylva-living-world': SylvaLivingWorldScene
 };

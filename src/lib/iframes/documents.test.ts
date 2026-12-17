@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
 import * as liquidMetal from './liquid-metal-button/document.js';
+import { createSketchbookDocument } from './sketchbook/sketchbookDocument.js';
+import { buildSceneDocument } from './sylva-living-world/document.js';
 import * as studies from './text-path-studies/studies.js';
 import uplinkLoaderSource from './uplink-loader/sources/uplink-loader.html?raw';
 
@@ -52,5 +54,23 @@ describe('uplink loader document', () => {
 			15982,
 			'f73bb2963501b88b1642bd94aca10d20d778f0881f70b71a30c7267a73f9b969'
 		]);
+	});
+});
+
+describe('sketchbook documents', () => {
+	test.each([
+		['/sketchbook/', 47115, 'e80ba5a830533c41427787a1b6b7f24d4fc81773fa8703942553c82a0183b4da'],
+		['https://cdn.example.com/sb', 47250, 'c2197ccbd9a396f19eb827b85af133e028a67868422ead150c60faeac8a04a50']
+	])('base %s gives the React document', (base, length, hash) => {
+		expect(fingerprint(createSketchbookDocument(base))).toEqual([length, hash]);
+	});
+});
+
+describe('sylva living world documents', () => {
+	test.each([
+		[false, 795840, '90f1212310026018e5d75039b5d1d99bc7076e92ff83422fa6db1166da9d69a9'],
+		[true, 795854, '005b209d0e40720d721cc5e59c6062a104c6207e322219641b76b97b7f158a1f']
+	])('reduced motion %s gives the React document', (reducedMotion, length, hash) => {
+		expect(fingerprint(buildSceneDocument(reducedMotion))).toEqual([length, hash]);
 	});
 });

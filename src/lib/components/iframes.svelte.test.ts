@@ -25,6 +25,8 @@ import CompleteShelfLandingPage from './CompleteShelfLandingPage.svelte';
 import KageLandingPage from './KageLandingPage.svelte';
 import MengToSketchbookLandingPage from './MengToSketchbookLandingPage.svelte';
 import SylvaHero from './SylvaHero.svelte';
+import Sketchbook from './Sketchbook.svelte';
+import SylvaLivingWorldScene from './SylvaLivingWorldScene.svelte';
 
 // Every public iframe component outside the Neuform modules, with the iframe title it shows
 // with no props. Later tasks add their imports and rows.
@@ -53,7 +55,9 @@ const PUBLIC_IFRAME_COMPONENTS: [name: string, component: Component<any>, title:
 	['CompleteShelfLandingPage', CompleteShelfLandingPage, 'Working Volumes — Seven Tools for Making'],
 	['KageLandingPage', KageLandingPage, 'Kage — Where stillness reveals the unseen'],
 	['MengToSketchbookLandingPage', MengToSketchbookLandingPage, 'Meng To — Singapore Sketchbook'],
-	['SylvaHero', SylvaHero, 'Sylva — Into the living world']
+	['SylvaHero', SylvaHero, 'Sylva — Into the living world'],
+	['Sketchbook', Sketchbook, 'Interactive Singapore sketchbook'],
+	['SylvaLivingWorldScene', SylvaLivingWorldScene, 'Sylva Living Green']
 ];
 
 describe('public iframe components', () => {

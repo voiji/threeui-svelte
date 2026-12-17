@@ -1300,5 +1300,26 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "sketchbook",
+		"reference": "/css/sketchbook",
+		"port": "/dev/iframe/sketchbook",
+		"selector": ".sketchbook",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "sylva-living-world",
+		"reference": "/three-js/sylva-living-world",
+		"port": "/dev/iframe/sylva-living-world",
+		"selector": ".sylva-living-world-scene",
+		"props": { "variant": "living-green" },
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]
