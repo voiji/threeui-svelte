@@ -30,7 +30,7 @@
 - Each component takes the same props as the React version, with the same names and defaults. The one exception: `className` becomes `class`.
 - Each commit message ends with the line `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Do not publish to npm. Do not push tags.
-- Never commit `.claude/`, `.pi/`, or `.serena/`. They hold the owner's local tool settings. Each `git add -A` in this plan excludes them with a pathspec.
+- Never commit `.claude/`, `.pi/`, or `.serena/`. They hold the owner's local tool configuration. Each `git add -A` in this plan excludes them with a pathspec.
 
 ## File Map
 
@@ -46,7 +46,7 @@
 | `src/routes/dev/DevStage.svelte` | A sized box for test pages, sized by `?w=` and `?h=` | 2 |
 | `.github/workflows/ci.yml` | Type check, unit tests, build | 2 |
 | `src/lib/test-utils/observers.ts` | Fake observers and a manual frame clock for unit tests. Excluded from the npm package by `files`. | 3 |
-| `src/lib/attachments/observeVisibility.ts` | Reports if an element is on screen and the page is visible | 3 |
+| `src/lib/attachments/observeVisibility.ts` | Reports whether an element is on screen and the page is visible | 3 |
 | `src/lib/attachments/splitProps.ts` | Splits props into renderer options and HTML attributes | 4 |
 | `src/lib/attachments/renderLoop.ts` | Attachment that runs a framework-free canvas renderer | 5 |
 | `src/lib/renderers/condensation/condensationRenderer.ts` | Moved renderer, without changes | 6 |
@@ -187,7 +187,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 **Interfaces:**
 - Consumes: the tree from Task 1.
-- Produces: the scripts `npm run dev`, `npm run check`, `npm test`, `npm run build`, `npm run package`. The component `DevStage` with one prop, `children: Snippet`. `DevStage` renders its children only after it reads `?w=` and `?h=`. If the URL has `?parity`, it also waits for a `parity:mount` event on `window`, so the parity tool controls the moment when the component starts. Test pages live at `src/routes/dev/<name>/+page.svelte` and are listed in `src/routes/+page.svelte`.
+- Produces: the scripts `npm run dev`, `npm run check`, `npm test`, `npm run build`, `npm run package`. The component `DevStage` with one prop, `children: Snippet`. `DevStage` renders its children only after it reads `?w=` and `?h=`. If the URL has `?parity`, it also waits for a `parity:mount` event on `window`. That way, the parity tool controls the start of the component. Test pages live at `src/routes/dev/<name>/+page.svelte` and are listed in `src/routes/+page.svelte`.
 
 - [ ] **Step 1: Replace `package.json`**
 
@@ -1423,7 +1423,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 **Interfaces:**
 - Consumes: `observeVisibility` (Task 3). The page `static/spark-badge.html`, served at `/spark-badge.html`.
-- Produces: `HtmlDocumentFrame` with props `title: string`, `src?: string`, `srcdoc?: string`, `frameClass?: string`, `background?: string` (default `'#000'`), `sandbox?: string` (default `'allow-scripts'`), `rootMargin?: string` (default `'80px'`), `class`, and any `<div>` attribute. It renders `<div data-state="loading|ready|paused">` and an `<iframe>` only while the root is visible. The iframe gets the class `is-ready` after its `load` event. `SparkBadge` with props `sourceUrl?: string` (default `'/spark-badge.html'`), `variant?: 'badge'`, `class`, and any `<div>` attribute.
+- Produces: `HtmlDocumentFrame`. Its props are `title: string`, `src?: string`, `srcdoc?: string`, `frameClass?: string`, and `background?: string` (default `'#000'`). It also takes `sandbox?: string` (default `'allow-scripts'`), `rootMargin?: string` (default `'80px'`), `class`, and any `<div>` attribute. It renders `<div data-state="loading|ready|paused">` and an `<iframe>` only while the root is visible. The iframe gets the class `is-ready` after its `load` event. It also produces `SparkBadge`. Its props are `sourceUrl?: string` (default `'/spark-badge.html'`), `variant?: 'badge'`, `class`, and any `<div>` attribute.
 
 This matches the React `SparkBadge`: the iframe mounts while the root is within 80 pixels of the viewport and the page is visible, and it unmounts otherwise. Messaging to the page (`postMessage` for controls) is not part of this task. The stage 3 plan adds it with the first component that needs it.
 
@@ -2853,7 +2853,7 @@ Expected: one line for each pair, such as `match  condensation 0.41%`. The run w
 - If a row says `image is blank`, the component did not render in that app, and the tool marks the pair `fail`. Find the cause before Task 11.
 - If a seeded pair shows `random calls differ`, the two apps used different random values. Find the extra calls before Task 11.
 
-If the constant random value breaks the orbital sphere in either app, change two settings of that pair. Set `random` to `"seeded"` and `tolerance` to `0.15`. Run it again, and record the change in Task 11. The two apps then use different random values, so that result shows only large differences.
+If the constant random value breaks the orbital sphere in either app, change two values of that pair. Set `random` to `"seeded"` and `tolerance` to `0.15`. Run it again, and record the change in Task 11. The two apps then use different random values, so that result shows only large differences.
 
 - [ ] **Step 11: Commit**
 

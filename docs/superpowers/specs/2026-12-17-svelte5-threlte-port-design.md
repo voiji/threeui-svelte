@@ -107,7 +107,7 @@ The React package shipped one global `style.css`. The Svelte package ships no gl
 The iframe components load their HTML in one of two ways. Both stay as they are.
 
 - About 20 components import the HTML with `?raw` and pass it to the iframe as `srcdoc`. These files move into `src/lib`, so they ship inside the package. This works in apps built with Vite, which handles `?raw` imports.
-- Five components load a page by URL: spark badge, landscape, Japanese tower, the landing pages, and the sketchbook. These pages and their files stay in `static/`. The package `files` field includes those folders, and the `./assets/*` export points to them. As in the React package, each component takes a `sourceUrl` or `assetBaseUrl` prop. In stage 5, the README tells users to copy the files into their public folder or to set that prop.
+- Five components load a page by URL: spark badge, `landscape`, Japanese tower, the landing pages, and the sketchbook. These pages and their files stay in `static/`. The package `files` field includes those folders, and the `./assets/*` export points to them. As in the React package, each component takes a `sourceUrl` or `assetBaseUrl` prop. In stage 5, the README tells users to copy the files into their public folder or to set that prop.
 
 ### Routes
 
@@ -281,9 +281,9 @@ A Playwright script runs both apps: the React app from a git worktree of the tag
 
 The script writes a report that lists each route with a difference and shows the two images side by side.
 
-A frozen clock alone is not enough. The renderers call `Math.random()`, and some scenes, such as the orbital sphere, move by a fixed step per frame and not per unit of time. These rules apply:
+A frozen clock alone is not enough. The renderers call `Math.random()`. Some scenes, such as the orbital sphere, move by a fixed step per frame and not per unit of time. These rules apply:
 
-- A seed works only if the port calls `Math.random()` in the same order as the original. A ported canvas component therefore keeps the order in which the original creates its random values.
+- For a seed to work, the port must call `Math.random()` in the same order as the original. A ported canvas component therefore keeps the order in which the original creates its random values.
 - The seed is reset right before the component mounts, so random calls by the app shell do not shift the sequence.
 - Three.js r128 and r187 both call `Math.random()` four times for the UUID of each object. A Threlte scene creates objects in a different order, so Three.js pairs replace `Math.random` with a constant value. Such a pair tests color and shape, but not values that come from random numbers.
 - Both apps run as production builds. The React dev build runs each effect twice under `StrictMode`, which uses up random values.
