@@ -30,6 +30,7 @@
 - Each component takes the same props as the React version, with the same names and defaults. The one exception: `className` becomes `class`.
 - Each commit message ends with the line `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Do not publish to npm. Do not push tags.
+- Never commit `.claude/`, `.pi/`, or `.serena/`. They hold the owner's local tool settings. Each `git add -A` in this plan excludes them with a pathspec.
 
 ## File Map
 
@@ -44,7 +45,7 @@
 | `src/routes/+layout.ts`, `src/routes/+layout.svelte`, `src/routes/+page.svelte` | Prerender setting, layout, index of test pages | 2 |
 | `src/routes/dev/DevStage.svelte` | A sized box for test pages, sized by `?w=` and `?h=` | 2 |
 | `.github/workflows/ci.yml` | Type check, unit tests, build | 2 |
-| `src/test-utils/observers.ts` | Fake observers and a manual frame clock for unit tests (not packaged) | 3 |
+| `src/lib/test-utils/observers.ts` | Fake observers and a manual frame clock for unit tests. Excluded from the npm package by `files`. | 3 |
 | `src/lib/attachments/observeVisibility.ts` | Reports if an element is on screen and the page is visible | 3 |
 | `src/lib/attachments/splitProps.ts` | Splits props into renderer options and HTML attributes | 4 |
 | `src/lib/attachments/renderLoop.ts` | Attachment that runs a framework-free canvas renderer | 5 |
@@ -59,7 +60,7 @@
 | `src/lib/scenes/orbital-sphere/OrbitalSphereScene.svelte` | Declarative Threlte scene | 9 |
 | `src/lib/components/OrbitalSphereBackground.svelte` | First Threlte component | 9 |
 | `src/lib/index.ts` | Public exports | 6, 7, 9 |
-| `tests/parity/` | Parity tool: frame clock, probe, pairs, runner, report | 10 |
+| `tests/parity/` | Parity tool: frame clock, probe, servers, pairs, runner, report | 10 |
 | `docs/superpowers/specs/2026-12-17-stage-2-spike-results.md` | Measured results and the decision for stage 3 | 11 |
 
 ---
@@ -75,7 +76,7 @@
 
 **Interfaces:**
 - Consumes: nothing.
-- Produces: the tag `react-reference` on commit `68802d5`. Task 10 runs the React app from that tag. The folder `legacy/src/shaders/` holds the renderers that later tasks move.
+- Produces: the tag `react-reference` on commit `68802d5`, and a production build of the React app in the worktree `../threeui-svelte-react-reference`. Task 10 serves that build. The folder `legacy/src/shaders/` holds the renderers that later tasks move.
 
 - [ ] **Step 1: Tag the last React commit**
 
@@ -85,6 +86,15 @@ git rev-parse react-reference
 ```
 
 Expected: `68802d5` followed by the rest of the commit hash.
+
+- [ ] **Step 1b: Build the React reference app in a separate worktree**
+
+```bash
+git worktree add ../threeui-svelte-react-reference react-reference
+(cd ../threeui-svelte-react-reference && npm ci && npx vite build)
+```
+
+Expected: the worktree has a `dist/` folder. The parity tool serves this production build, not the dev server. In dev mode, React `StrictMode` runs each effect twice, so the reference creates each renderer twice and uses up random values.
 
 - [ ] **Step 2: Move the React app to `legacy/` and `public/` to `static/`**
 
@@ -138,7 +148,7 @@ Expected: `TREE-OK`
 - [ ] **Step 6: Commit**
 
 ```bash
-git add -A
+git add -A -- . ':!.claude' ':!.pi' ':!.serena'
 git commit -m "Move React app to legacy and remove upstream-only files
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
@@ -157,7 +167,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 **Interfaces:**
 - Consumes: the tree from Task 1.
-- Produces: the scripts `npm run dev`, `npm run check`, `npm test`, `npm run build`, `npm run package`. The component `DevStage` with one prop, `children: Snippet`. Test pages live at `src/routes/dev/<name>/+page.svelte` and are listed in `src/routes/+page.svelte`.
+- Produces: the scripts `npm run dev`, `npm run check`, `npm test`, `npm run build`, `npm run package`. The component `DevStage` with one prop, `children: Snippet`. `DevStage` renders its children only after it reads `?w=` and `?h=`. If the URL has `?parity`, it also waits for a `parity:mount` event on `window`, so the parity tool controls the moment when the component starts. Test pages live at `src/routes/dev/<name>/+page.svelte` and are listed in `src/routes/+page.svelte`.
 
 - [ ] **Step 1: Replace `package.json`**
 
@@ -181,6 +191,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
     "dist",
     "!dist/**/*.test.*",
     "!dist/**/*.spec.*",
+    "!dist/test-utils",
     "static",
     "!static/robots.txt",
     "!static/threeui-mark.svg",
@@ -364,17 +375,29 @@ export const prerender = true;
 
 	let width = $state(960);
 	let height = $state(540);
+	let ready = $state(false);
 
 	// Prerender forbids reading search parameters, so this runs only in the browser.
-	function readSize() {
+	// The children mount once, at their final size. With ?parity, they mount when the
+	// parity tool sends the `parity:mount` event, after it resets the random seed.
+	function setup() {
 		const params = new URLSearchParams(window.location.search);
 		width = Number(params.get('w')) || 960;
 		height = Number(params.get('h')) || 540;
+		if (!params.has('parity')) {
+			ready = true;
+			return;
+		}
+		const mount = () => (ready = true);
+		window.addEventListener('parity:mount', mount, { once: true });
+		return () => window.removeEventListener('parity:mount', mount);
 	}
 </script>
 
-<div class="dev-stage" style:width="{width}px" style:height="{height}px" {@attach readSize}>
-	{@render children()}
+<div class="dev-stage" style:width="{width}px" style:height="{height}px" {@attach setup}>
+	{#if ready}
+		{@render children()}
+	{/if}
 </div>
 
 <style>
@@ -447,7 +470,7 @@ Expected: `svelte-check found 0 errors and 0 warnings`, Vitest reports no test f
 - [ ] **Step 13: Commit**
 
 ```bash
-git add -A
+git add -A -- . ':!.claude' ':!.pi' ':!.serena'
 git commit -m "Scaffold SvelteKit 3 library project
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
@@ -458,7 +481,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ### Task 3: `observeVisibility` and the test utilities
 
 **Files:**
-- Create: `src/test-utils/observers.ts`
+- Create: `src/lib/test-utils/observers.ts`
 - Create: `src/lib/attachments/observeVisibility.ts`
 - Test: `src/lib/attachments/observeVisibility.test.ts`
 
@@ -470,7 +493,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 - [ ] **Step 1: Write the test utilities**
 
-`src/test-utils/observers.ts`:
+`src/lib/test-utils/observers.ts`:
 
 ```ts
 import { vi } from 'vitest';
@@ -593,7 +616,7 @@ import {
 	FakeIntersectionObserver,
 	installFakeObservers,
 	setDocumentHidden
-} from '../../test-utils/observers.js';
+} from '../test-utils/observers.js';
 import { observeVisibility } from './observeVisibility.js';
 
 describe('observeVisibility', () => {
@@ -715,7 +738,7 @@ Expected: 5 tests pass.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add src/test-utils src/lib/attachments/observeVisibility.ts src/lib/attachments/observeVisibility.test.ts
+git add src/lib/test-utils src/lib/attachments/observeVisibility.ts src/lib/attachments/observeVisibility.test.ts
 git commit -m "Add observeVisibility and test utilities
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
@@ -735,7 +758,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 Symbol keys matter: when a parent writes `<Component {@attach fn} />`, Svelte passes the attachment as a prop with a symbol key. If `splitProps` drops symbol keys, attachments never reach the root element.
 
-> **Owner contribution (optional).** The rule for `undefined` options is a design choice. The React wrappers spread `{ ...DEFAULTS, ...props }`, so an explicit `undefined` replaced the default and the renderer got `undefined`. This plan leaves `undefined` out, so the default applies. If the owner wants a different rule, the owner writes the loop body in Step 4 and changes the third test to match. If the owner does not write it, use the code below.
+> **Owner contribution (optional).** The rule for `undefined` options is a design choice. The React wrappers spread `{ ...DEFAULTS, ...props }`, so an explicit `undefined` replaced the default and the renderer got `undefined`. This plan leaves `undefined` out, so the default applies. If the owner wants a different rule, the owner writes the loop body in Step 3 and changes the third test to match. If the owner does not write it, use the code below.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -876,7 +899,7 @@ import {
 	installFakeAnimationFrames,
 	installFakeObservers,
 	setDocumentHidden
-} from '../../test-utils/observers.js';
+} from '../test-utils/observers.js';
 import { renderLoop, type FrameRenderer } from './renderLoop.js';
 
 function makeHost(width = 300, height = 150) {
@@ -1154,7 +1177,7 @@ import {
 	installFakeAnimationFrames,
 	installFakeObservers,
 	setDocumentHidden
-} from '../../test-utils/observers.js';
+} from '../test-utils/observers.js';
 
 const { created } = vi.hoisted(() => ({
 	created: [] as Array<{ getOptions: () => Record<string, unknown> }>
@@ -1339,6 +1362,15 @@ npm run check && npm test && npm run build
 
 Expected: 0 errors and 0 warnings, all tests pass, the build prerenders `/dev/condensation`, and publint exits with code 0.
 
+Then make sure that the package contents are correct:
+
+```bash
+test -f dist/components/CondensationBackground.svelte && test -f dist/index.d.ts && echo DIST-OK
+npm pack --dry-run 2>&1 | grep -c -E "test-utils|\.test\." || true
+```
+
+Expected: `DIST-OK`, then `0`. If the count is not `0`, test files reach the package. Fix the `files` field before you continue.
+
 - [ ] **Step 9: Look at the component in the browser**
 
 Run `npm run dev`, open `http://localhost:5173/dev/condensation`, and make sure that drops appear and grow. Stop the server.
@@ -1346,7 +1378,7 @@ Run `npm run dev`, open `http://localhost:5173/dev/condensation`, and make sure 
 - [ ] **Step 10: Commit**
 
 ```bash
-git add -A
+git add -A -- . ':!.claude' ':!.pi' ':!.serena'
 git commit -m "Port CondensationBackground
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
@@ -1381,7 +1413,7 @@ import {
 	FakeIntersectionObserver,
 	installFakeObservers,
 	setDocumentHidden
-} from '../../test-utils/observers.js';
+} from '../test-utils/observers.js';
 import HtmlDocumentFrame from './HtmlDocumentFrame.svelte';
 
 describe('HtmlDocumentFrame', () => {
@@ -1585,7 +1617,7 @@ Expected: the autofixer shows `issues: []`, and 5 tests pass.
 ```ts
 import { mount, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { installFakeObservers, setDocumentHidden } from '../../test-utils/observers.js';
+import { installFakeObservers, setDocumentHidden } from '../test-utils/observers.js';
 import SparkBadge from './SparkBadge.svelte';
 
 describe('SparkBadge', () => {
@@ -1715,7 +1747,7 @@ Expected: 0 errors and 0 warnings, all tests pass, and the build prerenders `/de
 - [ ] **Step 11: Commit**
 
 ```bash
-git add -A
+git add -A -- . ':!.claude' ':!.pi' ':!.serena'
 git commit -m "Add HtmlDocumentFrame and port SparkBadge
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
@@ -2235,14 +2267,14 @@ npm run check && npm test && npm run build
 
 Expected: 0 errors and 0 warnings, all tests pass, and the build prerenders `/dev/orbital-sphere`. If prerender fails inside Threlte, the `{#if mounted}` guard is missing or wrong. Fix the guard. Do not turn off prerender.
 
-- [ ] **Step 6: Look at the scene next to the original**
+- [ ] **Step 6: Look at the scene in the browser**
 
-Start the React reference app as described in Task 10, Step 1. Run `npm run dev` in this repository. Open `http://localhost:5174/three-js/orbital-sphere` and `http://localhost:5173/dev/orbital-sphere` side by side at a window width of 1024 pixels or more. Make sure that the sphere sits on the right, the orbits spin, and the purple tones look the same. Write down any visible difference for Task 11.
+Run `npm run dev` and open `http://localhost:5173/dev/orbital-sphere` in a window that is 1024 pixels wide or more. Make sure that the sphere sits on the right and the orbits spin. Task 10 compares it with the original.
 
 - [ ] **Step 7: Commit**
 
 ```bash
-git add -A
+git add -A -- . ':!.claude' ':!.pi' ':!.serena'
 git commit -m "Port OrbitalSphereBackground to Threlte
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
@@ -2257,43 +2289,42 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 - Create: `tests/parity/probe.mjs`
 - Create: `tests/parity/classify.mjs`
 - Test: `tests/parity/classify.test.mjs`
+- Create: `tests/parity/servers.mjs`, `tests/parity/serve.mjs`
 - Create: `tests/parity/pairs.json`
 - Create: `tests/parity/run.mjs`
+- Modify: `package.json` (scripts)
 
 **Interfaces:**
-- Consumes: the test pages from Tasks 6, 7, and 9. The React app from the tag `react-reference`.
-- Produces: `npm run parity:probe` and `npm run parity [name ...]`. The report in `tests/parity/report/` (`index.html`, `results.json`, and three PNG files for each pair). `classify(mismatchRatio: number, pair: { tolerance: number }): 'match' | 'review' | 'fail'`.
+- Consumes: the test pages from Tasks 6, 7, and 9, and `DevStage` with its `?parity` mode (Task 2). The React production build in `../threeui-svelte-react-reference/dist` (Task 1).
+- Produces:
+  - `npm run parity:probe`, `npm run parity:serve`, and `npm run parity [name ...]`.
+  - The report in `tests/parity/report/`: `index.html`, `results.json`, and three PNG files for each pair.
+  - `classify(mismatchRatio: number, pair: { tolerance: number }): 'match' | 'review' | 'fail'`.
+  - `startServers(): Promise<() => void>`, with `REFERENCE_URL = 'http://localhost:5174'` and `PORT_URL = 'http://localhost:5173'`.
 
-How the parity tool makes two apps produce the same frame:
+The parity tool makes the two apps produce the same frame in these ways:
 
-- The init script `frame-clock.js` runs in every frame of the page before any page script. It replaces `requestAnimationFrame`, `cancelAnimationFrame`, `performance.now`, and `Date.now` with a manual clock. Time moves only when the parity tool calls `window.__parity.step(frames)`.
+- Both apps run as production builds with `vite preview`. The React dev server runs effects twice under `StrictMode`, which uses up random values.
+- The init script `frame-clock.js` runs in every frame of the page before any page script. It replaces `requestAnimationFrame`, `cancelAnimationFrame`, `performance.now`, and `Date.now` with a manual clock. Time moves only after a call to `window.__parity.step(frames)`.
 - It also replaces `Math.random`. The pair setting `random` chooses how:
   - `"seeded"`: the same seeded sequence in both apps. Use it for canvas components.
-  - a number, such as `0.37`: `Math.random` always returns that number. Use it for Three.js scenes. Three.js creates a UUID with `Math.random()` for each object, so the original and the port consume a seeded sequence in a different order. A constant value removes that difference.
+  - a number, such as `0.37`: `Math.random` always returns that number. Use it for Three.js scenes. Three.js r128 and r187 both call `Math.random()` four times for the UUID of each object. The original and the port create objects in a different order, so they use up a seeded sequence in a different order.
+- The seed is reset right before the component mounts, so random calls by the app shell do not shift the sequence:
+  - In the reference, the parity tool calls `__parity.reseed()` and then clicks the "Restart animation" button, which mounts the component again.
+  - In the port, the parity tool calls `__parity.reseed()` and then sends the `parity:mount` event to `DevStage`.
+- Both apps get the same black backdrop and the dark color scheme, because some components, such as condensation, have a transparent background.
+- The report records `randomCalls`, the number of `Math.random` calls between the reseed and the first frame step. For a seeded pair, the two numbers must be equal. If they differ, the two apps did not use the same random values, and the result is not valid.
 - Playwright runs Chrome with SwiftShader, so WebGL works without a GPU.
 
-> **Owner contribution (optional).** `classify` turns a mismatch ratio into a result. The policy decides how strict the port is, so the owner can write it. The default below gives `match` up to the pair tolerance, `review` up to three times the tolerance, and `fail` above that. If the owner writes a different policy, the owner also changes the tests in Step 5.
+> **Owner contribution (optional).** `classify` turns a mismatch ratio into a result. The policy decides how strict the port is, so the owner can write it. The default below gives `match` up to the pair tolerance, `review` up to three times the tolerance, and `fail` above that. If the owner writes a different policy, the owner also changes the tests in Step 3.
 
-- [ ] **Step 1: Start the React reference app**
-
-```bash
-git worktree add ../threeui-svelte-react-reference react-reference
-cd ../threeui-svelte-react-reference
-npm ci
-npx vite --port 5174 --strictPort
-```
-
-Leave this server running in its own terminal. Open `http://localhost:5174/backgrounds/condensation` and make sure that the page shows the component.
-
-- [ ] **Step 2: Install the Playwright browser**
-
-Run this command in the port repository:
+- [ ] **Step 1: Install the Playwright browser**
 
 ```bash
 npx playwright install chromium
 ```
 
-- [ ] **Step 3: Write the frame clock**
+- [ ] **Step 2: Write the frame clock**
 
 `tests/parity/frame-clock.js`:
 
@@ -2302,19 +2333,24 @@ npx playwright install chromium
 // The parity tool puts `window.__parityRandom = <mode>;` in front of this file.
 (() => {
 	const mode = window.__parityRandom ?? 'seeded';
+	const SEED = 0x5eed;
+	let seed = SEED;
+	let randomCalls = 0;
 
-	if (typeof mode === 'number') {
-		Math.random = () => mode;
-	} else {
-		// mulberry32: the same seed gives the same sequence in both apps.
-		let seed = 0x5eed;
-		Math.random = () => {
-			seed = (seed + 0x6d2b79f5) | 0;
-			let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-			t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-			return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-		};
-	}
+	Math.random =
+		typeof mode === 'number'
+			? () => {
+					randomCalls += 1;
+					return mode;
+				}
+			: () => {
+					// mulberry32: the same seed gives the same sequence in both apps.
+					randomCalls += 1;
+					seed = (seed + 0x6d2b79f5) | 0;
+					let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+					t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+					return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+				};
 
 	const FRAME_MS = 1000 / 60;
 	const START = 1000;
@@ -2335,6 +2371,14 @@ npx playwright install chromium
 	Date.now = () => EPOCH + (now - START);
 
 	window.__parity = {
+		/** Starts the random sequence again and sets the call counter to 0. */
+		reseed() {
+			seed = SEED;
+			randomCalls = 0;
+		},
+		get randomCalls() {
+			return randomCalls;
+		},
 		step(frames = 1) {
 			for (let index = 0; index < frames; index += 1) {
 				now += FRAME_MS;
@@ -2357,9 +2401,63 @@ npx playwright install chromium
 })();
 ```
 
-- [ ] **Step 4: Write the probe and run it**
+- [ ] **Step 3: Write the failing tests for `classify`**
 
-The spec requires this check before the parity tool depends on the clock. The probe makes sure that the init script controls the main page and a sandboxed iframe.
+`tests/parity/classify.test.mjs`:
+
+```js
+import { describe, expect, test } from 'vitest';
+import { classify } from './classify.mjs';
+
+describe('classify', () => {
+	const pair = { tolerance: 0.02 };
+
+	test('gives match at or below the tolerance', () => {
+		expect(classify(0, pair)).toBe('match');
+		expect(classify(0.02, pair)).toBe('match');
+	});
+
+	test('gives review above the tolerance and up to three times the tolerance', () => {
+		expect(classify(0.03, pair)).toBe('review');
+		expect(classify(0.06, pair)).toBe('review');
+	});
+
+	test('gives fail above three times the tolerance', () => {
+		expect(classify(0.061, pair)).toBe('fail');
+		expect(classify(1, pair)).toBe('fail');
+	});
+});
+```
+
+Run: `npx vitest run tests/parity/classify.test.mjs`
+
+Expected: FAIL, because `./classify.mjs` does not exist.
+
+- [ ] **Step 4: Write `classify`**
+
+`tests/parity/classify.mjs`:
+
+```js
+/**
+ * Turns the share of different pixels into a parity result.
+ * @param {number} mismatchRatio share of pixels that differ, from 0 to 1
+ * @param {{ tolerance: number }} pair
+ * @returns {'match' | 'review' | 'fail'}
+ */
+export function classify(mismatchRatio, pair) {
+	if (mismatchRatio <= pair.tolerance) return 'match';
+	if (mismatchRatio <= pair.tolerance * 3) return 'review';
+	return 'fail';
+}
+```
+
+Run: `npx vitest run tests/parity/classify.test.mjs`
+
+Expected: 3 tests pass.
+
+- [ ] **Step 5: Write the probe and run it**
+
+The spec requires this check before the parity tool depends on the clock. The probe makes sure that the init script controls the main page and a sandboxed iframe, and that `reseed()` works.
 
 `tests/parity/probe.mjs`:
 
@@ -2395,7 +2493,10 @@ await page.route('http://parity.test/**', (route) =>
 );
 
 const fromFrame = page.evaluate(
-	() => new Promise((resolve) => window.addEventListener('message', (event) => resolve(event.data), { once: true }))
+	() =>
+		new Promise((resolve) =>
+			window.addEventListener('message', (event) => resolve(event.data), { once: true })
+		)
 );
 await page.goto('http://parity.test/');
 const main = await page.evaluate(() => {
@@ -2405,9 +2506,12 @@ const main = await page.evaluate(() => {
 		requestAnimationFrame(tick);
 	};
 	const random = Math.random();
+	Math.random();
+	window.__parity.reseed();
+	const afterReseed = Math.random();
 	requestAnimationFrame(tick);
 	const after = window.__parity.step(3);
-	return { random, count, after, parity: typeof window.__parity };
+	return { random, afterReseed, calls: window.__parity.randomCalls, count, after, parity: typeof window.__parity };
 });
 const frame = await fromFrame;
 await browser.close();
@@ -2416,6 +2520,8 @@ const expected = firstSeeded();
 const checks = [
 	['main page has the frame clock', main.parity === 'object'],
 	['main page uses the seeded sequence', main.random === expected],
+	['reseed() starts the sequence again', main.afterReseed === expected],
+	['reseed() sets the call counter to 0', main.calls === 1],
 	['step(3) runs three frames', main.count === 3],
 	['step(3) moves time by three frames', Math.abs(main.after - (1000 + 3000 / 60)) < 1e-9],
 	['sandboxed iframe has the frame clock', frame.parity === 'object'],
@@ -2426,65 +2532,79 @@ for (const [name, passed] of checks) console.log(`${passed ? 'PASS' : 'FAIL'} ${
 process.exitCode = checks.every(([, passed]) => passed) ? 0 : 1;
 ```
 
-Run: `npm run parity:probe`
+Add these scripts to `package.json`, in place of the two `parity` scripts from Task 2:
 
-Expected: seven `PASS` lines. Write the output down for Task 11. If an iframe check fails, the parity tool cannot control pages in sandboxed iframes. In that case, record the failure in Task 11, keep the `spark-badge` pair, and raise its tolerance to `0.1`, because the badge page then animates with real time.
-
-- [ ] **Step 5: Write the failing tests for `classify`**
-
-`tests/parity/classify.test.mjs`:
-
-```js
-import { describe, expect, test } from 'vitest';
-import { classify } from './classify.mjs';
-
-describe('classify', () => {
-	const pair = { tolerance: 0.02 };
-
-	test('gives match at or below the tolerance', () => {
-		expect(classify(0, pair)).toBe('match');
-		expect(classify(0.02, pair)).toBe('match');
-	});
-
-	test('gives review above the tolerance and up to three times the tolerance', () => {
-		expect(classify(0.03, pair)).toBe('review');
-		expect(classify(0.06, pair)).toBe('review');
-	});
-
-	test('gives fail above three times the tolerance', () => {
-		expect(classify(0.061, pair)).toBe('fail');
-		expect(classify(1, pair)).toBe('fail');
-	});
-});
+```json
+    "parity:probe": "node tests/parity/probe.mjs",
+    "parity:serve": "npm run build && node tests/parity/serve.mjs",
+    "parity": "npm run build && node tests/parity/run.mjs"
 ```
 
-Run: `npx vitest run tests/parity/classify.test.mjs`
+Run: `npm run parity:probe`
 
-Expected: FAIL, because `./classify.mjs` does not exist.
+Expected: nine `PASS` lines. Write the output down for Task 11. If an iframe check fails, the parity tool cannot control pages in sandboxed iframes. In that case, record the failure in Task 11. Keep the `spark-badge` pair and raise its tolerance to `0.1`, because the badge page then animates with real time.
 
-- [ ] **Step 6: Write `classify`**
+- [ ] **Step 6: Write the server helpers**
 
-`tests/parity/classify.mjs`:
+`tests/parity/servers.mjs`:
 
 ```js
-/**
- * Turns the share of different pixels into a parity result.
- * @param {number} mismatchRatio share of pixels that differ, from 0 to 1
- * @param {{ tolerance: number }} pair
- * @returns {'match' | 'review' | 'fail'}
- */
-export function classify(mismatchRatio, pair) {
-	if (mismatchRatio <= pair.tolerance) return 'match';
-	if (mismatchRatio <= pair.tolerance * 3) return 'review';
-	return 'fail';
+import { spawn } from 'node:child_process';
+import { resolve } from 'node:path';
+
+export const REFERENCE_URL = 'http://localhost:5174';
+export const PORT_URL = 'http://localhost:5173';
+const REFERENCE_DIR =
+	process.env.PARITY_REFERENCE_DIR ?? resolve(process.cwd(), '../threeui-svelte-react-reference');
+
+async function reachable(url) {
+	try {
+		return (await fetch(url)).ok;
+	} catch {
+		return false;
+	}
+}
+
+async function start(name, url, port, cwd) {
+	if (await reachable(url)) return null;
+	const child = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort'], {
+		cwd,
+		stdio: 'ignore'
+	});
+	for (let attempt = 0; attempt < 60; attempt += 1) {
+		if (await reachable(url)) return child;
+		await new Promise((done) => setTimeout(done, 500));
+	}
+	child.kill();
+	throw new Error(`The ${name} server did not start at ${url}`);
+}
+
+/** Starts both preview servers, unless they already run. Returns a function that stops them. */
+export async function startServers() {
+	const reference = await start('reference', REFERENCE_URL, 5174, REFERENCE_DIR);
+	const port = await start('port', PORT_URL, 5173, process.cwd());
+	return () => [reference, port].forEach((child) => child?.kill());
 }
 ```
 
-Run: `npx vitest run tests/parity/classify.test.mjs`
+`tests/parity/serve.mjs`:
 
-Expected: 3 tests pass.
+```js
+import { PORT_URL, REFERENCE_URL, startServers } from './servers.mjs';
 
-- [ ] **Step 7: Write the pairs**
+const stop = await startServers();
+console.log(`React reference: ${REFERENCE_URL}\nSvelte port:     ${PORT_URL}\nPress Ctrl+C to stop.`);
+process.on('SIGINT', () => {
+	stop();
+	process.exit(0);
+});
+```
+
+- [ ] **Step 7: Look at the orbital sphere next to the original**
+
+Run `npm run parity:serve`. Open `http://localhost:5174/three-js/orbital-sphere` and `http://localhost:5173/dev/orbital-sphere` side by side, each in a window that is 1024 pixels wide or more. Make sure that the sphere sits on the right, the orbits spin, and the purple tones look the same. Write down each visible difference for Task 11, and name its kind: color, brightness, point size, line width, or layout. Stop the servers with Ctrl+C.
+
+- [ ] **Step 8: Write the pairs**
 
 `tests/parity/pairs.json`:
 
@@ -2520,7 +2640,9 @@ Expected: 3 tests pass.
 ]
 ```
 
-- [ ] **Step 8: Write the runner**
+With a constant random value, all six orbits of the orbital sphere get the same radius and tilt. This pair therefore tests color, brightness, and the particle sphere, but not errors that affect one orbit only.
+
+- [ ] **Step 9: Write the runner**
 
 `tests/parity/run.mjs`:
 
@@ -2532,49 +2654,79 @@ import { fileURLToPath } from 'node:url';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { classify } from './classify.mjs';
+import { PORT_URL, REFERENCE_URL, startServers } from './servers.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const referenceBase = process.env.PARITY_REFERENCE_URL ?? 'http://localhost:5174';
-const portBase = process.env.PARITY_PORT_URL ?? 'http://localhost:5173';
 const outDir = join(here, 'report');
 const viewport = { width: 1440, height: 900 };
+const SETTLE_MS = 1000;
 
 const pairs = JSON.parse(await readFile(join(here, 'pairs.json'), 'utf8'));
 const clockScript = await readFile(join(here, 'frame-clock.js'), 'utf8');
 const selected = process.argv.slice(2);
 const runPairs = selected.length ? pairs.filter((pair) => selected.includes(pair.name)) : pairs;
 
-// The reference preview has an FPS meter and tool buttons on top. Hide them.
-const REFERENCE_CSS = '.shader-preview > :not(:first-child) { visibility: hidden !important; }';
+// Hide the FPS meter and tool buttons on top of the reference preview,
+// and give both apps the same black backdrop behind transparent components.
+const REFERENCE_CSS = `
+.shader-preview { background: #000 !important; }
+.shader-preview > :not(:first-child) { visibility: hidden !important; }`;
 
+const stopServers = await startServers();
 const browser = await chromium.launch({
 	args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 });
 
-async function capture({ url, selector, frames, random, size, css }) {
-	const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+async function openPage(url, random) {
+	const context = await browser.newContext({ viewport, deviceScaleFactor: 1, colorScheme: 'dark' });
 	await context.addInitScript({
 		content: `window.__parityRandom = ${JSON.stringify(random)};\n${clockScript}`
 	});
 	const page = await context.newPage();
-	const target = new URL(url);
-	if (size) {
-		target.searchParams.set('w', String(Math.round(size.width)));
-		target.searchParams.set('h', String(Math.round(size.height)));
-	}
-	await page.goto(target.href, { waitUntil: 'load' });
-	if (css) await page.addStyleTag({ content: css });
+	await page.goto(url, { waitUntil: 'load' });
+	return { context, page };
+}
+
+async function stepAndShoot(page, selector, frames) {
 	const element = page.locator(selector).first();
 	await element.waitFor({ state: 'visible', timeout: 30_000 });
 	// Real time passes here so that lazy chunks and iframe pages load. Frame time stays frozen.
-	await page.waitForTimeout(1000);
+	await page.waitForTimeout(SETTLE_MS);
+	const randomCalls = await page.evaluate(() => window.__parity.randomCalls);
 	for (const frame of page.frames()) {
 		await frame.evaluate((count) => window.__parity?.step(count), frames).catch(() => {});
 	}
-	const box = await element.boundingBox();
-	const png = await element.screenshot({ animations: 'allow' });
+	return { box: await element.boundingBox(), png: await element.screenshot(), randomCalls };
+}
+
+async function captureReference(pair) {
+	const { context, page } = await openPage(REFERENCE_URL + pair.reference, pair.random);
+	await page.addStyleTag({ content: REFERENCE_CSS });
+	await page.locator(`.shader-preview ${pair.selector}`).first().waitFor({ state: 'visible', timeout: 30_000 });
+	await page.waitForTimeout(SETTLE_MS);
+	// Mount the component again after the reseed, so that shell code does not shift the sequence.
+	await page.evaluate(() => window.__parity.reseed());
+	await page.locator('.shader-preview button[aria-label="Restart animation"]').click();
+	const result = await stepAndShoot(page, `.shader-preview ${pair.selector}`, pair.frames);
 	await context.close();
-	return { png, box };
+	return result;
+}
+
+async function capturePort(pair, size) {
+	const url = new URL(PORT_URL + pair.port);
+	url.searchParams.set('w', String(Math.round(size.width)));
+	url.searchParams.set('h', String(Math.round(size.height)));
+	url.searchParams.set('parity', '1');
+	const { context, page } = await openPage(url.href, pair.random);
+	await page.locator('.dev-stage').waitFor({ state: 'attached', timeout: 30_000 });
+	await page.waitForTimeout(SETTLE_MS);
+	await page.evaluate(() => {
+		window.__parity.reseed();
+		window.dispatchEvent(new Event('parity:mount'));
+	});
+	const result = await stepAndShoot(page, pair.selector, pair.frames);
+	await context.close();
+	return result;
 }
 
 function compare(referencePng, portPng) {
@@ -2592,10 +2744,10 @@ function renderReport(results) {
 	const rows = results
 		.map(
 			(result) => `<tr>
-  <td>${result.name}<br><strong>${result.verdict}</strong><br>${(result.ratio * 100).toFixed(2)}%<br>${result.note}</td>
+  <td>${result.name}<br><strong>${result.verdict}</strong><br>${(result.ratio * 100).toFixed(2)}%<br>random calls: ${result.randomCalls.reference} / ${result.randomCalls.port}<br>${result.note}</td>
   <td><img src="${result.name}-reference.png"></td>
   <td><img src="${result.name}-port.png"></td>
-  <td>${result.note ? '' : `<img src="${result.name}-diff.png">`}</td>
+  <td>${result.diff ? `<img src="${result.name}-diff.png">` : ''}</td>
 </tr>`
 		)
 		.join('\n');
@@ -2608,54 +2760,47 @@ ${rows}
 
 await mkdir(outDir, { recursive: true });
 const results = [];
-for (const pair of runPairs) {
-	const reference = await capture({
-		url: referenceBase + pair.reference,
-		selector: `.shader-preview ${pair.selector}`,
-		frames: pair.frames,
-		random: pair.random,
-		css: REFERENCE_CSS
-	});
-	const port = await capture({
-		url: portBase + pair.port,
-		selector: pair.selector,
-		frames: pair.frames,
-		random: pair.random,
-		size: reference.box
-	});
-	const { ratio, diff, note } = compare(reference.png, port.png);
-	const verdict = classify(ratio, pair);
-	await writeFile(join(outDir, `${pair.name}-reference.png`), reference.png);
-	await writeFile(join(outDir, `${pair.name}-port.png`), port.png);
-	if (diff) await writeFile(join(outDir, `${pair.name}-diff.png`), diff);
-	results.push({ name: pair.name, ratio, verdict, note });
-	console.log(`${verdict.padEnd(6)} ${pair.name} ${(ratio * 100).toFixed(2)}% ${note}`);
+try {
+	for (const pair of runPairs) {
+		const reference = await captureReference(pair);
+		const port = await capturePort(pair, reference.box);
+		const { ratio, diff, note: sizeNote } = compare(reference.png, port.png);
+		const randomCalls = { reference: reference.randomCalls, port: port.randomCalls };
+		const seedNote =
+			pair.random === 'seeded' && randomCalls.reference !== randomCalls.port
+				? 'random calls differ: result not valid'
+				: '';
+		const note = [sizeNote, seedNote].filter(Boolean).join('; ');
+		const verdict = seedNote ? 'fail' : classify(ratio, pair);
+		await writeFile(join(outDir, `${pair.name}-reference.png`), reference.png);
+		await writeFile(join(outDir, `${pair.name}-port.png`), port.png);
+		if (diff) await writeFile(join(outDir, `${pair.name}-diff.png`), diff);
+		results.push({ name: pair.name, ratio, verdict, randomCalls, diff: Boolean(diff), note });
+		console.log(`${verdict.padEnd(6)} ${pair.name} ${(ratio * 100).toFixed(2)}% ${note}`);
+	}
+} finally {
+	await browser.close();
+	stopServers();
 }
 await writeFile(join(outDir, 'index.html'), renderReport(results));
 await writeFile(join(outDir, 'results.json'), JSON.stringify(results, null, 2));
-await browser.close();
 process.exitCode = results.some((result) => result.verdict === 'fail') ? 1 : 0;
 ```
 
-- [ ] **Step 9: Run the parity tool**
-
-With the reference server from Step 1 still running, start the port in a second terminal:
-
-```bash
-npm run dev -- --port 5173 --strictPort
-```
-
-Then run the parity tool in a third terminal:
+- [ ] **Step 10: Run the parity tool**
 
 ```bash
 npm run parity
 ```
 
-Expected: one line for each pair, such as `match  condensation 0.41%`. The run writes `tests/parity/report/index.html`. Open it and look at each row. A low ratio on a blank image means that the component did not render in one app. If a reference or port image is blank or a single color, the result is not valid. Find the cause before Task 11.
+Expected: one line for each pair, such as `match  condensation 0.41%`. The run writes `tests/parity/report/index.html`. Open it and look at each row:
 
-If the constant random value breaks rendering of the orbital sphere in either app, set its `random` to `"seeded"`, raise its `tolerance` to `0.15`, run it again, and record the change in Task 11.
+- If a reference or port image is blank or one single color, the component did not render in that app. The result is not valid. Find the cause before Task 11.
+- If a seeded pair shows `random calls differ`, the two apps used different random values. Find the extra calls before Task 11.
 
-- [ ] **Step 10: Commit**
+If the constant random value breaks the orbital sphere in either app, change two settings of that pair. Set `random` to `"seeded"` and `tolerance` to `0.15`. Run it again, and record the change in Task 11. The two apps then use different random values, so that result shows only large differences.
+
+- [ ] **Step 11: Commit**
 
 ```bash
 git add tests/parity package.json
@@ -2672,7 +2817,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 - Create: `docs/superpowers/specs/2026-12-17-stage-2-spike-results.md`
 
 **Interfaces:**
-- Consumes: the probe output (Task 10, Step 4), `tests/parity/report/results.json`, the notes from Task 9, Step 6, and the build output.
+- Consumes: the probe output (Task 10, Step 5), the notes from Task 10, Step 7, `tests/parity/report/results.json`, and the build output.
 - Produces: the measured facts that the stage 3 plan depends on.
 
 - [ ] **Step 1: Measure the bundle cost of Threlte**
@@ -2682,7 +2827,7 @@ npm run build
 du -k build/_app/immutable/chunks/*.js | sort -n | tail -5
 ```
 
-Write down the size of the largest chunk (Three.js and Threlte), and make sure that it loads only on `/dev/orbital-sphere`. Open `/dev/condensation` in the browser with the network panel open, and make sure that no Three.js chunk loads there.
+Write down the size of the largest chunk, which holds Three.js and Threlte. Then run `npm run parity:serve` and open `http://localhost:5173/dev/condensation` with the browser network panel open. Make sure that no Three.js chunk loads on that page. Use the preview server for this check, not `npm run dev`, because the dev server does not remove unused code. Stop the servers with Ctrl+C.
 
 - [ ] **Step 2: Write the results file**
 
@@ -2695,25 +2840,33 @@ Date: <date of the run>. Commit: <short hash>.
 
 ## Probe
 
-<the seven PASS or FAIL lines from npm run parity:probe>
+<the nine PASS or FAIL lines from npm run parity:probe>
 
 ## Parity
 
-| Pair | Random mode | Mismatch | Result | Notes |
-| --- | --- | --- | --- | --- |
-| condensation | seeded | <ratio> | <match, review, or fail> | <what the diff image shows> |
-| spark-badge | seeded | <ratio> | <result> | <notes> |
-| orbital-sphere | 0.37 | <ratio> | <result> | <notes> |
+| Pair | Random mode | Random calls (reference / port) | Mismatch | Result | Notes |
+| --- | --- | --- | --- | --- | --- |
+| condensation | seeded | <a / b> | <ratio> | <match, review, or fail> | <what the diff image shows> |
+| spark-badge | seeded | <a / b> | <ratio> | <result> | <notes> |
+| orbital-sphere | 0.37 | <a / b> | <ratio> | <result> | <notes> |
+
+The orbital sphere pair uses a constant random value, so all six orbits have the same radius and tilt. It does not test errors that affect one orbit only.
 
 ## Color handling for r128 scenes
 
 <Does legacyColor with LinearSRGBColorSpace and NoToneMapping match the r128 colors?
-Name every visible difference from Task 9, Step 6, and say whether it is color,
-brightness, line width, point size, or layout.>
+List each visible difference from Task 10, Step 7, with its kind: color, brightness,
+point size, line width, or layout.>
+
+## Rotation offset
+
+<The r128 renderer moves the rotation inside render(), and resize() also calls render().
+So the original can be a few frames ahead of the port. Say whether the diff image shows
+an offset in geometry, and keep it apart from the color result.>
 
 ## Bundle cost
 
-<Largest chunk size in kB. Confirmation that canvas-only pages load no Three.js chunk.>
+<Largest chunk size in kB. Confirmation that /dev/condensation loads no Three.js chunk.>
 
 ## Recommendation for stage 3
 

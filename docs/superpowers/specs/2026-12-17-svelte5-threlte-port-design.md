@@ -1,6 +1,6 @@
 # Svelte 5 and Threlte port of ThreeUI Community
 
-Date: 2026-12-17. Status: approved. Revision 2 corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity harness, after research for the implementation plan.
+Date: 2026-12-17. Status: the owner approved revision 1. Revision 2 waits for owner review. It corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity check, after research for the implementation plan.
 
 ## Goal
 
@@ -274,7 +274,12 @@ A Playwright script runs both apps: the React app from a git worktree of the tag
 
 The script writes a report that lists each route with a difference and shows the two images side by side.
 
-A frozen clock alone is not enough. The renderers call `Math.random()`, and some scenes, such as the orbital sphere, move by a fixed step per frame and not per unit of time. The seed only works if the port calls `Math.random()` in the same order as the original. A ported component therefore keeps the order in which the original creates its random values.
+A frozen clock alone is not enough. The renderers call `Math.random()`, and some scenes, such as the orbital sphere, move by a fixed step per frame and not per unit of time. These rules apply:
+
+- A seed works only if the port calls `Math.random()` in the same order as the original. A ported canvas component therefore keeps the order in which the original creates its random values.
+- The seed is reset right before the component mounts, so random calls by the app shell do not shift the sequence.
+- Three.js r128 and r187 both call `Math.random()` four times for the UUID of each object. A Threlte scene creates objects in a different order, so Three.js pairs replace `Math.random` with a constant value. Such a pair tests color and shape, but not values that come from random numbers.
+- Both apps run as production builds. The React dev build runs each effect twice under `StrictMode`, which uses up random values.
 
 Limits:
 
