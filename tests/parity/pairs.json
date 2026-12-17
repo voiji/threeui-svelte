@@ -1001,5 +1001,166 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "liquid-metal-button",
+		"reference": "/buttons/liquid-metal-button",
+		"port": "/dev/iframe/liquid-metal-button",
+		"selector": ".liquid-metal-button",
+		"props": {
+			"variant": "play",
+			"rendering": "colored",
+			"diameter": 88,
+			"strokeWidth": 3,
+			"text": "Play"
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "liquid-metal-button-pill",
+		"reference": "/buttons/liquid-metal-button/pill",
+		"port": "/dev/iframe/liquid-metal-button",
+		"selector": ".liquid-metal-button",
+		"props": {
+			"variant": "pill"
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "liquid-metal-button-circle",
+		"reference": "/buttons/liquid-metal-button/circle",
+		"port": "/dev/iframe/liquid-metal-button",
+		"selector": ".liquid-metal-button",
+		"props": {
+			"variant": "circle"
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "uplink-loader",
+		"reference": "/css/uplink-loader",
+		"port": "/dev/iframe/uplink-loader",
+		"selector": ".uplink-loader",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "globe-study",
+		"reference": "/text-animation/globe-study",
+		"port": "/dev/iframe/globe-study",
+		"selector": ".text-path-study",
+		"props": {
+			"mode": "dark",
+			"scale": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "outline-typeflow",
+		"reference": "/text-animation/globe-study/outline-typeflow",
+		"port": "/dev/iframe/outline-typeflow",
+		"selector": ".text-path-study",
+		"props": {
+			"mode": "dark",
+			"scale": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "morphing-glyph-cloud",
+		"reference": "/text-animation/globe-study/morphing-glyph-cloud",
+		"port": "/dev/iframe/morphing-glyph-cloud",
+		"selector": ".text-path-study",
+		"props": {
+			"mode": "dark",
+			"scale": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "cloth-study",
+		"reference": "/text-animation/globe-study/cloth-study",
+		"port": "/dev/iframe/cloth-study",
+		"selector": ".text-path-study",
+		"props": {
+			"mode": "dark",
+			"scale": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "ripple-study",
+		"reference": "/text-animation/globe-study/ripple-study",
+		"port": "/dev/iframe/ripple-study",
+		"selector": ".text-path-study",
+		"props": {
+			"mode": "dark",
+			"scale": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "ball-study",
+		"reference": "/text-animation/globe-study/ball-study",
+		"port": "/dev/iframe/ball-study",
+		"selector": ".text-path-study",
+		"props": {
+			"mode": "dark",
+			"scale": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

@@ -1,12 +1,20 @@
 import type { Component } from 'svelte';
 import {
+	BallStudy,
 	BrandOrbs,
 	CharacterCarousel,
 	CharacterFilmstrip,
 	CharacterWave,
+	ClothStudy,
 	ConstellationField,
+	LiquidMetalButton,
+	MorphingGlyphCloud,
+	OutlineTypeflow,
+	RippleStudy,
 	ShaderButtons,
 	SparkBadge,
+	TextPathStudies,
+	UplinkLoader,
 	WovenCloth
 } from '#lib';
 
@@ -23,5 +31,13 @@ export const IFRAME_DEV_EFFECTS: Record<string, Component<any>> = {
 	'brand-orbs': BrandOrbs,
 	'character-carousel': CharacterCarousel,
 	'character-filmstrip': CharacterFilmstrip,
-	'character-wave': CharacterWave
+	'character-wave': CharacterWave,
+	'liquid-metal-button': LiquidMetalButton,
+	'uplink-loader': UplinkLoader,
+	'globe-study': TextPathStudies,
+	'outline-typeflow': OutlineTypeflow,
+	'morphing-glyph-cloud': MorphingGlyphCloud,
+	'cloth-study': ClothStudy,
+	'ripple-study': RippleStudy,
+	'ball-study': BallStudy
 };
