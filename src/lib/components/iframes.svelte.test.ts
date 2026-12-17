@@ -17,6 +17,9 @@ import CharacterFilmstrip from './CharacterFilmstrip.svelte';
 import CharacterWave from './CharacterWave.svelte';
 import TextPathStudies from './TextPathStudies.svelte';
 import UplinkLoader from './UplinkLoader.svelte';
+import JapaneseTowerLandscape from './JapaneseTowerLandscape.svelte';
+import KoiStudies from './KoiStudies.svelte';
+import LandscapeScene from './LandscapeScene.svelte';
 
 // Every public iframe component outside the Neuform modules, with the iframe title it shows
 // with no props. Later tasks add their imports and rows.
@@ -37,7 +40,10 @@ const PUBLIC_IFRAME_COMPONENTS: [name: string, component: Component<any>, title:
 	['MorphingGlyphCloud', MorphingGlyphCloud, 'Morphing Glyph Cloud interactive canvas study'],
 	['ClothStudy', ClothStudy, 'Cloth interactive canvas study'],
 	['RippleStudy', RippleStudy, 'Ripple interactive canvas study'],
-	['BallStudy', BallStudy, 'Ball interactive canvas study']
+	['BallStudy', BallStudy, 'Ball interactive canvas study'],
+	['JapaneseTowerLandscape', JapaneseTowerLandscape, 'Japanese tenshu in a procedural landscape'],
+	['LandscapeScene', LandscapeScene, 'Procedural landscape at sunrise'],
+	['KoiStudies', KoiStudies, 'Koi Studies — Interactive Card Stack']
 ];
 
 describe('public iframe components', () => {

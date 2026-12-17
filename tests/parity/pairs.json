@@ -1162,5 +1162,38 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "japanese-tower",
+		"reference": "/three-js/japanese-tower",
+		"port": "/dev/iframe/japanese-tower",
+		"selector": ".japanese-tower-landscape",
+		"props": {
+			"country": "japan"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "landscape",
+		"reference": "/three-js/landscape",
+		"port": "/dev/iframe/landscape",
+		"selector": ".landscape-scene",
+		"props": {
+			"variant": "sunrise"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "koi-studies",
+		"reference": "/css/koi-studies",
+		"port": "/dev/iframe/koi-studies",
+		"selector": ".threeui-background.koi-studies",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

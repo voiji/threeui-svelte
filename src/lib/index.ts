@@ -81,3 +81,8 @@ export { default as RippleStudy } from './components/RippleStudy.svelte';
 export { default as BallStudy } from './components/BallStudy.svelte';
 export type { LiquidMetalButtonVariant } from './iframes/liquid-metal-button/document.js';
 export type { TextPathStudiesVariant } from './iframes/text-path-studies/studies.js';
+export { default as JapaneseTowerLandscape } from './components/JapaneseTowerLandscape.svelte';
+export { default as LandscapeScene } from './components/LandscapeScene.svelte';
+export { default as KoiStudies } from './components/KoiStudies.svelte';
+export type { TowerCountry } from './iframes/japanese-tower/tower.js';
+export type { LandscapeVariant } from './iframes/landscape/landscape.js';

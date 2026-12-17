@@ -7,6 +7,9 @@ import {
 	CharacterWave,
 	ClothStudy,
 	ConstellationField,
+	JapaneseTowerLandscape,
+	KoiStudies,
+	LandscapeScene,
 	LiquidMetalButton,
 	MorphingGlyphCloud,
 	OutlineTypeflow,
@@ -39,5 +42,8 @@ export const IFRAME_DEV_EFFECTS: Record<string, Component<any>> = {
 	'morphing-glyph-cloud': MorphingGlyphCloud,
 	'cloth-study': ClothStudy,
 	'ripple-study': RippleStudy,
-	'ball-study': BallStudy
+	'ball-study': BallStudy,
+	'japanese-tower': JapaneseTowerLandscape,
+	landscape: LandscapeScene,
+	'koi-studies': KoiStudies
 };
