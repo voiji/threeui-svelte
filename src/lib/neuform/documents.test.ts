@@ -83,3 +83,14 @@ describe('isolated documents', () => {
 		expect(html).not.toBe(isolated.EFFECTS.galleryHeading.source);
 	});
 });
+
+describe('all three modules', () => {
+	test('use each of the 53 source pages', () => {
+		const sources = new Set(
+			[...Object.values(batch.EFFECTS), ...Object.values(craft.EFFECTS), ...Object.values(isolated.EFFECTS)].map(
+				(definition) => definition.source
+			)
+		);
+		expect(sources.size).toBe(53);
+	});
+});
