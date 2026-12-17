@@ -60,4 +60,30 @@ describe('automatic mode', () => {
 		await waitForObservers();
 		expect(scheme.openListeners()).toBe(0);
 	});
+
+	test('takes its own reader and the attributes to watch', async () => {
+		stubColorScheme(true);
+		const root = document.documentElement;
+		const mode = new AutomaticMode({
+			read: () => (root.classList.contains('light') ? 'light' : 'dark'),
+			attributes: ['class']
+		});
+		const seen: string[] = [];
+		const stop = $effect.root(() => {
+			$effect(() => {
+				seen.push(mode.current);
+			});
+		});
+		flushSync();
+
+		root.classList.add('light');
+		await waitForObservers();
+		flushSync();
+		root.classList.remove('light');
+		await waitForObservers();
+		flushSync();
+
+		expect(seen).toEqual(['dark', 'light', 'dark']);
+		stop();
+	});
 });

@@ -11,27 +11,44 @@ export function readAutomaticMode(): NeuformMode {
 	return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+export type AutomaticModeOptions = {
+	/** Reads the current mode. The default is `readAutomaticMode`. */
+	read?: () => NeuformMode;
+	/** Attributes of the root element that change the mode. */
+	attributes?: string[];
+};
+
 /**
  * Replaces the React hook `useAutomaticMode`. An effect that reads `current` runs again
  * when the page theme or the system color scheme changes. The listeners exist only
  * while such an effect exists, so a host in a fixed mode adds no listeners.
+ * BrandOrbs passes its own reader and attributes, because its React hook differed.
  */
 export class AutomaticMode {
-	#subscribe = createSubscriber((update) => {
-		const observer = new MutationObserver(update);
-		observer.observe(document.documentElement, {
-			attributes: true,
-			attributeFilter: ['data-scheme', 'data-theme']
+	#read: () => NeuformMode;
+	#subscribe: () => void;
+
+	constructor({
+		read = readAutomaticMode,
+		attributes = ['data-scheme', 'data-theme']
+	}: AutomaticModeOptions = {}) {
+		this.#read = read;
+		this.#subscribe = createSubscriber((update) => {
+			const observer = new MutationObserver(update);
+			observer.observe(document.documentElement, {
+				attributes: true,
+				attributeFilter: attributes
+			});
+			const off = on(window.matchMedia('(prefers-color-scheme: dark)'), 'change', update);
+			return () => {
+				observer.disconnect();
+				off();
+			};
 		});
-		const off = on(window.matchMedia('(prefers-color-scheme: dark)'), 'change', update);
-		return () => {
-			observer.disconnect();
-			off();
-		};
-	});
+	}
 
 	get current(): NeuformMode {
 		this.#subscribe();
-		return readAutomaticMode();
+		return this.#read();
 	}
 }

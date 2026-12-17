@@ -5,6 +5,10 @@ import SparkBadge from './SparkBadge.svelte';
 import ConstellationField from './ConstellationField.svelte';
 import ShaderButtons from './ShaderButtons.svelte';
 import WovenCloth from './WovenCloth.svelte';
+import BrandOrbs from './BrandOrbs.svelte';
+import CharacterCarousel from './CharacterCarousel.svelte';
+import CharacterFilmstrip from './CharacterFilmstrip.svelte';
+import CharacterWave from './CharacterWave.svelte';
 
 // Every public iframe component outside the Neuform modules, with the iframe title it shows
 // with no props. Later tasks add their imports and rows.
@@ -13,7 +17,11 @@ const PUBLIC_IFRAME_COMPONENTS: [name: string, component: Component<any>, title:
 	['SparkBadge', SparkBadge, 'Animated credential badge in rain'],
 	['ConstellationField', ConstellationField, 'Constellation Field'],
 	['ShaderButtons', ShaderButtons, 'Imaginie star portal'],
-	['WovenCloth', WovenCloth, 'Woven Cloth kinetic textile']
+	['WovenCloth', WovenCloth, 'Woven Cloth kinetic textile'],
+	['BrandOrbs', BrandOrbs, 'Claude Code animated brand orb'],
+	['CharacterCarousel', CharacterCarousel, 'Interactive character filmstrip'],
+	['CharacterFilmstrip', CharacterFilmstrip, 'Interactive character filmstrip'],
+	['CharacterWave', CharacterWave, 'Interactive character wave']
 ];
 
 describe('public iframe components', () => {
