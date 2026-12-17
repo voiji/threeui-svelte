@@ -1,4 +1,4 @@
-import type { PageTypographyRecipe } from "./pageTypography";
+import type { PageTypographyRecipe } from "./pageTypography.js";
 
 const n = (value: number) => Number(value.toFixed(3));
 const px = (value: number) => `${n(value)}px`;

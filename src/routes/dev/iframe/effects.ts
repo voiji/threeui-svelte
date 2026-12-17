@@ -1,21 +1,26 @@
 import type { Component } from 'svelte';
 import {
 	BallStudy,
+	BestsellersBookShowcase,
 	BrandOrbs,
 	CharacterCarousel,
 	CharacterFilmstrip,
 	CharacterWave,
 	ClothStudy,
+	CompleteShelfLandingPage,
 	ConstellationField,
 	JapaneseTowerLandscape,
+	KageLandingPage,
 	KoiStudies,
 	LandscapeScene,
 	LiquidMetalButton,
+	MengToSketchbookLandingPage,
 	MorphingGlyphCloud,
 	OutlineTypeflow,
 	RippleStudy,
 	ShaderButtons,
 	SparkBadge,
+	SylvaHero,
 	TextPathStudies,
 	UplinkLoader,
 	WovenCloth
@@ -45,5 +50,10 @@ export const IFRAME_DEV_EFFECTS: Record<string, Component<any>> = {
 	'ball-study': BallStudy,
 	'japanese-tower': JapaneseTowerLandscape,
 	landscape: LandscapeScene,
-	'koi-studies': KoiStudies
+	'koi-studies': KoiStudies,
+	'bestsellers-book-showcase': BestsellersBookShowcase,
+	'complete-shelf-landing-page': CompleteShelfLandingPage,
+	'kage-landing-page': KageLandingPage,
+	'meng-to-sketchbook-landing-page': MengToSketchbookLandingPage,
+	'sylva-hero': SylvaHero
 };

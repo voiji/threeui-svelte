@@ -20,6 +20,11 @@ import UplinkLoader from './UplinkLoader.svelte';
 import JapaneseTowerLandscape from './JapaneseTowerLandscape.svelte';
 import KoiStudies from './KoiStudies.svelte';
 import LandscapeScene from './LandscapeScene.svelte';
+import BestsellersBookShowcase from './BestsellersBookShowcase.svelte';
+import CompleteShelfLandingPage from './CompleteShelfLandingPage.svelte';
+import KageLandingPage from './KageLandingPage.svelte';
+import MengToSketchbookLandingPage from './MengToSketchbookLandingPage.svelte';
+import SylvaHero from './SylvaHero.svelte';
 
 // Every public iframe component outside the Neuform modules, with the iframe title it shows
 // with no props. Later tasks add their imports and rows.
@@ -43,7 +48,12 @@ const PUBLIC_IFRAME_COMPONENTS: [name: string, component: Component<any>, title:
 	['BallStudy', BallStudy, 'Ball interactive canvas study'],
 	['JapaneseTowerLandscape', JapaneseTowerLandscape, 'Japanese tenshu in a procedural landscape'],
 	['LandscapeScene', LandscapeScene, 'Procedural landscape at sunrise'],
-	['KoiStudies', KoiStudies, 'Koi Studies — Interactive Card Stack']
+	['KoiStudies', KoiStudies, 'Koi Studies — Interactive Card Stack'],
+	['BestsellersBookShowcase', BestsellersBookShowcase, 'Field Manuals — Tools for Thought'],
+	['CompleteShelfLandingPage', CompleteShelfLandingPage, 'Working Volumes — Seven Tools for Making'],
+	['KageLandingPage', KageLandingPage, 'Kage — Where stillness reveals the unseen'],
+	['MengToSketchbookLandingPage', MengToSketchbookLandingPage, 'Meng To — Singapore Sketchbook'],
+	['SylvaHero', SylvaHero, 'Sylva — Into the living world']
 ];
 
 describe('public iframe components', () => {
