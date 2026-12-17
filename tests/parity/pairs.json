@@ -288,21 +288,6 @@
 		"tolerance": 0.02
 	},
 	{
-		"name": "neon-sign",
-		"reference": "/text-animation/neon-sign",
-		"port": "/dev/neuform/neon-sign",
-		"selector": "iframe",
-		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"brightness": 1
-		},
-		"settle": 3000,
-		"frames": 120,
-		"random": "seeded",
-		"tolerance": 0.02
-	},
-	{
 		"name": "nebula",
 		"reference": "/three-js/nebula",
 		"port": "/dev/neuform/nebula",

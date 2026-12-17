@@ -143,6 +143,17 @@ async function capturePort(pair, size) {
 	const { context, page, errors } = await openPage(url.href, pair.random);
 	await page.locator('.dev-stage').waitFor({ state: 'attached', timeout: 30_000 });
 	await settle(page, pair.settle);
+	// The reference iframe loads twice: first at page load, then after the Restart click, when the
+	// CDN scripts are cached. The number of Tailwind CDN rebuilds inside an iframe depends on that,
+	// and each rebuild takes random calls. So load the port iframe a first time, then reload the page.
+	if (pair.selector === 'iframe') {
+		await page.evaluate(() => window.dispatchEvent(new Event('parity:mount')));
+		await page.locator(selector).first().waitFor({ state: 'visible', timeout: 30_000 });
+		await settle(page, pair.settle);
+		await page.reload({ waitUntil: 'load' });
+		await page.locator('.dev-stage').waitFor({ state: 'attached', timeout: 30_000 });
+		await settle(page, pair.settle);
+	}
 	await watchMounts(page, selector);
 	await page.evaluate(() => {
 		window.__parity.reseed();
