@@ -56,3 +56,9 @@ export type {
 	GalleryHeadingWeight,
 	PerformanceGaugesVariant
 } from './neuform/isolated.js';
+export { default as BestsellersBookShowcase } from './components/BestsellersBookShowcase.svelte';
+export { default as CompleteShelfLandingPage } from './components/CompleteShelfLandingPage.svelte';
+export { default as KageLandingPage } from './components/KageLandingPage.svelte';
+export { default as MengToSketchbookLandingPage } from './components/MengToSketchbookLandingPage.svelte';
+export { default as SylvaHero } from './components/SylvaHero.svelte';
+export type { PageTypographyProps } from './iframes/landing-pages/pageTypography.js';

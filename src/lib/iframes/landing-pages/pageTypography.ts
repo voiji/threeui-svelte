@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-
 /* ═══════════════════════════════════════════════════════════════════════
    Typography and colour controls for the packaged landing pages.
 
@@ -227,7 +225,7 @@ export function splitTypographyProps<T extends PageTypographyProps>(props: T) {
 export function usePageTypography(recipe: PageTypographyRecipe, props: PageTypographyProps): LandingPageCustomization {
   const { headingFont, bodyFont, headingWeight, bodyWeight, primaryColor, headingSize, bodySize, headingLetterSpacing } = props;
 
-  return useMemo(() => {
+  {
     const heading = selectFont(headingFont, recipe.headingFonts);
     const body = selectFont(bodyFont, recipe.bodyFonts);
     const primary = normalizeHex(primaryColor, recipe.primaryColor);
@@ -282,7 +280,7 @@ export function usePageTypography(recipe: PageTypographyRecipe, props: PageTypog
     };
 
     return { css: recipe.css(type), fontHref: fontHrefFor([heading, body]), inlineStyles: recipe.inlineStyles?.(type) };
-  }, [recipe, headingFont, bodyFont, headingWeight, bodyWeight, primaryColor, headingSize, bodySize, headingLetterSpacing]);
+  }
 }
 
 /* ── injection ───────────────────────────────────────────────────────── */

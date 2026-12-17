@@ -820,5 +820,65 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "bestsellers-book-showcase",
+		"reference": "/hero/bestsellers-book-showcase",
+		"port": "/dev/iframe/bestsellers-book-showcase",
+		"selector": "iframe",
+		"portSelector": ".landing-page-frame",
+		"props": { "headingFont": "iowan-old-style", "bodyFont": "iowan-old-style", "headingWeight": "500", "bodyWeight": "400", "primaryColor": "#c3a47b", "headingSize": 325, "bodySize": 17, "headingLetterSpacing": -0.085 },
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "complete-shelf-landing-page",
+		"reference": "/hero/complete-shelf-landing-page",
+		"port": "/dev/iframe/complete-shelf-landing-page",
+		"selector": "iframe",
+		"portSelector": ".landing-page-frame",
+		"props": { "headingFont": "iowan-old-style", "bodyFont": "inter", "headingWeight": "400", "bodyWeight": "400", "primaryColor": "#c87046", "headingSize": 60, "bodySize": 12, "headingLetterSpacing": -0.055 },
+		"settle": 5000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "kage-landing-page",
+		"reference": "/landing-pages/kage-landing-page",
+		"port": "/dev/iframe/kage-landing-page",
+		"selector": "iframe",
+		"portSelector": ".landing-page-frame",
+		"props": { "headingFont": "onest", "bodyFont": "onest", "headingWeight": "400", "bodyWeight": "300", "primaryColor": "#e0231c", "headingSize": 46, "bodySize": 17, "headingLetterSpacing": -0.012 },
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "meng-to-sketchbook-landing-page",
+		"reference": "/landing-pages/meng-to-sketchbook-landing-page",
+		"port": "/dev/iframe/meng-to-sketchbook-landing-page",
+		"selector": "iframe",
+		"portSelector": ".landing-page-frame",
+		"props": { "headingFont": "instrument-serif", "bodyFont": "newsreader", "headingWeight": "400", "bodyWeight": "400", "primaryColor": "#2b2721", "headingSize": 30, "bodySize": 20, "headingLetterSpacing": 0.01 },
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "sylva-hero",
+		"reference": "/hero/sylva",
+		"port": "/dev/iframe/sylva-hero",
+		"selector": "iframe",
+		"portSelector": ".landing-page-frame",
+		"props": { "headingFont": "lexend", "bodyFont": "lexend", "headingWeight": "300", "bodyWeight": "300", "primaryColor": "#ffffff", "headingSize": 63, "bodySize": 16.5, "headingLetterSpacing": -0.006 },
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]
