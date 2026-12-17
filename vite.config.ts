@@ -13,10 +13,28 @@ export default defineConfig({
 			adapter: adapter({ strict: true })
 		})
 	],
-	// Vitest runs in Node, so it must use the browser entry points of Svelte packages.
-	resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
 	test: {
-		environment: 'jsdom',
-		include: ['src/**/*.test.ts', 'tests/**/*.test.mjs']
+		projects: [
+			{
+				extends: true,
+				// The jsdom tests mount components, so they need the browser build of Svelte packages.
+				resolve: { conditions: ['browser'] },
+				test: {
+					name: 'jsdom',
+					environment: 'jsdom',
+					include: ['src/**/*.test.ts', 'tests/**/*.test.mjs'],
+					exclude: ['src/**/*.ssr.test.ts']
+				}
+			},
+			{
+				extends: true,
+				// The SSR tests render components with svelte/server, as prerender does.
+				test: {
+					name: 'ssr',
+					environment: 'node',
+					include: ['src/**/*.ssr.test.ts']
+				}
+			}
+		]
 	}
 });
