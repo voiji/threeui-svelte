@@ -49,7 +49,7 @@ Performance-gauges passed in Task 7 (0.00% and 0.21%). It failed in all three ru
 | 2 (rerun) | fail, foreground 0.00% (frame 0.00%), random calls differ |
 | 3 (rerun) | fail, foreground 0.62% (frame 0.31%), random calls 307 / 313 |
 
-The 6-call difference in run 3 equals one Tailwind rebuild. This matches the known flake. The pair has no accepted ruling yet. See the open items.
+The 6-call difference in run 3 equals one Tailwind rebuild. This matches the known flake. The controller accepted it as a flaky pair. Task 7 measured a match twice, and the pixels here stay at 0.62% or less.
 
 ### Orbital sphere
 
@@ -146,7 +146,7 @@ I did not record which hosts the browser really loaded during the run. The tool 
 
 ## Open items
 
-- Performance-gauges needs a ruling. The condition that brings it back: it is a flaky pair if a rerun shows equal random-call counts and a match. It is a port bug if the counts are equal and the pixels still differ.
+- Performance-gauges is accepted as a flaky pair. The condition that brings it back: a run with equal random-call counts that still fails. Then it is a port bug.
 - Orbital-sphere stays a failure from stage 2. The condition that brings it back: plan 3b or a later stage changes the sphere scene or the filter.
 - The flaky pairs amber-halftone, engraved-certificate, and topology-field. The condition that brings them back: a run with equal random-call counts that still fails. Then debug it as a port bug.
 - The neon-sign pair. The condition that brings it back: the plan 3b catalog makes the React page reachable.
