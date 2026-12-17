@@ -135,8 +135,11 @@ async function capturePort(pair, size) {
 	// The port root can differ from the React root. A Neuform effect has a <div> around its iframe.
 	const selector = pair.portSelector ?? pair.selector;
 	const url = new URL(PORT_URL + pair.port);
-	url.searchParams.set('w', String(Math.round(size.width)));
-	url.searchParams.set('h', String(Math.round(size.height)));
+	// Pass the exact React box size. The React preview is 16:9, so its height is often fractional,
+	// for example 619.875. A rounded height gives the canvas one more pixel row. A shader that
+	// draws a grid from gl_FragCoord then shifts the whole grid by one pixel.
+	url.searchParams.set('w', String(size.width));
+	url.searchParams.set('h', String(size.height));
 	url.searchParams.set('parity', '1');
 	// The React detail page renders its preview with the catalog control defaults.
 	if (pair.props) url.searchParams.set('props', JSON.stringify(pair.props));
