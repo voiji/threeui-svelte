@@ -26,6 +26,34 @@ import NeuformWovenCloth from '#lib/neuform/effects/NeuformWovenCloth.svelte';
 import OverrideGrid from '#lib/neuform/effects/OverrideGrid.svelte';
 import PortalField from '#lib/neuform/effects/PortalField.svelte';
 import SignalParticles from '#lib/neuform/effects/SignalParticles.svelte';
+import {
+	ExpanseField,
+	LogicCoreField,
+	IgnitionButton,
+	InductionButton,
+	PlasmaButton,
+	TactileButton,
+	ThinkingButton,
+	SlidingTextCta,
+	FloatingDotsCta,
+	LaunchButton,
+	DotBorderButton,
+	GradientCta,
+	SpinningBorderButton,
+	GlassmorphismCta,
+	GenerateButton,
+	GradientPillButton,
+	GradientBeamCta,
+	ThreeUIIntro,
+	ParticleWordmark,
+	AudioWordmark,
+	DimensionalField,
+	CloudField,
+	DataField,
+	TopologyField,
+	VoidField
+} from '#lib';
+import StarPortal from '#lib/neuform/effects/StarPortal.svelte';
 
 /** Every Neuform effect, by catalog id. The test route and the parity tool use these ids. */
 export const NEUFORM_DEV_EFFECTS: Record<string, Component<any>> = {
@@ -53,5 +81,31 @@ export const NEUFORM_DEV_EFFECTS: Record<string, Component<any>> = {
 	'halftone-flow': HalftoneFlow,
 	'ember-storm': EmberStorm,
 	'engraved-certificate': EngravedCertificate,
-	'neuform-woven-cloth': NeuformWovenCloth
+	'neuform-woven-cloth': NeuformWovenCloth,
+	'expanse-field': ExpanseField,
+	'logic-core': LogicCoreField,
+	'ignition-button': IgnitionButton,
+	'induction-button': InductionButton,
+	'plasma-button': PlasmaButton,
+	'tactile-button': TactileButton,
+	'thinking-button': ThinkingButton,
+	'sliding-text-cta': SlidingTextCta,
+	'floating-dots-cta': FloatingDotsCta,
+	'launch-button': LaunchButton,
+	'dot-border-button': DotBorderButton,
+	'gradient-cta': GradientCta,
+	'spinning-border-button': SpinningBorderButton,
+	'glassmorphism-cta': GlassmorphismCta,
+	'generate-button': GenerateButton,
+	'gradient-pill-button': GradientPillButton,
+	'gradient-beam-cta': GradientBeamCta,
+	'threeui-intro': ThreeUIIntro,
+	'particle-wordmark': ParticleWordmark,
+	'audio-wordmark': AudioWordmark,
+	'dimensional-field': DimensionalField,
+	'cloud-field': CloudField,
+	'data-field': DataField,
+	'topology-field': TopologyField,
+	'void-field': VoidField,
+	'star-portal': StarPortal
 };

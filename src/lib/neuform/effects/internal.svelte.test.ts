@@ -3,12 +3,14 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { installFakeObservers, setDocumentHidden } from '../../test-utils/observers.js';
 import * as batch from '../batch.js';
 import * as craft from '../craft.js';
+import * as isolated from '../isolated.js';
 import MatrixField from './MatrixField.svelte';
 import NeuformConstellationField from './NeuformConstellationField.svelte';
 import NeuformWovenCloth from './NeuformWovenCloth.svelte';
 import OverrideGrid from './OverrideGrid.svelte';
 import PortalField from './PortalField.svelte';
 import SignalParticles from './SignalParticles.svelte';
+import StarPortal from './StarPortal.svelte';
 
 // Effects that only collections use. Tasks 5 and 6 add rows.
 const INTERNAL_EFFECTS: [string, Component<any>, { title: string }][] = [
@@ -17,7 +19,8 @@ const INTERNAL_EFFECTS: [string, Component<any>, { title: string }][] = [
 	['SignalParticles', SignalParticles, batch.EFFECTS.signalParticles],
 	['MatrixField', MatrixField, batch.EFFECTS.matrixField],
 	['OverrideGrid', OverrideGrid, batch.EFFECTS.overrideGrid],
-	['NeuformWovenCloth', NeuformWovenCloth, craft.EFFECTS.luminaWeaversCloth]
+	['NeuformWovenCloth', NeuformWovenCloth, craft.EFFECTS.luminaWeaversCloth],
+	['StarPortal', StarPortal, isolated.EFFECTS.starfield]
 ];
 
 describe('internal Neuform effects', () => {
