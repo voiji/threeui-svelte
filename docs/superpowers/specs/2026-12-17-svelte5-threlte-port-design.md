@@ -1,12 +1,12 @@
 # Svelte 5 and Threlte port of ThreeUI Community
 
-Date: 2026-12-17. Status: the owner approved revision 1 and revision 2. Revision 2 corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity check, after research for the implementation plan.
+Date: 2026-12-17. Status: the owner approved revision 1 and revision 2. Revision 2 corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity check, after research for the implementation plan. Revision 3 records the owner's grey decision for r128 scenes, corrects the component inventory after a full count, and splits stage 3 into six plans.
 
 ## Goal
 
 Port this fork of ThreeUI Community from React to Svelte 5. The port delivers two things:
 
-1. The npm package `@voiji/threeui-svelte`, with the 50 Community components as Svelte 5 components.
+1. The npm package `@voiji/threeui-svelte`, with the 103 exported Community components as Svelte 5 components. The React package exported 103 names from `src/index.ts`. Its generator script took them from the catalog.
 2. The browsing site, rebuilt in SvelteKit, with the same routes, browse grid, search, themes, component pages, controls, variant picker, and Code tab.
 
 The fork is independent. It does not sync with the upstream ThreeUI project. If a new upstream component is wanted, someone ports it by hand.
@@ -25,14 +25,16 @@ The measurements below come from the repository at commit `68802d5`.
 | Full HTML pages in `public/` and `src/shaders/**/sources/*.html` | About 30 pages | No change. |
 | Catalog `src/data/shaders.tsx` | About 17,000 lines, mostly data | Split into data and loaders. |
 
-The components use four rendering techniques:
+The 103 exports use four rendering techniques. A full count in stage 3 replaced the estimates of revision 2:
 
-| Technique | Count | Examples |
+| Technique | Exports | Examples |
 | --- | --- | --- |
-| Three.js scene | About 10 | bookshelf, temple night, warp field, gallery, glass toggle, orbital sphere, dot matrix, emerald horizon, structure flow, glass particle field |
-| Raw WebGL fragment shader, without Three.js | About 10 | energy orb, laser, CRT, liquid form, ribbon field, shader toggle |
-| Canvas 2D | 48 files | Many buttons and text effects |
-| Full HTML page in an iframe | About 20 | Landing pages, neuform effects, liquid metal button |
+| Full HTML page in an iframe | 76 | 46 Neuform effects from three shared host modules, landing pages, liquid metal button, spark badge |
+| Raw WebGL or canvas 2D in the wrapper | 11 | condensation, bell field, CRT, liquid form, ribbon field, typography vortex, predictive arc |
+| DOM and CSS | 6 | circle buttons, rectangle buttons, section elements, text animations |
+| Three.js scene | 10 | bookshelf, temple night, warp field, gallery, orbital sphere, dot matrix, emerald horizon, structure flow, skeuomorphic toggle, animated top dock |
+
+Collections mix techniques. For example, the skeuomorphic toggle collection has an iframe variant, a DOM variant, a Three.js variant, and a raw WebGL variant. The "glass particle field" is a variant of the animated top dock, not a separate component. Most of the canvas 2D code runs inside the Neuform HTML pages, in the iframe.
 
 The Three.js scenes use three different versions today: `three128` (Three.js r128), `three165` (r165), and `three` (r149).
 
@@ -107,7 +109,7 @@ The React package shipped one global `style.css`. The Svelte package ships no gl
 The iframe components load their HTML in one of two ways. Both stay as they are.
 
 - About 20 components import the HTML with `?raw` and pass it to the iframe as `srcdoc`. These files move into `src/lib`, so they ship inside the package. This works in apps built with Vite, which handles `?raw` imports.
-- Five components load a page by URL: spark badge, `landscape`, Japanese tower, the landing pages, and the sketchbook. These pages and their files stay in `static/`. The package `files` field includes those folders, and the `./assets/*` export points to them. As in the React package, each component takes a `sourceUrl` or `assetBaseUrl` prop. In stage 5, the README tells users to copy the files into their public folder or to set that prop.
+- Five components load a page by URL: spark badge, `landscape`, Japanese tower, the landing pages, and koi studies. These pages and their files stay in `static/`. Koi studies has its URL hard-coded in the React version, with no `sourceUrl` prop. The sketchbook builds its page from a JavaScript string as `srcdoc`, and loads only its images and fonts from `static/sketchbook/` through `assetBaseUrl`. The package `files` field includes those folders, and the `./assets/*` export points to them. As in the React package, each component takes a `sourceUrl` or `assetBaseUrl` prop. In stage 5, the README tells users to copy the files into their public folder or to set that prop.
 
 ### Routes
 
@@ -200,7 +202,13 @@ Two rules apply to this pattern:
 
 ### Iframe components
 
-The shared component `HtmlDocumentFrame.svelte` loads a page from `static/`. It sends control values to the page in the same way that each React component does today, by URL parameters or by `postMessage`. Components keep their `sourceUrl` and `assetBaseUrl` props.
+The shared component `HtmlDocumentFrame.svelte` loads a page from `static/` or from inline HTML. It sends control values to the page in the same way that each React component does today, by URL parameters or by `postMessage`. Components keep their `sourceUrl` and `assetBaseUrl` props.
+
+The iframe mounts only in the browser. If the React version of a component paused off screen, the port unmounts its iframe off screen. Otherwise the iframe stays mounted. The Neuform effects did not pause, so their iframes stay mounted.
+
+The 46 Neuform effects share three host modules. Each module holds the effect definitions and a function that builds the focused HTML document. These modules move into `src/lib/neuform/` without changes to the document code. Only the React host component is rewritten, once per module. Each public effect is a small `.svelte` file in `src/lib/components/` that passes its definition to the host.
+
+Components that no export names, but that a collection needs, live outside `src/lib/components/`. The `./components/*` export is a public wildcard, so every file in that folder becomes public API. A collection with a Three.js variant goes in the `./three` entry. A dynamic `import()` of Three.js code in the root entry still breaks the build of an app without `three`.
 
 ### Threlte scenes
 
@@ -211,7 +219,7 @@ Each Three.js component renders a Threlte `<Canvas>`. The scene lives in `#lib/s
 - Scenes that do not animate use `renderMode="on-demand"`.
 - The Threlte `<Canvas>` defaults differ from the original renderers. Each scene sets `toneMapping={NoToneMapping}` and `dpr={[1, 2]}`, because the originals use no tone mapping and `Math.min(devicePixelRatio, 2)`.
 - In Three.js, `ColorManagement.enabled` is one global value for the whole page. Each Threlte `<Canvas>` sets it to `true`, the Three.js default. Scenes do not change it, because a change in one scene changes all the others. To get the look of an r128 scene, the scene sets the canvas `colorSpace` to `LinearSRGBColorSpace` and creates its colors with the `legacyColor(hex)` helper. That helper reads the hex value as linear, as r128 did.
-- The stage 2 spike measured this approach. See `docs/superpowers/specs/2026-12-17-stage-2-spike-results.md`. The opaque colors match. The additive materials differ, because r187 changed the additive blend factors of r128. The owner decides between two looks: grey, as Chrome shows the React version, or violet, as the r128 source asks. Grey needs a small shim that gives a material the r128 blend factors.
+- The stage 2 spike measured this approach. See `docs/superpowers/specs/2026-12-17-stage-2-spike-results.md`. The opaque colors match. The additive materials differ, because r187 changed the additive blend factors of r128. The owner chose grey, the look that Chrome shows for the React version. A small shim gives a material the r128 blend factors. The plan for each r128 scene checks the scene for additive materials and a canvas filter, and uses the shim only where both are present.
 
 ### DOM and CSS components
 
@@ -312,7 +320,13 @@ Each stage is one branch that ends with a passing build.
 
 1. Scaffold and clean up. Move the React code to `legacy/`. Create the SvelteKit project and the `svelte-package` configuration. Remove the items in "Removed". Each renderer moves from `legacy/` into `src/lib/renderers/` in the same task as its component, because everything in `src/lib` is packaged.
 2. Shared parts and a Three.js spike. Build `renderLoop`, `splitProps`, and `HtmlDocumentFrame`. Set up Threlte on one current Three.js version. Port the orbital sphere scene (r128, 57 lines) first, to measure the cost of the color management change before the plan depends on it. The results are in `docs/superpowers/specs/2026-12-17-stage-2-spike-results.md`.
-3. Components, from the lowest risk to the highest: iframe components, canvas and raw WebGL, DOM and CSS, small Threlte scenes, then bookshelf and temple night. Each component gets a temporary test page until the shell exists.
+3. Components, from the lowest risk to the highest. Each component gets a temporary test page until the shell exists. Stage 3 has 100 components, so it has six plans, and each plan starts after the previous one passes. A collection goes in the first plan in which all its variants exist.
+   - 3a. The three Neuform host modules, their 46 public effects, and the 7 effects that only collections use.
+   - 3b. The other iframe components, and the collections that use only iframe effects.
+   - 3c. Canvas and raw WebGL components, and their collections.
+   - 3d. DOM and CSS components, and their collections.
+   - 3e. Small Threlte scenes, the r128 additive blend shim, a shared Threlte wrapper, and the collections with Three.js variants.
+   - 3f. Bookshelf and temple night.
 4. Site shell: layout, browse, search, theme, detail page, controls, and the Code tab.
 5. Parity sweep and release. Run the full screenshot comparison and fix the differences. Write the README for `@voiji/threeui-svelte`. Add a release workflow that publishes with provenance. The port does not publish. The owner runs the first release.
 
@@ -322,7 +336,7 @@ When all stages pass, delete `legacy/`. The `react-reference` tag keeps them ava
 
 | Risk | Effect | Response |
 | --- | --- | --- |
-| Three.js r152 changed the default color management | r128 scenes show different colors after the upgrade. | The stage 2 spike measured the cost. See `docs/superpowers/specs/2026-12-17-stage-2-spike-results.md`. No version alias is needed. Open owner decision: grey or violet orbit color, and so whether to add the r128 additive blend shim. |
+| Three.js r152 changed the default color management | r128 scenes show different colors after the upgrade. | The stage 2 spike measured the cost. See `docs/superpowers/specs/2026-12-17-stage-2-spike-results.md`. No version alias is needed. The owner chose grey, so r128 scenes with additive materials and a canvas filter use the r128 additive blend shim. |
 | Bookshelf (4,241 lines) and temple night (2,536 lines) are large | A full declarative rewrite is slow and can change how the scenes look. | Run them as imperative modules inside Threlte first. |
 | The frozen clock does not control every animation source | Screenshots of the same app differ, and parity checks give false results. | In stage 2, make sure that the clock controls these sources. Do this before the parity script depends on it. |
 | Remote thumbnails from threeui.com | If upstream changes the images, they break on this site. | One base URL setting. See "Open item". |
