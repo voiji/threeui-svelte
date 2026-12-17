@@ -115,3 +115,8 @@ export { default as CrtBackground } from './components/CrtBackground.svelte';
 export { CRT_VARIANTS } from './renderers/crt/crtRenderer.js';
 export type { CrtOptions } from './renderers/crt/crtRenderer.js';
 export type { CrtVariant } from './renderers/crt/crtScreens.js';
+export { default as TypographyVortexCanvas } from './components/TypographyVortexCanvas.svelte';
+export type {
+	TypographyVortexMode,
+	TypographyVortexOptions
+} from './renderers/typography-vortex/typographyVortexRenderer.js';

@@ -1,3 +1,5 @@
+import { NOOP_RENDERER, type FrameRenderer } from "../../attachments/renderLoop.js";
+
 export type TypographyVortexMode = "dark" | "light";
 
 export type TypographyVortexOptions = {
@@ -10,6 +12,17 @@ export type TypographyVortexOptions = {
   particleAmount: number;
   suctionDuration: number;
 };
+
+export const TYPOGRAPHY_VORTEX_DEFAULTS = {
+  mode: "dark" as const,
+  phrase: "SABLE / SYSTEMS IN MOTION / ",
+  speed: 1,
+  ringGrowth: 1.21,
+  opacity: 1,
+  dissolveRadius: 1,
+  particleAmount: 1,
+  suctionDuration: 920,
+} as const;
 
 function resolveMode(mode: TypographyVortexOptions["mode"] | number | string | undefined): TypographyVortexMode {
   if (mode === "light" || mode === 1 || mode === "1") return "light";
@@ -62,14 +75,14 @@ const mulberry32 = (seed: number) => () => {
 };
 
 export function createTypographyVortexRenderer(
-  host: HTMLElement,
   canvas: HTMLCanvasElement,
   getOptions: () => TypographyVortexOptions,
-) {
+): FrameRenderer {
+  const host = canvas.parentElement as HTMLElement;
   const context = canvas.getContext("2d");
   const layer = document.createElement("canvas");
   const layerContext = layer.getContext("2d", { willReadFrequently: true });
-  if (!context || !layerContext) return () => undefined;
+  if (!context || !layerContext) return NOOP_RENDERER;
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -85,8 +98,6 @@ export function createTypographyVortexRenderer(
   let lastAmbientSpawn = 0;
   let lastTime = 0;
   let stateFrame = 0;
-  let frame = 0;
-  let visible = true;
   let renderSignature = "";
 
   const buildRings = () => {
@@ -153,10 +164,9 @@ export function createTypographyVortexRenderer(
     }
   };
 
-  const resize = () => {
-    const bounds = host.getBoundingClientRect();
-    width = Math.max(1, bounds.width);
-    height = Math.max(1, bounds.height);
+  const resize = (nextWidth: number, nextHeight: number) => {
+    width = Math.max(1, nextWidth);
+    height = Math.max(1, nextHeight);
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     layer.width = Math.round(width * pixelRatio);
@@ -421,10 +431,6 @@ export function createTypographyVortexRenderer(
     }
   };
 
-  const animate = (time: number) => {
-    draw(time);
-    frame = visible && !document.hidden ? requestAnimationFrame(animate) : 0;
-  };
   const locatePointer = (event: PointerEvent) => {
     const bounds = host.getBoundingClientRect();
     pointer.x = clamp(event.clientX - bounds.left, 0, bounds.width);
@@ -446,37 +452,20 @@ export function createTypographyVortexRenderer(
     }
     host.dataset.suctionState = "active";
   };
-  const onVisibility = () => {
-    if (!document.hidden && visible && !frame) frame = requestAnimationFrame(animate);
-  };
-  const resizeObserver = new ResizeObserver(resize);
-  const intersectionObserver = new IntersectionObserver(([entry]) => {
-    visible = entry?.isIntersecting ?? true;
-    if (visible && !frame && !document.hidden) frame = requestAnimationFrame(animate);
-    if (!visible && frame) {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    }
-  });
 
   host.addEventListener("pointerenter", locatePointer);
   host.addEventListener("pointermove", locatePointer);
   host.addEventListener("pointerleave", onPointerLeave);
   host.addEventListener("pointerdown", onPointerDown);
-  document.addEventListener("visibilitychange", onVisibility);
-  resizeObserver.observe(host);
-  intersectionObserver.observe(host);
-  resize();
-  frame = requestAnimationFrame(animate);
 
-  return () => {
-    if (frame) cancelAnimationFrame(frame);
-    resizeObserver.disconnect();
-    intersectionObserver.disconnect();
-    host.removeEventListener("pointerenter", locatePointer);
-    host.removeEventListener("pointermove", locatePointer);
-    host.removeEventListener("pointerleave", onPointerLeave);
-    host.removeEventListener("pointerdown", onPointerDown);
-    document.removeEventListener("visibilitychange", onVisibility);
+  return {
+    resize,
+    render: draw,
+    dispose() {
+      host.removeEventListener("pointerenter", locatePointer);
+      host.removeEventListener("pointermove", locatePointer);
+      host.removeEventListener("pointerleave", onPointerLeave);
+      host.removeEventListener("pointerdown", onPointerDown);
+    },
   };
 }

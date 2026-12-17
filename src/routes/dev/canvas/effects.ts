@@ -6,7 +6,8 @@ import {
 	LiquidFormBackground,
 	PortalFieldCollection,
 	RibbonFieldBackground,
-	StreamConvergenceBackground
+	StreamConvergenceBackground,
+	TypographyVortexCanvas
 } from '#lib';
 
 /**
@@ -22,4 +23,5 @@ export const CANVAS_DEV_EFFECTS: Record<string, Component<any>> = {
 	'portal-field': PortalFieldCollection,
 	'liquid-form': LiquidFormBackground,
 	crt: CrtBackground,
+	'typography-vortex': TypographyVortexCanvas,
 };
