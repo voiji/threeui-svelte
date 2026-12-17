@@ -1493,5 +1493,59 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "liquid-form",
+		"reference": "/backgrounds/liquid-form",
+		"port": "/dev/canvas/liquid-form",
+		"selector": ".threeui-background.liquid-form",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "crt",
+		"reference": "/backgrounds/crt",
+		"port": "/dev/canvas/crt",
+		"selector": ".threeui-background.crt",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "crt-cinematic",
+		"reference": "/backgrounds/crt/cinematic",
+		"port": "/dev/canvas/crt",
+		"selector": ".threeui-background.crt",
+		"props": {
+			"variant": "cinematic"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "crt-blue-screen",
+		"reference": "/backgrounds/crt/blue-screen",
+		"port": "/dev/canvas/crt",
+		"selector": ".threeui-background.crt",
+		"props": {
+			"variant": "blue-screen"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "crt-nintendo",
+		"reference": "/backgrounds/crt/nintendo",
+		"port": "/dev/canvas/crt",
+		"selector": ".threeui-background.crt",
+		"props": {
+			"variant": "nintendo"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

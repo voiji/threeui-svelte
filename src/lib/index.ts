@@ -109,3 +109,9 @@ export type { RibbonFieldOptions } from './renderers/ribbon-field/ribbonFieldRen
 export type { StreamConvergenceOptions } from './renderers/stream-convergence/streamConvergenceRenderer.js';
 export type { BellFieldOptions } from './renderers/bell-field/bellFieldRenderer.js';
 export type { PortalFieldVariant } from './renderers/portal-field/collection.js';
+export { default as LiquidFormBackground } from './components/LiquidFormBackground.svelte';
+export type { LiquidFormOptions } from './renderers/liquid-form/liquidFormRenderer.js';
+export { default as CrtBackground } from './components/CrtBackground.svelte';
+export { CRT_VARIANTS } from './renderers/crt/crtRenderer.js';
+export type { CrtOptions } from './renderers/crt/crtRenderer.js';
+export type { CrtVariant } from './renderers/crt/crtScreens.js';

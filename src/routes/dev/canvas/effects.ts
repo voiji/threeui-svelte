@@ -2,6 +2,8 @@ import type { Component } from 'svelte';
 import {
 	BellFieldBackground,
 	CondensationBackground,
+	CrtBackground,
+	LiquidFormBackground,
 	PortalFieldCollection,
 	RibbonFieldBackground,
 	StreamConvergenceBackground
@@ -18,4 +20,6 @@ export const CANVAS_DEV_EFFECTS: Record<string, Component<any>> = {
 	'stream-convergence': StreamConvergenceBackground,
 	'bell-field': BellFieldBackground,
 	'portal-field': PortalFieldCollection,
+	'liquid-form': LiquidFormBackground,
+	crt: CrtBackground,
 };
