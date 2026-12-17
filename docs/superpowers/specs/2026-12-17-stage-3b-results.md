@@ -1,6 +1,12 @@
 # Stage 3b results
 
-Stage 3b ports 29 iframe components. This file records the final checks on branch `port/stage-3b` at commit 76b692a plus the Task 9 files.
+Stage 3b ports 29 iframe components. This file records the final checks on branch `port/stage-3b`. The full parity run and the counts below ran at commit 0608d0d. The final review fixes followed in a91ed8b and 15b15d0. They changed CharacterCarousel, TextPathStudies, TextPathStudy and JapaneseTowerLandscape.
+
+After those fixes, at 15b15d0:
+
+- `npm test` passed 571 tests. `npm run check` printed 0 errors. `npm run build` passed, and `publint` printed "All good!".
+- The nine pairs of the changed components ran again. character-carousel, character-filmstrip, globe-study, outline-typeflow, morphing-glyph-cloud, cloth-study, ripple-study and ball-study matched at 0.00%. character-wave matched at 0.03%.
+- japanese-tower did not run again. It stays unverified, as below.
 
 ## Summary
 
