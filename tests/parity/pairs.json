@@ -1556,5 +1556,14 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "energy-orb",
+		"reference": "/backgrounds/energy-orb",
+		"port": "/dev/canvas/energy-orb",
+		"selector": ".threeui-background.energy-orb",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

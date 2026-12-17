@@ -120,3 +120,6 @@ export type {
 	TypographyVortexMode,
 	TypographyVortexOptions
 } from './renderers/typography-vortex/typographyVortexRenderer.js';
+export { default as GlobeCollection } from './components/GlobeCollection.svelte';
+export type { EnergyOrbOptions } from './renderers/energy-orb/energyOrbRenderer.js';
+export type { GlobeVariant } from './renderers/globe/collection.js';

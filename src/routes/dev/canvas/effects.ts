@@ -3,12 +3,14 @@ import {
 	BellFieldBackground,
 	CondensationBackground,
 	CrtBackground,
+	GlobeCollection,
 	LiquidFormBackground,
 	PortalFieldCollection,
 	RibbonFieldBackground,
 	StreamConvergenceBackground,
 	TypographyVortexCanvas
 } from '#lib';
+import EnergyOrb from '#lib/renderers/energy-orb/EnergyOrb.svelte';
 
 /**
  * Every canvas and raw WebGL component of stage 3c, by catalog id. Internal components use a
@@ -24,4 +26,6 @@ export const CANVAS_DEV_EFFECTS: Record<string, Component<any>> = {
 	'liquid-form': LiquidFormBackground,
 	crt: CrtBackground,
 	'typography-vortex': TypographyVortexCanvas,
+	'energy-orb': GlobeCollection,
+	'internal-energy-orb': EnergyOrb,
 };
