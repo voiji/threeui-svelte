@@ -1,8 +1,15 @@
 import { flushSync, mount, unmount, type Component } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import * as batch from '../neuform/batch.js';
+import * as craft from '../neuform/craft.js';
 import { installFakeObservers, setDocumentHidden } from '../test-utils/observers.js';
 import ConnectivityGraph from './ConnectivityGraph.svelte';
+import EmberStorm from './EmberStorm.svelte';
+import EngravedCertificate from './EngravedCertificate.svelte';
+import FluidFieldBackground from './FluidFieldBackground.svelte';
+import HalftoneFlow from './HalftoneFlow.svelte';
+import NebulaBackground from './NebulaBackground.svelte';
+import NeonTypography from './NeonTypography.svelte';
 import ParticleDrift from './ParticleDrift.svelte';
 import ParticleNetwork from './ParticleNetwork.svelte';
 import FluxVortex from './FluxVortex.svelte';
@@ -30,7 +37,13 @@ const PUBLIC_EFFECTS: [string, Component<any>, { title: string }][] = [
 	['WireframeForms', WireframeForms, batch.EFFECTS.wireframeForms],
 	['DefenseLines', DefenseLines, batch.EFFECTS.defenseLines],
 	['TopoField', TopoField, batch.EFFECTS.topoField],
-	['DiagnosticsPanel', DiagnosticsPanel, batch.DIAGNOSTICS_PANEL_VARIANTS.layers]
+	['DiagnosticsPanel', DiagnosticsPanel, batch.DIAGNOSTICS_PANEL_VARIANTS.layers],
+	['NeonTypography', NeonTypography, craft.EFFECTS.neon],
+	['NebulaBackground', NebulaBackground, craft.EFFECTS.julianVanceNebula],
+	['FluidFieldBackground', FluidFieldBackground, craft.EFFECTS.fluid],
+	['HalftoneFlow', HalftoneFlow, craft.EFFECTS.nexusUnifiedFlow],
+	['EmberStorm', EmberStorm, craft.EFFECTS.emberStorm],
+	['EngravedCertificate', EngravedCertificate, craft.EFFECTS.engravedCertificate]
 ];
 
 describe('public Neuform effects', () => {
