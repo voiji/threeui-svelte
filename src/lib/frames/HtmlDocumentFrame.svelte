@@ -16,6 +16,16 @@
 		background?: string;
 		sandbox?: string;
 		rootMargin?: string;
+		/** Remove the iframe while it is off screen or the page is hidden. Read once per mount. */
+		pauseOffscreen?: boolean;
+		/** Fade the iframe in after it loads. */
+		fadeIn?: boolean;
+		/** CSS filter on the iframe. */
+		filter?: string;
+		/** A value that the frame posts to the page after each load and after each change. */
+		message?: unknown;
+		/** The iframe, while it is mounted. */
+		frame?: HTMLIFrameElement | null;
 	};
 
 	let {
@@ -26,6 +36,11 @@
 		background = '#000',
 		sandbox = 'allow-scripts',
 		rootMargin = '80px',
+		pauseOffscreen = true,
+		fadeIn = true,
+		filter,
+		message,
+		frame = $bindable(null),
 		class: className,
 		...attrs
 	}: Props = $props();
@@ -37,18 +52,31 @@
 	const frameState = $derived(!mounted ? 'paused' : ready ? 'ready' : 'loading');
 
 	function trackVisibility(host: HTMLElement) {
-		// observeVisibility reports only changes, and its first value is `true`.
 		mounted = true;
+		// Both values are read once per mount, so a change does not re-run the attachment.
+		const options = untrack(() => ({ pause: pauseOffscreen, rootMargin }));
+		if (!options.pause) return;
+		// observeVisibility reports only changes, and its first value is `true`.
 		return observeVisibility(
 			host,
 			(visible) => {
 				mounted = visible;
 				if (!visible) ready = false;
 			},
-			// rootMargin is read once per mount, so a change does not re-run the attachment.
-			{ rootMargin: untrack(() => rootMargin) }
+			{ rootMargin: options.rootMargin }
 		);
 	}
+
+	function post(target: HTMLIFrameElement | null, data: unknown) {
+		if (data === undefined) return;
+		target?.contentWindow?.postMessage(data, '*');
+	}
+
+	// A message sent before the page loads goes to the old window and is lost.
+	// So the frame posts after each change here, and again after each load.
+	$effect(() => {
+		post(frame, $state.snapshot(message));
+	});
 </script>
 
 <div
@@ -60,13 +88,18 @@
 >
 	{#if mounted}
 		<iframe
-			class={[frameClass, ready && 'is-ready']}
+			bind:this={frame}
+			class={[frameClass, ready && 'is-ready', !fadeIn && 'no-fade']}
+			style:filter
 			{title}
 			{src}
 			{srcdoc}
 			{sandbox}
 			loading="eager"
-			onload={() => (ready = true)}
+			onload={() => {
+				ready = true;
+				post(frame, $state.snapshot(message));
+			}}
 		></iframe>
 	{/if}
 </div>
@@ -97,5 +130,10 @@
 
 	iframe.is-ready {
 		opacity: 1;
+	}
+
+	iframe.no-fade {
+		opacity: 1;
+		transition: none;
 	}
 </style>

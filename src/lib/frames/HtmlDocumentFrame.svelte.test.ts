@@ -19,9 +19,13 @@ describe('HtmlDocumentFrame', () => {
 	});
 
 	function render(props: Record<string, unknown> = {}) {
+		const defaults = { title: 'Demo', src: '/demo.html', frameClass: 'demo__frame' };
+		for (const [key, value] of Object.entries(defaults)) {
+			if (!(key in props)) props[key] = value;
+		}
 		const component = mount(HtmlDocumentFrame, {
 			target: document.body,
-			props: { title: 'Demo', src: '/demo.html', frameClass: 'demo__frame', ...props }
+			props: props as { title: string }
 		});
 		// mount() does not run attachments. flushSync() runs them.
 		flushSync();
@@ -81,6 +85,57 @@ describe('HtmlDocumentFrame', () => {
 		const component = render({ src: undefined, srcdoc: '<p>inline</p>' });
 
 		expect(document.body.querySelector('iframe')!.getAttribute('srcdoc')).toBe('<p>inline</p>');
+		unmount(component);
+	});
+
+	test('keeps the iframe mounted when pauseOffscreen is false', () => {
+		const component = render({ pauseOffscreen: false });
+
+		expect(FakeIntersectionObserver.instances).toHaveLength(0);
+		expect(document.body.querySelector('iframe')).not.toBeNull();
+		unmount(component);
+	});
+
+	test('shows the iframe without a fade when fadeIn is false', () => {
+		const component = render({ fadeIn: false });
+
+		expect(document.body.querySelector('iframe')!.classList.contains('no-fade')).toBe(true);
+		unmount(component);
+	});
+
+	test('puts the filter on the iframe', () => {
+		const component = render({ filter: 'hue-rotate(30deg)' });
+
+		expect(document.body.querySelector('iframe')!.style.filter).toBe('hue-rotate(30deg)');
+		unmount(component);
+	});
+
+	test('posts the message after each load and after each change', () => {
+		const props = $state<Record<string, unknown>>({ message: { speed: 1 } });
+		const component = render(props);
+		const frame = document.body.querySelector('iframe')!;
+		const postMessage = vi.fn();
+		// jsdom gives the iframe a window, but the srcdoc page never runs, so replace the window.
+		Object.defineProperty(frame, 'contentWindow', { configurable: true, value: { postMessage } });
+
+		frame.dispatchEvent(new Event('load'));
+		expect(postMessage).toHaveBeenLastCalledWith({ speed: 1 }, '*');
+
+		props.message = { speed: 2 };
+		flushSync();
+		expect(postMessage).toHaveBeenLastCalledWith({ speed: 2 }, '*');
+		expect(postMessage).toHaveBeenCalledTimes(2);
+		unmount(component);
+	});
+
+	test('posts nothing without a message', () => {
+		const component = render();
+		const frame = document.body.querySelector('iframe')!;
+		const postMessage = vi.fn();
+		Object.defineProperty(frame, 'contentWindow', { configurable: true, value: { postMessage } });
+
+		frame.dispatchEvent(new Event('load'));
+		expect(postMessage).not.toHaveBeenCalled();
 		unmount(component);
 	});
 });
