@@ -1,3 +1,5 @@
+import { NOOP_RENDERER, type FrameRenderer } from "../../attachments/renderLoop.js";
+
 export type PredictiveArcMode = "dark" | "light";
 
 export type PredictiveArcOptions = {
@@ -32,9 +34,9 @@ function resolveMode(mode: PredictiveArcOptions["mode"] | number | string | unde
 export function createPredictiveArcRenderer(
   canvas: HTMLCanvasElement,
   getOptions: () => PredictiveArcOptions,
-) {
+): FrameRenderer {
   const context = canvas.getContext("2d", { alpha: false });
-  if (!context) return null;
+  if (!context) return NOOP_RENDERER;
   let width = 1;
   let height = 1;
   let time = 0;
@@ -108,5 +110,5 @@ export function createPredictiveArcRenderer(
     context.globalCompositeOperation = "source-over";
   };
 
-  return { resize, render };
+  return { resize, render, dispose() {} };
 }

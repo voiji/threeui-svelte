@@ -7,12 +7,16 @@ import {
 	LaserCollection,
 	LiquidFormBackground,
 	PortalFieldCollection,
+	PredictiveArcCanvas,
 	RibbonFieldBackground,
 	StreamConvergenceBackground,
 	TypographyVortexCanvas
 } from '#lib';
+import DataPixelArcCanvas from '#lib/renderers/data-pixel-arc/DataPixelArcCanvas.svelte';
 import EnergyOrb from '#lib/renderers/energy-orb/EnergyOrb.svelte';
 import LaserVariants from '#lib/renderers/laser/LaserVariants.svelte';
+import PredictiveArcBackground from '#lib/renderers/predictive-arc/PredictiveArcBackground.svelte';
+import PredictiveArcCore from '#lib/renderers/predictive-arc/PredictiveArcCore.svelte';
 
 /**
  * Every canvas and raw WebGL component of stage 3c, by catalog id. Internal components use a
@@ -32,4 +36,8 @@ export const CANVAS_DEV_EFFECTS: Record<string, Component<any>> = {
 	'internal-energy-orb': EnergyOrb,
 	'matrix-field': LaserCollection,
 	'laser-variants': LaserVariants,
+	'predictive-arc': PredictiveArcCanvas,
+	'predictive-arc-core': PredictiveArcCore,
+	'predictive-arc-background': PredictiveArcBackground,
+	'data-pixel-arc-canvas': DataPixelArcCanvas,
 };

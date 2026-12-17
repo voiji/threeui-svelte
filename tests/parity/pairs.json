@@ -1612,5 +1612,66 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "predictive-arc",
+		"reference": "/backgrounds/predictive-arc",
+		"port": "/dev/canvas/predictive-arc",
+		"selector": ".threeui-background.predictive-arc",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "predictive-arc-data-pixel",
+		"reference": "/backgrounds/predictive-arc/data-pixel",
+		"port": "/dev/canvas/predictive-arc",
+		"selector": ".threeui-background.data-pixel-arc",
+		"props": {
+			"variant": "data-pixel"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "predictive-arc-signal-particles",
+		"reference": "/backgrounds/predictive-arc/signal-particles",
+		"port": "/dev/canvas/predictive-arc",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"variant": "signal-particles",
+			"mode": "dark",
+			"speed": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "predictive-arc-override-grid",
+		"reference": "/backgrounds/predictive-arc/override-grid",
+		"port": "/dev/canvas/predictive-arc",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"variant": "override-grid",
+			"size": 48,
+			"gap": 2,
+			"mode": "dark",
+			"speed": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

@@ -125,3 +125,7 @@ export type { EnergyOrbOptions } from './renderers/energy-orb/energyOrbRenderer.
 export type { GlobeVariant } from './renderers/globe/collection.js';
 export { default as LaserCollection } from './components/LaserCollection.svelte';
 export type { LaserCollectionProps, LaserVariant } from './renderers/laser/collection.js';
+export { default as PredictiveArcCanvas } from './components/PredictiveArcCanvas.svelte';
+export type { PredictiveArcCanvasProps, PredictiveArcVariant } from './renderers/predictive-arc/collection.js';
+export type { PredictiveArcMode, PredictiveArcOptions } from './renderers/predictive-arc/predictiveArcRenderer.js';
+export type { DataPixelArcMode, DataPixelArcOptions } from './renderers/data-pixel-arc/dataPixelArcRenderer.js';

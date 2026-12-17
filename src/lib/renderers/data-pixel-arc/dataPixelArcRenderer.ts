@@ -1,3 +1,5 @@
+import { NOOP_RENDERER, type FrameRenderer } from "../../attachments/renderLoop.js";
+
 export type DataPixelArcMode = "dark" | "light";
 
 export type DataPixelArcOptions = {
@@ -29,9 +31,9 @@ function resolveMode(mode: DataPixelArcOptions["mode"] | number | string | undef
   return "dark";
 }
 
-export function createDataPixelArcRenderer(canvas: HTMLCanvasElement, getOptions: () => DataPixelArcOptions) {
+export function createDataPixelArcRenderer(canvas: HTMLCanvasElement, getOptions: () => DataPixelArcOptions): FrameRenderer {
   const context = canvas.getContext("2d", { alpha: false });
-  if (!context) return null;
+  if (!context) return NOOP_RENDERER;
   let width = 1;
   let height = 1;
   let time = 0;
@@ -102,5 +104,5 @@ export function createDataPixelArcRenderer(canvas: HTMLCanvasElement, getOptions
     context.globalAlpha = 1;
     time += 0.02 * options.speed;
   };
-  return { resize, render };
+  return { resize, render, dispose() {} };
 }
