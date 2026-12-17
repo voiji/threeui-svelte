@@ -101,3 +101,6 @@ export { default as ElementsCollection } from './components/ElementsCollection.s
 export { default as SemanticBloom } from './components/SemanticBloom.svelte';
 export type { ElementVariant } from './iframes/elements/elementsBackground.js';
 export type { ElementsVariant } from './iframes/elements/collection.js';
+export { default as GlobeCollection } from './components/GlobeCollection.svelte';
+export type { EnergyOrbOptions } from './renderers/energy-orb/energyOrbRenderer.js';
+export type { GlobeVariant } from './renderers/globe/collection.js';
