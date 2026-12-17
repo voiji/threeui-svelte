@@ -189,8 +189,8 @@ describe('TextPathStudies', () => {
 		unmount(component);
 	});
 
-	test('falls back to the globe study for an unknown variant', () => {
-		const { component, frame } = render(TextPathStudies, { variant: 'square-study' });
+	test.each(['square-study', 'toString'])('falls back to the globe study for the unknown variant %s', (variant) => {
+		const { component, frame } = render(TextPathStudies, { variant });
 
 		expect(frame.getAttribute('srcdoc')).toBe(studies.focusedDocument(studies.STUDIES.globe, 'dark'));
 		unmount(component);

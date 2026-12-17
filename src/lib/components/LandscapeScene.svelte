@@ -25,7 +25,7 @@
 		...attrs
 	}: Props = $props();
 
-	// React threw on an unknown variant. The port shows the default variant (plan decision 9).
+	// React threw on an unknown variant. The port shows the default variant (plan decision 3).
 	const safeVariant = $derived(Object.hasOwn(LANDSCAPE_STATES, variant) ? variant : 'sunrise');
 	const frameSource = $derived(buildLandscapeSource(sourceUrl, safeVariant));
 	const title = $derived(`Procedural landscape at ${LANDSCAPE_STATES[safeVariant].label}`);

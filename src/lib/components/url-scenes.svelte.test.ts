@@ -79,6 +79,19 @@ describe('URL-loaded scenes', () => {
 			unmount(component);
 		});
 
+		test.each(['mars', 'toString'])('shows Japan for the unknown country %s', (country) => {
+			const component = mount(JapaneseTowerLandscape, {
+				target: document.body,
+				// @ts-expect-error an unknown country from a JavaScript caller or a CMS
+				props: { country }
+			});
+			flushSync();
+
+			expect(frame().getAttribute('src')).toBe('/japanese-tower.html?country=japan');
+			expect(frame().title).toBe('Japanese tenshu in a procedural landscape');
+			unmount(component);
+		});
+
 		test('titles each country', () => {
 			const titles = TOWER_COUNTRIES.map((country) => {
 				const component = mount(JapaneseTowerLandscape, {

@@ -25,7 +25,7 @@ The two plan pairs that fail:
 
 Other checks:
 
-- `npm test`: 32 files and 536 tests passed, in both the jsdom and the ssr project.
+- `npm test`: 32 files and 536 tests passed at commit 0608d0d. After the final review fixes, 541 tests pass, in both the jsdom and the ssr project.
 - The new tests `src/lib/components/iframes.ssr.test.ts` and `src/lib/index.test.ts` passed together: 2 files and 33 tests.
 - `npm run check`: 1074 files, 0 errors, 0 warnings.
 - `npm run build`: it succeeded. `publint` printed "All good!".
@@ -112,6 +112,7 @@ No task wrote a separate measurement for a plan decision. Parity screenshots are
 
 - Decision 2 (off screen behavior): not measured in parity. Two files have "off screen" tests: `src/lib/components/brand-orbs-carousel.svelte.test.ts` and `src/lib/components/elements-bloom.svelte.test.ts`. If the observer reports off screen, these tests expect no iframe. Back on screen, they expect the iframe again. `src/lib/components/sketchbook-sylva.svelte.test.ts` has the test "removes the iframe off screen".
 - Decision 6 (sketchbook fade): not measured in parity. `src/lib/frames/HtmlDocumentFrame.svelte` sets `transition: opacity 180ms ease-out` and removes it under `prefers-reduced-motion: reduce`. `src/lib/components/sketchbook-sylva.svelte.test.ts` checks that the sketchbook frame has no `no-fade` class.
+- Decision 3 (unknown variant): the final review found three components without the `Object.hasOwn` guard: TextPathStudies, CharacterCarousel, and the `country` prop of JapaneseTowerLandscape. They are fixed. Tests in `srcdoc-pages.svelte.test.ts`, `brand-orbs-carousel.svelte.test.ts`, and `url-scenes.svelte.test.ts` now pass an unknown name and `toString` to each one.
 - Decision 12 (extra pairs): the four extra pairs woven-cloth-atelier, woven-cloth-washi, liquid-metal-button-pill, and liquid-metal-button-circle all match at 0.00%. They stay.
 - Decision 4 (`sourceUrl`): two pages with the default URL have a verified pair: koi-studies (0.04%) and meng-to-sketchbook-landing-page (0.00%). The other four landing pages have no verified pair. The server test `src/lib/components/iframes.ssr.test.ts` renders all 29 names without an iframe.
 
@@ -132,7 +133,7 @@ No task wrote a separate measurement for a plan decision. Parity screenshots are
   | complete-shelf-landing-page | 7.4 s | 8.0 s |
   | sylva-hero | 52.3 s | 22.5 s |
 
-  The reference side is as slow as the port or slower, so the timeouts come from the load. The probe gives no pixel comparison, so the pairs stay unverified.
+  On four pairs the reference side is as slow as the port or slower. On complete-shelf-landing-page the port is 0.6 s slower, and both sides are under 10 s. So the timeouts come from the load. The probe gives no pixel comparison, so the pairs stay unverified.
 - The bestsellers-book-showcase `review` verdict. The condition that brings it back: the diff stays above 2% on an idle machine. Then compare the cover video start time on both sides.
 - The sketchbook guard failure. The condition is in the Sketchbook section above.
 - The kage-landing-page seed guard. The condition that brings it back: a run with equal random-call counts that still fails. Then debug it as a port bug.

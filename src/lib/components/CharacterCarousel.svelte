@@ -25,12 +25,14 @@
 
 	const safeSpeed = $derived(clamp(speed, 0, 2.5));
 	const safeScale = $derived(clamp(scale, 0.7, 1.3));
-	const source = $derived(buildFocusedDocument(variant));
-	const isFilmstrip = $derived(variant === 'filmstrip');
+	// React threw on an unknown variant. The port shows the default variant (plan decision 3).
+	const safeVariant = $derived(variant === 'filmstrip' || variant === 'wave' ? variant : DEFAULTS.variant);
+	const source = $derived(buildFocusedDocument(safeVariant));
+	const isFilmstrip = $derived(safeVariant === 'filmstrip');
 	const rootClass = $derived([
 		'threeui-background',
 		'character-carousel',
-		`character-carousel--${variant}`,
+		`character-carousel--${safeVariant}`,
 		className
 	]);
 	// React put pointer-events first, so a user style can override it.

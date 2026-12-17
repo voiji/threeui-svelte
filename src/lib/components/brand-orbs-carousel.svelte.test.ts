@@ -232,6 +232,14 @@ describe('CharacterCarousel', () => {
 		unmount(component);
 	});
 
+	test.each(['ribbon', 'toString'])('the carousel shows the filmstrip for the unknown variant %s', (variant) => {
+		const { component, root, frame } = render(CharacterCarousel, { variant }, 'character-carousel');
+		expect(frame.getAttribute('srcdoc')).toBe(carousel.buildFocusedDocument('filmstrip'));
+		expect(root.classList.contains('character-carousel--filmstrip')).toBe(true);
+		expect(frame.title).toBe('Interactive character filmstrip');
+		unmount(component);
+	});
+
 	test('the fixed exports ignore a variant prop', () => {
 		const filmstrip = render(CharacterFilmstrip, { variant: 'wave' }, 'character-carousel');
 		expect(filmstrip.frame.getAttribute('srcdoc')).toBe(carousel.buildFocusedDocument('filmstrip'));

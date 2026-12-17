@@ -26,6 +26,7 @@
 	const safeMode = $derived(mode === 'light' ? 'light' : 'dark');
 	const source = $derived(focusedDocument(definition, safeMode));
 	const surface = $derived(safeMode === 'light' ? '#f3f5f8' : '#08090a');
+	const title = $derived(`${definition.title} interactive canvas study`);
 	const boundedScale = $derived(clamp(scale, 0.65, 1.5));
 	const boundedOpacity = $derived(clamp(opacity, 0.1, 1));
 	const boundedHue = $derived(clamp(hue, -180, 180));
@@ -55,7 +56,7 @@
 	class={['text-path-study', `text-path-study--${safeMode}`, className]}
 	data-mode={safeMode}
 	style={rootStyle}
-	title={`${definition.title} interactive canvas study`}
+	{title}
 	srcdoc={source}
 	frameClass="text-path-study-frame"
 	background={surface}

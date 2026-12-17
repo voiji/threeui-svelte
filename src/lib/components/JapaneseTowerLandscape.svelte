@@ -25,8 +25,10 @@
 		...attrs
 	}: Props = $props();
 
-	const frameSource = $derived(buildTowerSource(sourceUrl, country));
-	const title = $derived(`${COUNTRY_LABELS[country]} in a procedural landscape`);
+	// React had no guard for an unknown country. The port shows Japan, as plan decision 3 does for a variant.
+	const safeCountry = $derived(Object.hasOwn(COUNTRY_LABELS, country) ? country : 'japan');
+	const frameSource = $derived(buildTowerSource(sourceUrl, safeCountry));
+	const title = $derived(`${COUNTRY_LABELS[safeCountry]} in a procedural landscape`);
 	// React keys the iframe by country, and it sets `ready` to false after each URL change.
 	// The {#key} block below does both: each new URL gets a new frame in the loading state.
 </script>
