@@ -96,6 +96,26 @@ git worktree add ../threeui-svelte-react-reference react-reference
 
 Expected: the worktree has a `dist/` folder. The parity tool serves this production build, not the dev server. In dev mode, React `StrictMode` runs each effect twice, so the reference creates each renderer twice and uses up random values.
 
+- [ ] **Step 1c: Patch the spark badge page in the reference worktree and build again**
+
+Upstream `public/spark-badge.html` reads `params`, but never declares it. The page then throws, and the badge does not draw. The port fixes this in `static/spark-badge.html` with one line. Add the same line to the reference worktree, directly after `'use strict';`:
+
+```js
+const params = new URLSearchParams(location.search);
+```
+
+Do not commit this change. The `react-reference` tag stays at `68802d5`.
+
+```bash
+(cd ../threeui-svelte-react-reference \
+  && perl -pi -e 's/^\x27use strict\x27;$/\x27use strict\x27;\nconst params = new URLSearchParams(location.search);/' public/spark-badge.html \
+  && grep -c 'const params = new URLSearchParams(location.search);' public/spark-badge.html \
+  && npx vite build \
+  && grep -c 'const params = new URLSearchParams(location.search);' dist/spark-badge.html)
+```
+
+Expected: `1` before the build and `1` after it. `git -C ../threeui-svelte-react-reference status --short` shows ` M public/spark-badge.html`.
+
 - [ ] **Step 2: Move the React app to `legacy/` and `public/` to `static/`**
 
 ```bash

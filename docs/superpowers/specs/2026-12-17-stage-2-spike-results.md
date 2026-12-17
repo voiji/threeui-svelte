@@ -16,6 +16,16 @@ PASS sandboxed iframe uses the seeded sequence
 PASS sandboxed iframe starts at the frozen time
 ```
 
+## Reference build
+
+The reference worktree `../threeui-svelte-react-reference` has one change that is not committed. Upstream `public/spark-badge.html` reads `params` but does not declare it, so the page throws. This line follows `'use strict';` in that file:
+
+```js
+const params = new URLSearchParams(location.search);
+```
+
+The reference `dist/` was built after this change. To build it again, follow plan Task 1, Step 1c. Without the change, the reference badge page throws, and the spark-badge pair fails.
+
 ## Parity
 
 The tool now classifies on the foreground ratio. That is the changed pixels divided by the pixels brighter than 8 (max channel) in either image. The table also gives the full-frame ratio for reference.

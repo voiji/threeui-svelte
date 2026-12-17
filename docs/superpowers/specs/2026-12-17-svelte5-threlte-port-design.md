@@ -1,6 +1,6 @@
 # Svelte 5 and Threlte port of ThreeUI Community
 
-Date: 2026-12-17. Status: the owner approved revision 1. Revision 2 waits for owner review. It corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity check, after research for the implementation plan.
+Date: 2026-12-17. Status: the owner approved revision 1 and revision 2. Revision 2 corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity check, after research for the implementation plan.
 
 ## Goal
 
@@ -107,7 +107,7 @@ The React package shipped one global `style.css`. The Svelte package ships no gl
 The iframe components load their HTML in one of two ways. Both stay as they are.
 
 - About 20 components import the HTML with `?raw` and pass it to the iframe as `srcdoc`. These files move into `src/lib`, so they ship inside the package. This works in apps built with Vite, which handles `?raw` imports.
-- Five components load a page by URL: spark badge, landscape, Japanese tower, the landing pages, and the sketchbook. These pages and their files stay in `static/`. The package `files` field includes those folders, and the `./assets/*` export points to them. As in the React package, each component takes a `sourceUrl` or `assetBaseUrl` prop. The README tells users to copy the files into their public folder or to set that prop.
+- Five components load a page by URL: spark badge, landscape, Japanese tower, the landing pages, and the sketchbook. These pages and their files stay in `static/`. The package `files` field includes those folders, and the `./assets/*` export points to them. As in the React package, each component takes a `sourceUrl` or `assetBaseUrl` prop. In stage 5, the README tells users to copy the files into their public folder or to set that prop.
 
 ### Routes
 
@@ -163,18 +163,18 @@ The renderer calls `getOptions()` once per frame. This replaces the React patter
 
 The helper `splitProps(rest, DEFAULTS)` separates renderer options from HTML attributes. A key that is in the defaults object is a renderer option. Every other key is an HTML attribute. The defaults object is the one list of option keys, so a new renderer option does not go to the DOM by mistake.
 
-A typical component:
+A typical component, in `src/lib/components/`. Inside `src/lib`, imports are relative, with the `.js` extension:
 
 ```svelte
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
-  import { renderLoop } from '#lib/attachments/renderLoop.js';
-  import { splitProps } from '#lib/attachments/splitProps.js';
+  import { renderLoop } from '../attachments/renderLoop.js';
+  import { splitProps } from '../attachments/splitProps.js';
   import {
     createCondensationRenderer,
     CONDENSATION_DEFAULTS,
     type CondensationOptions,
-  } from '#lib/renderers/condensation/condensationRenderer.js';
+  } from '../renderers/condensation/condensationRenderer.js';
 
   type Props = Partial<CondensationOptions> & HTMLAttributes<HTMLDivElement>;
   let { class: className, ...rest }: Props = $props();
@@ -204,13 +204,14 @@ The shared component `HtmlDocumentFrame.svelte` loads a page from `static/`. It 
 
 ### Threlte scenes
 
-Each Three.js component renders a Threlte `<Canvas>`. The scene lives in `#lib/scenes/<name>/Scene.svelte`.
+Each Three.js component renders a Threlte `<Canvas>`. The scene lives in `#lib/scenes/<name>/<Name>Scene.svelte`, for example `#lib/scenes/orbital-sphere/OrbitalSphereScene.svelte`.
 
 - Small and medium scenes become declarative `<T.Mesh>` and `<T.ShaderMaterial>` trees. Props set the uniforms directly. Threlte then requests a new frame without extra code.
 - Bookshelf and temple night first run as one imperative module inside `<Canvas>`. They use the renderer, the camera, and the `useTask` frame loop from Threlte. Parts become declarative in later steps.
 - Scenes that do not animate use `renderMode="on-demand"`.
 - The Threlte `<Canvas>` defaults differ from the original renderers. Each scene sets `toneMapping={NoToneMapping}` and `dpr={[1, 2]}`, because the originals use no tone mapping and `Math.min(devicePixelRatio, 2)`.
-- In Three.js, `ColorManagement.enabled` is one global value for the whole page. Scenes do not change it, because a change in one scene changes all the others. To get the look of an r128 scene, the scene sets the canvas `colorSpace` to `LinearSRGBColorSpace` and creates its colors with the `legacyColor(hex)` helper. That helper reads the hex value as linear, as r128 did. The stage 2 spike measures whether this matches.
+- In Three.js, `ColorManagement.enabled` is one global value for the whole page. Each Threlte `<Canvas>` sets it to `true`, the Three.js default. Scenes do not change it, because a change in one scene changes all the others. To get the look of an r128 scene, the scene sets the canvas `colorSpace` to `LinearSRGBColorSpace` and creates its colors with the `legacyColor(hex)` helper. That helper reads the hex value as linear, as r128 did.
+- The stage 2 spike measured this approach. See `docs/superpowers/specs/2026-12-17-stage-2-spike-results.md`. The opaque colors match. The additive materials differ, because r187 changed the additive blend factors of r128. The owner decides between two looks: grey, as Chrome shows the React version, or violet, as the r128 source asks. Grey needs a small shim that gives a material the r128 blend factors.
 
 ### DOM and CSS components
 
@@ -302,14 +303,15 @@ Limits:
 | Vitest unit tests for `splitProps`, route resolution, legacy redirects, and SEO output | Logic moved from the old JavaScript files. Existing test cases stay where they still apply. |
 | Catalog contract test | Every catalog id has a loader. Every control `key` is a key in that component's defaults. Without this test, a renamed prop fails silently. |
 | `publint` and an install smoke test in a new SvelteKit app | Package exports and peer dependencies. |
-| Full `vite build` with prerender | Components that read `window` during prerender. |
+| Vitest SSR tests (`*.ssr.test.ts`) | Components that read `window` or `document` during server render. They render each component with `svelte/server` in a Node environment. The prerender build does not catch this, because the dev test pages render their components only in the browser. |
+| Full `vite build` with prerender | Routes that fail to prerender. |
 
 ### Order of work
 
 Each stage is one branch that ends with a passing build.
 
 1. Scaffold and clean up. Move the React code to `legacy/`. Create the SvelteKit project and the `svelte-package` configuration. Remove the items in "Removed". Each renderer moves from `legacy/` into `src/lib/renderers/` in the same task as its component, because everything in `src/lib` is packaged.
-2. Shared parts and a Three.js spike. Build `renderLoop`, `splitProps`, and `HtmlDocumentFrame`. Set up Threlte on one current Three.js version. Port the orbital sphere scene (r128, 57 lines) first, to measure the cost of the color management change before the plan depends on it.
+2. Shared parts and a Three.js spike. Build `renderLoop`, `splitProps`, and `HtmlDocumentFrame`. Set up Threlte on one current Three.js version. Port the orbital sphere scene (r128, 57 lines) first, to measure the cost of the color management change before the plan depends on it. The results are in `docs/superpowers/specs/2026-12-17-stage-2-spike-results.md`.
 3. Components, from the lowest risk to the highest: iframe components, canvas and raw WebGL, DOM and CSS, small Threlte scenes, then bookshelf and temple night. Each component gets a temporary test page until the shell exists.
 4. Site shell: layout, browse, search, theme, detail page, controls, and the Code tab.
 5. Parity sweep and release. Run the full screenshot comparison and fix the differences. Write the README for `@voiji/threeui-svelte`. Add a release workflow that publishes with provenance. The port does not publish. The owner runs the first release.
@@ -320,7 +322,7 @@ When all stages pass, delete `legacy/`. The `react-reference` tag keeps them ava
 
 | Risk | Effect | Response |
 | --- | --- | --- |
-| Three.js r152 changed the default color management | r128 scenes show different colors after the upgrade. | The stage 2 spike measures the cost. If one scene cannot match, decide again whether that scene keeps a version alias. |
+| Three.js r152 changed the default color management | r128 scenes show different colors after the upgrade. | The stage 2 spike measured the cost. See `docs/superpowers/specs/2026-12-17-stage-2-spike-results.md`. No version alias is needed. Open owner decision: grey or violet orbit color, and so whether to add the r128 additive blend shim. |
 | Bookshelf (4,241 lines) and temple night (2,536 lines) are large | A full declarative rewrite is slow and can change how the scenes look. | Run them as imperative modules inside Threlte first. |
 | The frozen clock does not control every animation source | Screenshots of the same app differ, and parity checks give false results. | In stage 2, make sure that the clock controls these sources. Do this before the parity script depends on it. |
 | Remote thumbnails from threeui.com | If upstream changes the images, they break on this site. | One base URL setting. See "Open item". |
