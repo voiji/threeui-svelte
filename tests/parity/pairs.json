@@ -69,5 +69,423 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "expanse-field",
+		"reference": "/three-js/expanse-field",
+		"port": "/dev/neuform/expanse-field",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "logic-core",
+		"reference": "/three-js/logic-core",
+		"port": "/dev/neuform/logic-core",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "ignition-button",
+		"reference": "/buttons/ignition-button",
+		"port": "/dev/neuform/ignition-button",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "induction-button",
+		"reference": "/buttons/induction-button",
+		"port": "/dev/neuform/induction-button",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "plasma-button",
+		"reference": "/buttons/plasma-button",
+		"port": "/dev/neuform/plasma-button",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "tactile-button",
+		"reference": "/buttons/tactile-button",
+		"port": "/dev/neuform/tactile-button",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "thinking-button",
+		"reference": "/buttons/thinking-button",
+		"port": "/dev/neuform/thinking-button",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "sliding-text-cta",
+		"reference": "/buttons/sliding-text-cta",
+		"port": "/dev/neuform/sliding-text-cta",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "floating-dots-cta",
+		"reference": "/buttons/floating-dots-cta",
+		"port": "/dev/neuform/floating-dots-cta",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "launch-button",
+		"reference": "/buttons/launch-button",
+		"port": "/dev/neuform/launch-button",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "dot-border-button",
+		"reference": "/buttons/dot-border-button",
+		"port": "/dev/neuform/dot-border-button",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "gradient-cta",
+		"reference": "/buttons/gradient-cta",
+		"port": "/dev/neuform/gradient-cta",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "spinning-border-button",
+		"reference": "/buttons/spinning-border-button",
+		"port": "/dev/neuform/spinning-border-button",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "glassmorphism-cta",
+		"reference": "/buttons/glassmorphism-cta",
+		"port": "/dev/neuform/glassmorphism-cta",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "generate-button",
+		"reference": "/buttons/generate-button",
+		"port": "/dev/neuform/generate-button",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "gradient-pill-button",
+		"reference": "/buttons/gradient-pill-button",
+		"port": "/dev/neuform/gradient-pill-button",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "gradient-beam-cta",
+		"reference": "/buttons/gradient-beam-cta",
+		"port": "/dev/neuform/gradient-beam-cta",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "threeui-intro",
+		"reference": "/text-animation/threeui-intro",
+		"port": "/dev/neuform/threeui-intro",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "particle-wordmark",
+		"reference": "/text-animation/particle-wordmark",
+		"port": "/dev/neuform/particle-wordmark",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "audio-wordmark",
+		"reference": "/text-animation/audio-wordmark",
+		"port": "/dev/neuform/audio-wordmark",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "dimensional-field",
+		"reference": "/three-js/dimensional-field",
+		"port": "/dev/neuform/dimensional-field",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "cloud-field",
+		"reference": "/backgrounds/cloud-field",
+		"port": "/dev/neuform/cloud-field",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "data-field",
+		"reference": "/three-js/data-field",
+		"port": "/dev/neuform/data-field",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "topology-field",
+		"reference": "/three-js/topology-field",
+		"port": "/dev/neuform/topology-field",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "void-field",
+		"reference": "/backgrounds/void-field",
+		"port": "/dev/neuform/void-field",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

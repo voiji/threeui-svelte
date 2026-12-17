@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import * as batch from './batch.js';
+import * as isolated from './isolated.js';
 
 const MODES = ['dark', 'light'] as const;
 const KNOBS = { variant: 'cube', size: 1, gap: 2, length: 1, density: 1, strokeWidth: 1, speed: 1, opacity: 1 };
@@ -32,6 +33,31 @@ describe('batch documents', () => {
 	test('uses 18 distinct source pages', () => {
 		const sources = new Set(Object.values(batch.EFFECTS).map((definition) => definition.source));
 		expect(sources.size).toBe(18);
+	});
+});
+
+describe('isolated documents', () => {
+	const cases = Object.entries(isolated.EFFECTS).flatMap(([key, definition]) =>
+		MODES.map((mode) => ({ key, mode, definition }))
+	);
+
+	test.each(cases)('$key builds in $mode mode', ({ definition, mode }) => {
+		const html = isolated.buildFocusedDocument(definition, mode);
+		expect(html).toContain('<style data-threeui-focus>');
+		expect(html).toContain('<script data-threeui-focus>');
+	});
+
+	const galleries = Object.entries(isolated.GALLERY_HEADING_VARIANTS).flatMap(
+		([variant, configuration]) => MODES.map((mode) => ({ variant, mode, configuration }))
+	);
+
+	test.each(galleries)('gallery heading builds $variant in $mode mode', ({ configuration, mode }) => {
+		const html = isolated.transformGalleryHeadingSource(
+			isolated.EFFECTS.galleryHeading.source,
+			mode,
+			configuration
+		);
+		expect(html).not.toBe(isolated.EFFECTS.galleryHeading.source);
 	});
 });
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from "react";
+import type { HTMLAttributes } from 'svelte/elements';
 
 import aetherisLabsSource from "./sources/aetheris-labs.html?raw";
 import audioWordmarkSource from "./sources/audio-wordmark.html?raw";
@@ -30,7 +30,7 @@ import vertex9Source from "./sources/vertex-9.html?raw";
 import voidFieldSource from "./sources/void-protocol.html?raw";
 
 type FocusRole = "background" | "button" | "visual";
-type EffectMode = "light" | "dark";
+export type EffectMode = "light" | "dark";
 
 type FocusTarget = {
   selector: string;
@@ -39,7 +39,7 @@ type FocusTarget = {
   preserveTransform?: boolean;
 };
 
-type EffectDefinition = {
+export type EffectDefinition = {
   title: string;
   source: string;
   background: string;
@@ -85,9 +85,11 @@ export type NeuformIsolatedEffectProps = {
   hue?: number;
   saturation?: number;
   brightness?: number;
-  className?: string;
-  style?: CSSProperties;
 };
+
+/** Props of a public isolated effect: its options and the attributes of its root element. */
+export type IsolatedEffectComponentProps = NeuformIsolatedEffectProps &
+  Omit<HTMLAttributes<HTMLDivElement>, "title">;
 
 export const NEUFORM_ISOLATED_DEFAULTS = {
   mode: "dark",
@@ -184,7 +186,7 @@ export const GALLERY_HEADING_VARIANTS = {
 } as const;
 
 export type GalleryHeadingVariant = keyof typeof GALLERY_HEADING_VARIANTS;
-type GalleryHeadingConfiguration = (typeof GALLERY_HEADING_VARIANTS)[GalleryHeadingVariant];
+export type GalleryHeadingConfiguration = (typeof GALLERY_HEADING_VARIANTS)[GalleryHeadingVariant];
 
 /* the four serif display stacks the headline can be set in; every one is a
    system face, so the sandboxed document needs no network to render */
@@ -675,7 +677,7 @@ window.__seek = function(t){
 };
 window.__play = function(){ last = performance.now(); playing = true; settled = false; };`;
 
-function transformGalleryHeadingSource(
+export function transformGalleryHeadingSource(
   source: string,
   mode: EffectMode,
   variant: GalleryHeadingConfiguration,
@@ -779,7 +781,7 @@ function transformAudioWordmarkSource(source: string, mode: EffectMode) {
     .replace("var DUR = 20;", "var DUR = 4.7;");
 }
 
-const EFFECTS = {
+export const EFFECTS = {
   expanse: {
     title: "Expanse Field shader background",
     source: expanseSource,
@@ -1061,15 +1063,15 @@ const EFFECTS = {
   },
 } as const satisfies Record<string, EffectDefinition>;
 
-function clamp(value: number, minimum: number, maximum: number) {
+export function clamp(value: number, minimum: number, maximum: number) {
   return Math.min(maximum, Math.max(minimum, value));
 }
 
-function effectBackground(definition: EffectDefinition, mode: EffectMode) {
+export function effectBackground(definition: EffectDefinition, mode: EffectMode) {
   return definition.theme?.[`${mode}Background`] ?? definition.background;
 }
 
-function buildFocusedDocument(definition: EffectDefinition, mode: EffectMode) {
+export function buildFocusedDocument(definition: EffectDefinition, mode: EffectMode) {
   const background = effectBackground(definition, mode);
   const invertBackground = definition.theme?.invertBackground === true && definition.theme.nativeMode !== mode;
   const source = definition.transformSource?.(definition.source, mode) ?? definition.source;
@@ -1178,114 +1180,7 @@ ${introWordmarkStyle}
     .replace(/<\/body>/i, `${focusScript}</body>`);
 }
 
-function NeuformIsolatedEffect({
-  definition,
-  mode = NEUFORM_ISOLATED_DEFAULTS.mode,
-  hue = NEUFORM_ISOLATED_DEFAULTS.hue,
-  saturation = NEUFORM_ISOLATED_DEFAULTS.saturation,
-  brightness = NEUFORM_ISOLATED_DEFAULTS.brightness,
-  runtime,
-  trackPointerHover,
-  className,
-  style,
-}: NeuformIsolatedEffectProps & {
-  definition: EffectDefinition;
-  runtime?: Readonly<Record<string, number | string>>;
-  trackPointerHover?: boolean;
-}) {
-  const frameRef = useRef<HTMLIFrameElement>(null);
-  const safeMode: EffectMode = mode === "light" ? "light" : "dark";
-  const background = effectBackground(definition, safeMode);
-  const source = useMemo(() => buildFocusedDocument(definition, safeMode), [definition, safeMode]);
-  const safeHue = clamp(hue, -180, 180);
-  const safeSaturation = clamp(saturation, 0, 2);
-  const safeBrightness = clamp(brightness, 0.35, 1.65);
-  const filter = safeHue === 0 && safeSaturation === 1 && safeBrightness === 1
-    ? undefined
-    : `hue-rotate(${safeHue}deg) saturate(${safeSaturation}) brightness(${safeBrightness})`;
-
-  /* the leave edge is a handshake. The frame announces that the pointer arrived,
-     because the host document sees no moves at all while the pointer is over the
-     frame; the host then reports the first move that lands outside the frame,
-     because a sandboxed cross-process frame is not guaranteed a pointerleave. */
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!trackPointerHover || !frame) return undefined;
-    let inside = false;
-
-    const leave = () => {
-      if (!inside) return;
-      inside = false;
-      frame.contentWindow?.postMessage({ threeuiRuntime: { hover: 0 } }, "*");
-    };
-    const onMessage = (event: MessageEvent) => {
-      if (event.source === frame.contentWindow && event.data?.threeuiPointerOver) inside = true;
-    };
-    const onPointerMove = (event: PointerEvent) => {
-      if (!inside) return;
-      const bounds = frame.getBoundingClientRect();
-      const outside = event.clientX < bounds.left || event.clientX > bounds.right
-        || event.clientY < bounds.top || event.clientY > bounds.bottom;
-      if (outside) leave();
-    };
-
-    window.addEventListener("message", onMessage);
-    window.addEventListener("pointermove", onPointerMove, true);
-    frame.addEventListener("pointerleave", leave);
-    document.addEventListener("mouseleave", leave);
-    window.addEventListener("blur", leave);
-    return () => {
-      window.removeEventListener("message", onMessage);
-      window.removeEventListener("pointermove", onPointerMove, true);
-      frame.removeEventListener("pointerleave", leave);
-      document.removeEventListener("mouseleave", leave);
-      window.removeEventListener("blur", leave);
-    };
-  }, [trackPointerHover]);
-
-  /* a srcDoc document cannot take a live prop, so continuous controls are posted
-     into it instead of rebuilt into it — rebuilding restarts the animation */
-  const runtimeMessage = runtime ? JSON.stringify(runtime) : null;
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!frame || !runtimeMessage) return;
-    const post = () => frame.contentWindow?.postMessage({ threeuiRuntime: JSON.parse(runtimeMessage) }, "*");
-    post();
-    frame.addEventListener("load", post);
-    return () => frame.removeEventListener("load", post);
-  }, [runtimeMessage, source]);
-
-  return (
-    <iframe
-      ref={frameRef}
-      className={className}
-      data-mode={safeMode}
-      title={definition.title}
-      srcDoc={source}
-      sandbox="allow-scripts"
-      loading="eager"
-      style={{
-        display: "block",
-        width: "100%",
-        height: "100%",
-        border: 0,
-        background,
-        filter,
-        ...style,
-      }}
-    />
-  );
-}
-
-function createEffectComponent(definition: EffectDefinition) {
-  return function EffectComponent(props: NeuformIsolatedEffectProps) {
-    return <NeuformIsolatedEffect {...props} definition={definition} />;
-  };
-}
-
-export const ExpanseField = createEffectComponent(EFFECTS.expanse);
-export const StarPortal = createEffectComponent(EFFECTS.starfield);
-const PERFORMANCE_GAUGE_VARIANTS = {
+export const PERFORMANCE_GAUGE_VARIANTS = {
   tachometer: EFFECTS.performanceGaugesTachometer,
   speedometer: EFFECTS.performanceGaugesSpeedometer,
   boost: EFFECTS.performanceGaugesBoost,
@@ -1298,70 +1193,3 @@ export const PERFORMANCE_GAUGES_DEFAULTS = {
   ...NEUFORM_ISOLATED_DEFAULTS,
   variant: "tachometer",
 } as const;
-
-export function PerformanceGauges({ variant = PERFORMANCE_GAUGES_DEFAULTS.variant, ...props }: NeuformIsolatedEffectProps & { variant?: PerformanceGaugesVariant }) {
-  const definition = PERFORMANCE_GAUGE_VARIANTS[variant] ?? PERFORMANCE_GAUGE_VARIANTS.tachometer;
-  return <NeuformIsolatedEffect {...props} definition={definition} />;
-}
-export const LogicCoreField = createEffectComponent(EFFECTS.logicCore);
-export const IgnitionButton = createEffectComponent(EFFECTS.ignition);
-export const InductionButton = createEffectComponent(EFFECTS.induction);
-export const PlasmaButton = createEffectComponent(EFFECTS.aetherisLabs);
-export const TactileButton = createEffectComponent(EFFECTS.tactile);
-export const ThinkingButton = createEffectComponent(EFFECTS.thinking);
-/** @deprecated Use ThinkingButton. */
-export const UploadingButton = ThinkingButton;
-export const SlidingTextCta = createEffectComponent(EFFECTS.slidingTextCta);
-export const FloatingDotsCta = createEffectComponent(EFFECTS.floatingDotsCta);
-export const LaunchButton = createEffectComponent(EFFECTS.launchButton);
-export const DotBorderButton = createEffectComponent(EFFECTS.dotBorderButton);
-export const GradientCta = createEffectComponent(EFFECTS.gradientCta);
-export const SpinningBorderButton = createEffectComponent(EFFECTS.spinningBorderButton);
-export const GlassmorphismCta = createEffectComponent(EFFECTS.glassmorphismCta);
-export const GenerateButton = createEffectComponent(EFFECTS.generateButton);
-export const GradientPillButton = createEffectComponent(EFFECTS.gradientPillButton);
-export const GradientBeamCta = createEffectComponent(EFFECTS.gradientBeamCta);
-export const ThreeUIIntro = createEffectComponent(EFFECTS.threeUIIntro);
-export const ParticleWordmark = createEffectComponent(EFFECTS.particleWordmark);
-export const AudioWordmark = createEffectComponent(EFFECTS.audioWordmark);
-export function GalleryHeading({
-  variant = GALLERY_HEADING_DEFAULTS.variant,
-  font,
-  weight,
-  headlineSize,
-  ...props
-}: NeuformIsolatedEffectProps & {
-  variant?: GalleryHeadingVariant;
-  font?: GalleryHeadingFont;
-  weight?: GalleryHeadingWeight;
-  headlineSize?: number;
-}) {
-  const configuration = GALLERY_HEADING_VARIANTS[variant] ?? GALLERY_HEADING_VARIANTS[GALLERY_HEADING_DEFAULTS.variant];
-  const definition = useMemo<EffectDefinition>(() => ({
-    ...EFFECTS.galleryHeading,
-    title: `${configuration.title} canvas animation`,
-    transformSource: (source, mode) => transformGalleryHeadingSource(source, mode, configuration),
-  }), [configuration]);
-  /* typography rides the live channel: a rebuilt srcDoc would repaint every
-     tile texture and restart the ring on each control tick. Leaving a prop out
-     keeps the face this gallery was drawn with rather than a global default. */
-  const runtime = useMemo(() => {
-    const type = configuration.type;
-    const resolvedWeight = weight && GALLERY_HEADING_WEIGHTS.includes(weight) ? weight : type.weight;
-    return {
-      font: (font && GALLERY_HEADING_FONTS[font]) ?? GALLERY_HEADING_FONTS[type.font],
-      weight: resolvedWeight,
-      headlineSize: clamp(headlineSize ?? type.headlineSize, 0.6, 1.8),
-    };
-  }, [configuration, font, headlineSize, weight]);
-
-  return <NeuformIsolatedEffect {...props} definition={definition} runtime={runtime} trackPointerHover />;
-}
-
-/** @deprecated Use GalleryHeading. */
-export const GradientCollection = GalleryHeading;
-export const DimensionalField = createEffectComponent(EFFECTS.dimensional);
-export const CloudField = createEffectComponent(EFFECTS.cloud);
-export const DataField = createEffectComponent(EFFECTS.vertex9);
-export const TopologyField = createEffectComponent(EFFECTS.topology);
-export const VoidField = createEffectComponent(EFFECTS.voidField);
