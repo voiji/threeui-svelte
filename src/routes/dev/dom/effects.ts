@@ -1,5 +1,8 @@
 import type { Component } from 'svelte';
-import { CircleButtons } from '#lib';
+import {
+	CircleButtons,
+	LumenCta
+} from '#lib';
 
 /**
  * Every DOM and CSS component of stage 3d, by catalog id. Internal components use a
@@ -8,4 +11,5 @@ import { CircleButtons } from '#lib';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const DOM_DEV_EFFECTS: Record<string, Component<any>> = {
 	'circle-buttons': CircleButtons,
+	'lumen-cta': LumenCta,
 };

@@ -1,3 +1,59 @@
+<script lang="ts">
+	import { splitProps } from '../attachments/splitProps.js';
+	import {
+		LUMEN_CTA_DEFAULTS,
+		clamp,
+		type LumenCtaOptions,
+		type LumenCtaProps
+	} from '../dom/lumen-cta/lumenCta.js';
+
+	// LumenCta.tsx:39-52. The button props go to the <button>, as in React.
+	let {
+		disabled = false,
+		type = 'button',
+		onclick,
+		class: className,
+		style,
+		...rest
+	}: LumenCtaProps = $props();
+
+	// React typed the defaults `as const`. This widens each literal to its option type.
+	const DEFAULTS: LumenCtaOptions = LUMEN_CTA_DEFAULTS;
+
+	const split = $derived(splitProps(rest, DEFAULTS));
+	const options = $derived({ ...DEFAULTS, ...split.options });
+	// LumenCta.tsx:53-54
+	const safeVariant = $derived<LumenCtaOptions['variant']>(
+		options.variant === 'ghost' ? 'ghost' : 'primary'
+	);
+	const safeMode = $derived<LumenCtaOptions['mode']>(options.mode === 'light' ? 'light' : 'dark');
+	// LumenCta.tsx:60-67. The user style comes after the custom properties, so it wins,
+	// as in React.
+	const customProperties = $derived(
+		`--lumen-cta-hue: ${clamp(options.hue, -180, 180)}deg; ` +
+			`--lumen-cta-saturation: ${clamp(options.saturation, 0, 2)}; ` +
+			`--lumen-cta-brightness: ${clamp(options.brightness, 0.35, 1.65)}`
+	);
+	const rootStyle = $derived(style ? `${customProperties}; ${style}` : customProperties);
+</script>
+
+<!-- LumenCta.tsx:56-78. JSX puts no text between the label and the ring, so neither does this. -->
+<div
+	{...split.attrs}
+	class={['lumen-cta', `lumen-cta--${safeMode}`, className]}
+	data-variant={safeVariant}
+	style={rootStyle}
+>
+	<button
+		class={['lumen-cta__button', safeVariant === 'ghost' && 'lumen-cta__button--ghost']}
+		{type}
+		{disabled}
+		{onclick}
+		>{options.label}{#if options.ring}<i class="lumen-cta__ring" aria-hidden="true"></i>{/if}</button
+	>
+</div>
+
+<style>
 .lumen-cta,
 .lumen-cta *,
 .lumen-cta *::before,
@@ -121,3 +177,4 @@
     transition: none;
   }
 }
+</style>

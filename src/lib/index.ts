@@ -136,3 +136,5 @@ export type {
 	CircleButtonsOptions,
 	CircleButtonsProps
 } from './dom/circle-buttons/circleButtons.js';
+export { default as LumenCta } from './components/LumenCta.svelte';
+export type { LumenCtaMode, LumenCtaOptions, LumenCtaProps, LumenCtaVariant } from './dom/lumen-cta/lumenCta.js';
