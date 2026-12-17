@@ -1,83 +1,102 @@
 {
-  "name": "@designcodeio/threeui",
-  "version": "1.2.0",
-  "description": "Open-source React components and interactive templates from ThreeUI Community.",
+  "name": "@voiji/threeui-svelte",
+  "version": "0.1.0",
+  "description": "Svelte 5 and Threlte port of the ThreeUI Community components: shaders, Three.js scenes, and interactive templates.",
   "license": "MIT",
   "type": "module",
-  "main": "./lib-dist/index.js",
-  "module": "./lib-dist/index.js",
-  "types": "./lib-dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./lib-dist/index.d.ts",
-      "import": "./lib-dist/index.js",
-      "default": "./lib-dist/index.js"
-    },
-    "./style.css": "./lib-dist/style.css",
-    "./components/*": {
-      "types": "./lib-dist/package-components/*.d.ts",
-      "import": "./lib-dist/package-components/*.js",
-      "default": "./lib-dist/package-components/*.js"
-    },
-    "./assets/*": "./lib-dist/assets/*",
-    "./package.json": "./package.json"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/voiji/threeui-svelte.git"
   },
+  "homepage": "https://github.com/voiji/threeui-svelte",
+  "bugs": {
+    "url": "https://github.com/voiji/threeui-svelte/issues"
+  },
+  "keywords": [
+    "svelte",
+    "threlte",
+    "three",
+    "webgl",
+    "shaders",
+    "components"
+  ],
   "files": [
-    "lib-dist",
-    "LICENSE",
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/test-utils",
+    "static",
+    "!static/robots.txt",
+    "!static/threeui-mark.svg",
     "ASSET-LICENSES.md",
     "FONT-LICENSES.md",
-    "THIRD_PARTY_NOTICES.md",
-    "README.md"
+    "THIRD_PARTY_NOTICES.md"
   ],
   "sideEffects": [
     "**/*.css"
   ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/MengTo/threeui.git"
+  "types": "./dist/index.d.ts",
+  "svelte": "./dist/index.js",
+  "imports": {
+    "#lib": "./src/lib/index.js",
+    "#lib/*": "./src/lib/*"
   },
-  "homepage": "https://threeui.com",
-  "bugs": {
-    "url": "https://github.com/MengTo/threeui/issues"
-  },
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js"
+    },
+    "./components/*": {
+      "types": "./dist/components/*.svelte.d.ts",
+      "svelte": "./dist/components/*.svelte"
+    },
+    "./assets/*": "./static/*"
   },
   "scripts": {
-    "dev": "vite",
-    "sync:community": "node scripts/sync-community-from-main.mjs",
-    "generate:lib": "node scripts/generate-library-entry.mjs",
-    "typecheck": "tsc --noEmit",
-    "test": "node --test scripts/community-sanitizers.test.mjs scripts/public-boundary.test.mjs scripts/library-package.test.mjs scripts/prepare-community-release.test.mjs packages/cli/test/*.test.mjs",
-    "audit:public": "node scripts/audit-public.mjs",
-    "build:site": "npm run typecheck && npm run audit:public && vite build && node scripts/audit-build.mjs",
-    "build:lib": "npm run generate:lib && vite build --config vite.lib.config.js && tsc -p tsconfig.lib.json && node scripts/copy-library-assets.mjs",
-    "build": "npm run test && npm run build:site && npm run build:lib",
-    "prepack": "npm run test && npm run audit:public && npm run build:lib",
-    "smoke:package": "node scripts/package-install-smoke.mjs",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "three128": "npm:three@0.128.0",
-    "three165": "npm:three@0.165.0"
+    "dev": "vite dev",
+    "build": "vite build && npm run package",
+    "package": "svelte-kit sync && svelte-package && publint",
+    "prepack": "npm run package",
+    "preview": "vite preview",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "parity:probe": "node tests/parity/probe.mjs",
+    "parity": "node tests/parity/run.mjs"
   },
   "peerDependencies": {
-    "react": ">=18 <20",
-    "react-dom": ">=18 <20",
-    "three": ">=0.149 <1"
+    "@threlte/core": "^8.7.0",
+    "svelte": "^5.61.0",
+    "three": ">=0.172"
+  },
+  "peerDependenciesMeta": {
+    "@threlte/core": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
+    }
   },
   "devDependencies": {
-    "@types/node": "^24.10.1",
-    "@types/react": "^19.2.7",
-    "@types/react-dom": "^19.2.3",
-    "@types/three": "0.149.0",
-    "@vitejs/plugin-react": "^5.1.1",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "three": "0.149.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
+    "@playwright/test": "^1.66.0",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.3",
+    "@sveltejs/package": "^3.0.3",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@threlte/core": "^8.7.0",
+    "@types/pngjs": "^6.0.5",
+    "@types/three": "^0.187.0",
+    "jsdom": "^31.3.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "publint": "^0.3.25",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "three": "^0.187.0",
+    "three128": "npm:three@^0.128.0",
+    "three165": "npm:three@^0.165.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

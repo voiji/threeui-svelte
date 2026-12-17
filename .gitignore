@@ -6,3 +6,8 @@ lib-dist
 *.log
 .vite
 coverage
+/.svelte-kit
+/build
+/dist
+tests/parity/report/
+vite.config.ts.timestamp-*
