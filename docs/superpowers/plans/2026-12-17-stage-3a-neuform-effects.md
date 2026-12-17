@@ -11,7 +11,7 @@
 - Svelte 5.61, SvelteKit 3.5, `@sveltejs/package` 3, Vite 8, TypeScript 6.
 - Vitest 5 with jsdom, Playwright 1.66, pixelmatch 8.
 
-**Spec:** `docs/superpowers/specs/2026-12-17-svelte5-threlte-port-design.md` (revision 3). Read Section 2, "Iframe components", before you start. The full component inventory is at `/private/tmp/claude-501/-Users-wporoslo-my-dev-others-threeui-svelte/2f7b9ff0-d112-4c46-8b6a-819bd6e1ad9e/scratchpad/stage3-inventory.md`. If that file is gone, the tables in this plan hold everything that this stage needs.
+**Spec:** `docs/superpowers/specs/2026-12-17-svelte5-threlte-port-design.md` (revision 3). Read Section 2, "Iframe components", before you start. The full component inventory for stage 3 is in `docs/superpowers/specs/2026-12-17-stage-3-inventory.md`. The tables in this plan hold everything that this stage needs from it.
 
 ## Global Constraints
 
@@ -86,7 +86,7 @@ Each row is one effect. "Host" names the module. "Key" is the key in that module
 | `AmberHalftone` | batch | `amberHalftone` | `components/AmberHalftone.svelte` | `amber-halftone` | 4 |
 | `SkeuomorphicToggle` | batch | `skeuomorphicToggle` | `components/SkeuomorphicToggle.svelte` | - | 4 |
 | `GatewayFlow` | batch | `gatewayFlow` | `components/GatewayFlow.svelte` | `gateway-flow` | 4 |
-| `ConnectivityGraph` | batch | `connectivityGraph` | `components/ConnectivityGraph.svelte` | `connectivity-graph` | 4 |
+| `ConnectivityGraph` | batch | `connectivityGraph` | `components/ConnectivityGraph.svelte` | `connectivity-graph` | 3 |
 | `InterfaceLines` | batch | `interfaceLines` | `components/InterfaceLines.svelte` | `interface-lines` | 4 |
 | `WireframeForms` | batch | `wireframeForms` | `components/WireframeForms.svelte` | `wireframe-forms` | 4 |
 | `DefenseLines` | batch | `defenseLines` | `components/DefenseLines.svelte` | `defense-lines` | 4 |
@@ -545,21 +545,19 @@ import { flushSync } from 'svelte';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { AutomaticMode, readAutomaticMode } from './automaticMode.svelte.js';
 
-// jsdom has no matchMedia. This fake reports the dark-scheme query and its changes.
+// jsdom has no matchMedia. This fake is a real EventTarget, because the listener that
+// `on()` from svelte/events adds reads the dispatched event.
 function stubColorScheme(dark: boolean) {
-	const listeners = new Set<() => void>();
-	const query = {
-		matches: dark,
-		addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
-		removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener)
-	};
+	const query = Object.assign(new EventTarget(), { matches: dark });
+	const added = vi.spyOn(query, 'addEventListener');
+	const removed = vi.spyOn(query, 'removeEventListener');
 	vi.stubGlobal('matchMedia', () => query);
 	return {
 		set(next: boolean) {
 			query.matches = next;
-			for (const listener of listeners) listener();
+			query.dispatchEvent(new Event('change'));
 		},
-		listeners
+		openListeners: () => added.mock.calls.length - removed.mock.calls.length
 	};
 }
 
@@ -603,7 +601,7 @@ describe('automatic mode', () => {
 		stop();
 		// createSubscriber runs its cleanup after a tick, so that a new reader can keep the listeners.
 		await waitForObservers();
-		expect(scheme.listeners.size).toBe(0);
+		expect(scheme.openListeners()).toBe(0);
 	});
 });
 ```
@@ -732,6 +730,8 @@ Run: `npx vitest run --project jsdom src/lib/neuform && npm run check`
 
 Expected: all tests pass, and `svelte-check` reports 0 errors. If `svelte-check` reports `Cannot find module './sources/....html?raw'`, add the line `/// <reference types="vite/client" />` at the top of `src/app.d.ts` and run it again.
 
+If `svelte-check` reports another error in the moved code, you can make a type-only fix, such as a type annotation or a cast. Do not change a value or a string. List each type-only fix in the commit message, so that the reviewer can compare it with the React code.
+
 - [ ] **Step 7: Commit**
 
 ```bash
@@ -745,10 +745,13 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 ### Task 3: The batch host, the first effect, and a parity probe
 
-This task ends at a gate. The particle drift pair must match before Task 4 starts. This pair is the first with an inline (`srcdoc`) page. Its page also patches the clock, and it loads files from CDNs.
+This task ends at a gate. Two pairs must match before Task 4 starts:
+
+- Particle drift is the first pair with an inline (`srcdoc`) page. Its page also patches the clock, and it loads files from CDNs.
+- Connectivity graph tests the `?props` path. Its catalog props differ from the host defaults: light mode, `size: 0.35`, and `length: 1.5`. If the props do not reach the port, its page differs.
 
 **Files:**
-- Create: `src/lib/neuform/NeuformBatchEffect.svelte`, `src/lib/components/ParticleDrift.svelte`
+- Create: `src/lib/neuform/NeuformBatchEffect.svelte`, `src/lib/components/ParticleDrift.svelte`, `src/lib/components/ConnectivityGraph.svelte`
 - Create: `src/routes/dev/neuform/effects.ts`, `src/routes/dev/neuform/[name]/+page.ts`, `src/routes/dev/neuform/[name]/+page.svelte`
 - Modify: `src/lib/index.ts`, `src/routes/+page.svelte`, `tests/parity/run.mjs`, `tests/parity/pairs.json`
 - Test: `src/lib/neuform/NeuformBatchEffect.svelte.test.ts`, `src/lib/components/neuform.svelte.test.ts`
@@ -824,7 +827,8 @@ describe('NeuformBatchEffect', () => {
 	});
 
 	test('posts speed and opacity live, without a rebuild', () => {
-		const props = $state<Record<string, unknown>>({ speed: 1 });
+		// Each key that the test changes exists from the start.
+		const props = $state<Record<string, unknown>>({ speed: 1, opacity: 1 });
 		const { component, frame, postMessage } = render(props);
 		const before = frame.getAttribute('srcdoc');
 
@@ -892,17 +896,25 @@ import { flushSync, mount, unmount, type Component } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import * as batch from '../neuform/batch.js';
 import { installFakeObservers, setDocumentHidden } from '../test-utils/observers.js';
+import ConnectivityGraph from './ConnectivityGraph.svelte';
 import ParticleDrift from './ParticleDrift.svelte';
 
 // Each public effect, with the definition that it must show.
 const PUBLIC_EFFECTS: [string, Component<any>, { title: string }][] = [
-	['ParticleDrift', ParticleDrift, batch.EFFECTS.particleDrift]
+	['ParticleDrift', ParticleDrift, batch.EFFECTS.particleDrift],
+	['ConnectivityGraph', ConnectivityGraph, batch.EFFECTS.connectivityGraph]
 ];
 
 describe('public Neuform effects', () => {
 	beforeEach(() => {
 		installFakeObservers();
 		setDocumentHidden(false);
+		// jsdom has no matchMedia. An effect in automatic mode, such as SkeuomorphicToggle, reads it.
+		vi.stubGlobal('matchMedia', () => ({
+			matches: true,
+			addEventListener() {},
+			removeEventListener() {}
+		}));
 	});
 
 	afterEach(() => {
@@ -1043,10 +1055,13 @@ Create `src/lib/components/ParticleDrift.svelte`. Every simple batch effect in T
 <NeuformBatchEffect {...props} definition={EFFECTS.particleDrift} />
 ```
 
-Add this line at the end of `src/lib/index.ts`:
+Create `src/lib/components/ConnectivityGraph.svelte` from the same template, with `EFFECTS.connectivityGraph`.
+
+Add these lines at the end of `src/lib/index.ts`:
 
 ```ts
 export { default as ParticleDrift } from './components/ParticleDrift.svelte';
+export { default as ConnectivityGraph } from './components/ConnectivityGraph.svelte';
 ```
 
 - [ ] **Step 5: Run the autofixer and the tests**
@@ -1056,6 +1071,7 @@ Run:
 ```bash
 npx @sveltejs/mcp svelte-autofixer src/lib/neuform/NeuformBatchEffect.svelte --svelte-version 5.61.1
 npx @sveltejs/mcp svelte-autofixer src/lib/components/ParticleDrift.svelte --svelte-version 5.61.1
+npx @sveltejs/mcp svelte-autofixer src/lib/components/ConnectivityGraph.svelte --svelte-version 5.61.1
 npx vitest run --project jsdom src/lib/neuform src/lib/components/neuform.svelte.test.ts
 ```
 
@@ -1067,11 +1083,12 @@ Create `src/routes/dev/neuform/effects.ts`:
 
 ```ts
 import type { Component } from 'svelte';
-import { ParticleDrift } from '#lib';
+import { ConnectivityGraph, ParticleDrift } from '#lib';
 
 /** Every Neuform effect, by catalog id. The test route and the parity tool use these ids. */
 export const NEUFORM_DEV_EFFECTS: Record<string, Component<any>> = {
-	'particle-drift': ParticleDrift
+	'particle-drift': ParticleDrift,
+	'connectivity-graph': ConnectivityGraph
 };
 ```
 
@@ -1142,7 +1159,7 @@ async function settle(page, ms = SETTLE_MS) {
 
 2. Give `stepAndShoot` a fourth parameter `settleMs`, and pass it to its `settle` call: `async function stepAndShoot(page, selector, frames, settleMs)` and `await settle(page, settleMs);`.
 
-3. In `captureReference`, change both `await settle(page);` calls to `await settle(page, pair.settle);`. Change the `stepAndShoot` call to `stepAndShoot(page, `.shader-preview ${pair.selector}`, pair.frames, pair.settle)`.
+3. In `captureReference`, change the `await settle(page);` call to `await settle(page, pair.settle);`. Change the `stepAndShoot` call to `stepAndShoot(page, `.shader-preview ${pair.selector}`, pair.frames, pair.settle)`.
 
 4. Replace `capturePort` with this function:
 
@@ -1187,17 +1204,19 @@ Add this pair at the end of `tests/parity/pairs.json`:
 	}
 ```
 
+Add the `connectivity-graph` pair in the same shape. Take its `reference` and `props` from "Parity pairs".
+
 - [ ] **Step 8: Run the parity gate**
 
 Stop any server on ports 5173 and 5174 first. The tool refuses to start next to a server that it did not start. Then run:
 
 ```bash
-npm run parity -- particle-drift condensation
+npm run parity -- particle-drift connectivity-graph condensation
 ```
 
-Expected: both lines print `match`. `condensation` proves that the tool changes kept the old pairs working. Open `tests/parity/report/index.html` and look at the two particle drift images. They must show the same particle field.
+Expected: all three lines print `match`. `condensation` proves that the tool changes kept the old pairs working. Open `tests/parity/report/index.html` and look at the images. Each pair must show the same field on both sides. The connectivity graph must be light on both sides.
 
-If `particle-drift` does not print `match`, stop. Do not start Task 4. Use superpowers:systematic-debugging, and report these values from `tests/parity/report/results.json`: the verdict, the foreground ratio, the random calls, and the note. These are the likely causes, in order:
+If `particle-drift` or `connectivity-graph` does not print `match`, stop. Do not start Task 4. Use superpowers:systematic-debugging, and report these values from `tests/parity/report/results.json`: the verdict, the foreground ratio, the random calls, and the note. These are the likely causes, in order:
 
 1. The note says `random calls differ`. The two pages ran a different number of frames before the reseed. Compare `window.__parity.randomCalls` in the iframe of each page.
 2. The note names a page error from a CDN. Both pages load the same CDN files, so the same error must show on both sides. Report it. Do not hide it.
@@ -1207,7 +1226,7 @@ If `particle-drift` does not print `match`, stop. Do not start Task 4. Use super
 
 ```bash
 git add -A -- . ':!.claude' ':!.pi' ':!.serena' ':!.superpowers' ':!.impeccable'
-git commit -m "Port the Neuform batch host and particle drift, with a parity pair
+git commit -m "Port the Neuform batch host, particle drift, and connectivity graph, with parity pairs
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
@@ -1217,12 +1236,12 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ### Task 4: The other batch effects
 
 **Files:**
-- Create: 11 simple files in `src/lib/components/` (rows of host `batch` in "The 53 effects", except `ParticleDrift` and `DiagnosticsPanel`), `src/lib/components/DiagnosticsPanel.svelte`, and 5 files in `src/lib/neuform/effects/`
+- Create: 10 simple files in `src/lib/components/` (the batch rows for Task 4 in "The 53 effects", except `DiagnosticsPanel`), `src/lib/components/DiagnosticsPanel.svelte`, and 5 files in `src/lib/neuform/effects/`
 - Modify: `src/lib/index.ts`, `src/lib/components/neuform.svelte.test.ts`, `src/routes/dev/neuform/effects.ts`, `tests/parity/pairs.json`
 
 **Interfaces:**
 - Consumes: `NeuformBatchEffect.svelte`, `EFFECTS`, `DIAGNOSTICS_PANEL_VARIANTS`, `DIAGNOSTICS_PANEL_DEFAULTS`, `type DiagnosticsPanelVariant`, `type BatchEffectComponentProps`.
-- Produces: 12 public exports and 5 internal components: `NeuformConstellationField`, `PortalField`, `SignalParticles`, `MatrixField`, `OverrideGrid`. Plans 3b to 3e import these internal files by path, for example `'../neuform/effects/MatrixField.svelte'`.
+- Produces: 11 public exports and 5 internal components: `NeuformConstellationField`, `PortalField`, `SignalParticles`, `MatrixField`, `OverrideGrid`. Plans 3b to 3e import these internal files by path, for example `'../neuform/effects/MatrixField.svelte'`.
 
 - [ ] **Step 1: Add the failing test rows**
 
@@ -1234,7 +1253,7 @@ In `src/lib/components/neuform.svelte.test.ts`, import each new public component
 	['DiagnosticsPanel', DiagnosticsPanel, batch.DIAGNOSTICS_PANEL_VARIANTS.layers],
 ```
 
-Add 12 rows in total. The table in Step 2 lists 11 of them. The twelfth is `DiagnosticsPanel`.
+Add 11 rows in total. The table in Step 2 lists 10 of them. The eleventh is `DiagnosticsPanel`.
 
 Add these tests at the end of the `describe` block:
 
@@ -1323,7 +1342,7 @@ Run: `npx vitest run --project jsdom src/lib/components/neuform.svelte.test.ts s
 
 Expected: both files fail, because the new components do not exist.
 
-- [ ] **Step 2: Create the 11 simple public effects**
+- [ ] **Step 2: Create the 10 simple public effects**
 
 For each of these rows, create `src/lib/components/<Export>.svelte` from the `ParticleDrift.svelte` template in Task 3. Change only `EFFECTS.particleDrift` to `EFFECTS.<Key>`:
 
@@ -1335,7 +1354,6 @@ For each of these rows, create `src/lib/components/<Export>.svelte` from the `Pa
 | `AmberHalftone` | `amberHalftone` |
 | `SkeuomorphicToggle` | `skeuomorphicToggle` |
 | `GatewayFlow` | `gatewayFlow` |
-| `ConnectivityGraph` | `connectivityGraph` |
 | `InterfaceLines` | `interfaceLines` |
 | `WireframeForms` | `wireframeForms` |
 | `DefenseLines` | `defenseLines` |
@@ -1410,7 +1428,7 @@ In `src/routes/dev/neuform/effects.ts`, import each new component and add one en
 import MatrixField from '#lib/neuform/effects/MatrixField.svelte';
 ```
 
-Add 17 keys in total. "The 53 effects" table lists them in the rows for Task 4. The internal effects use these keys:
+Add 16 keys in total. "The 53 effects" table lists them in the rows for Task 4. The internal effects use these keys:
 
 - `neuform-constellation-field`
 - `portal-field`
@@ -1421,7 +1439,7 @@ Add 17 keys in total. "The 53 effects" table lists them in the rows for Task 4. 
 Run the autofixer on every new `.svelte` file:
 
 ```bash
-for file in src/lib/components/{ParticleNetwork,FluxVortex,FlowField,AmberHalftone,SkeuomorphicToggle,GatewayFlow,ConnectivityGraph,InterfaceLines,WireframeForms,DefenseLines,TopoField,DiagnosticsPanel}.svelte src/lib/neuform/effects/*.svelte; do
+for file in src/lib/components/{ParticleNetwork,FluxVortex,FlowField,AmberHalftone,SkeuomorphicToggle,GatewayFlow,InterfaceLines,WireframeForms,DefenseLines,TopoField,DiagnosticsPanel}.svelte src/lib/neuform/effects/*.svelte; do
 	npx @sveltejs/mcp svelte-autofixer "$file" --svelte-version 5.61.1
 done
 ```
@@ -1432,10 +1450,10 @@ Expected: no autofixer issues, all tests pass, and 0 errors.
 
 - [ ] **Step 6: Add the parity pairs and run them**
 
-Add one pair to `tests/parity/pairs.json` for each batch row in "Parity pairs", except `particle-drift`, which exists. Use the shape of the `particle-drift` pair from Task 3. Then run:
+Add one pair to `tests/parity/pairs.json` for each batch row in "Parity pairs". Task 3 already added `particle-drift` and `connectivity-graph`. Use the shape of the `particle-drift` pair from Task 3. Then run:
 
 ```bash
-npm run parity -- particle-network flux-vortex flow-field amber-halftone gateway-flow connectivity-graph interface-lines wireframe-forms defense-lines topo-field diagnostics-panel
+npm run parity -- particle-network flux-vortex flow-field amber-halftone gateway-flow interface-lines wireframe-forms defense-lines topo-field diagnostics-panel
 ```
 
 Expected: each pair prints `match`, except possibly `wireframe-forms` (see Step 7).
@@ -1462,9 +1480,11 @@ JSON.stringify(window.__SF_CONTROLS)
 - If the reference shows `"opacity":1` and the port shows `"opacity":0.35`, decision 4 explains the difference. Add `"knownDifference": "React loses its first controls message (plan 3a, decision 4)"` to the `wireframe-forms` pair, and make the tool honor it. In `tests/parity/run.mjs`, in `comparePair`, change the verdict line to:
 
 ```js
-	const measured = seedNote || blankNote || mountFail || errorNote ? 'fail' : classify(foregroundRatio, pair);
-	// A known difference is a reviewed difference that the owner accepted. It still shows in the report.
-	const verdict = measured === 'fail' && pair.knownDifference ? 'known' : measured;
+	const guardFail = Boolean(seedNote || blankNote || mountFail || errorNote);
+	const measured = guardFail ? 'fail' : classify(foregroundRatio, pair);
+	// A known difference is a reviewed pixel difference that the owner accepted. It still shows
+	// in the report. It never hides a failed guard: a blank image, a page error, a seed or mount fault.
+	const verdict = !guardFail && measured === 'fail' && pair.knownDifference ? 'known' : measured;
 ```
 
   and add `pair.knownDifference` to the `note` list: `const note = [pair.knownDifference ?? '', sizeNote, ...]`. The exit code stays 0 for `known`, because it checks only for `fail`.
@@ -2190,7 +2210,13 @@ Add these imports and tests to `src/lib/components/neuform.svelte.test.ts`. Add 
 	});
 
 	test('GalleryHeading sends its typography live, with the gallery defaults', () => {
-		const props = $state<Record<string, unknown>>({ variant: 'rising-diagonal' });
+		// Each key that the test changes exists from the start. An undefined prop takes its default.
+		const props = $state<Record<string, unknown>>({
+			variant: 'rising-diagonal',
+			font: undefined,
+			weight: undefined,
+			headlineSize: undefined
+		});
 		const component = mount(GalleryHeading, { target: document.body, props });
 		flushSync();
 		const frame = document.body.querySelector('iframe')!;
