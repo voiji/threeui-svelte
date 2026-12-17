@@ -201,10 +201,10 @@ async function comparePair(pair) {
 	// A seeded pair with an extra mount used a shifted random sequence, so its image proves nothing.
 	// A page error can leave a part of the component undrawn, so it fails the pair too.
 	const mountFail = pair.random === 'seeded' && Boolean(mountNote);
-	const guardFail = Boolean(seedNote || blankNote || mountFail || errorNote);
+	const guardFail = Boolean(sizeNote || seedNote || blankNote || mountFail || errorNote);
 	const measured = guardFail ? 'fail' : classify(foregroundRatio, pair);
 	// A known difference is a reviewed pixel difference that the owner accepted. It still shows
-	// in the report. It never hides a failed guard: a blank image, a page error, a seed or mount fault.
+	// in the report. It never hides a failed guard: a size mismatch, a blank image, a page error, a seed or mount fault.
 	const verdict = !guardFail && measured === 'fail' && pair.knownDifference ? 'known' : measured;
 	await writeFile(join(outDir, `${pair.name}-reference.png`), reference.png);
 	await writeFile(join(outDir, `${pair.name}-port.png`), port.png);
