@@ -8,20 +8,37 @@ export type FrameRenderer = {
 	dispose(): void;
 };
 
+/**
+ * A renderer that draws nothing. A factory returns it when the canvas gives no context,
+ * so the component renders nothing and throws nothing, as the React wrappers did.
+ */
+export const NOOP_RENDERER: FrameRenderer = Object.freeze({
+	resize() {},
+	render() {},
+	dispose() {}
+});
+
 export type RendererFactory<O> = (
 	canvas: HTMLCanvasElement,
 	getOptions: () => O
 ) => FrameRenderer;
 
+export type RenderLoopOptions = {
+	/** If false, a resize only sizes the renderer, as in the React wrappers whose resize drew nothing. */
+	renderOnResize?: boolean;
+};
+
 /**
  * Runs a framework-free renderer on the first <canvas> inside the host element.
  * Pass options as a getter: the renderer reads the current value on each frame.
+ * Each resize renders one frame, unless `renderOnResize` is false.
  * Setup runs untracked, so the attachment runs once per mount even when the
  * renderer reads options while it is created or resized.
  */
 export function renderLoop<O>(
 	create: RendererFactory<O>,
-	getOptions: () => O
+	getOptions: () => O,
+	{ renderOnResize = true }: RenderLoopOptions = {}
 ): Attachment<HTMLElement> {
 	return (host) =>
 		untrack(() => {
@@ -40,7 +57,7 @@ export function renderLoop<O>(
 			const resize = () => {
 				const bounds = host.getBoundingClientRect();
 				renderer.resize(bounds.width, bounds.height);
-				renderer.render(performance.now());
+				if (renderOnResize) renderer.render(performance.now());
 			};
 
 			const resizeObserver = new ResizeObserver(resize);

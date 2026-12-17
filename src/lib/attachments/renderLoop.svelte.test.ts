@@ -7,7 +7,7 @@ import {
 	installFakeObservers,
 	setDocumentHidden
 } from '../test-utils/observers.js';
-import { renderLoop, type FrameRenderer } from './renderLoop.js';
+import { NOOP_RENDERER, renderLoop, type FrameRenderer } from './renderLoop.js';
 
 function makeHost(width = 300, height = 150) {
 	const host = document.createElement('div');
@@ -117,5 +117,40 @@ describe('renderLoop', () => {
 
 		expect(create).toHaveBeenCalledTimes(1);
 		destroy();
+	});
+
+	test('runs a factory that returns NOOP_RENDERER without errors', () => {
+		const host = makeHost();
+		let cleanup: (() => void) | undefined;
+
+		expect(() => {
+			cleanup = renderLoop(() => NOOP_RENDERER, () => ({}))(host) as () => void;
+			frames.step(16);
+			FakeResizeObserver.instances[0].emit();
+			cleanup();
+		}).not.toThrow();
+		expect(cleanup).toBeTypeOf('function');
+		expect(frames.pending).toBe(0);
+	});
+
+	test('NOOP_RENDERER has the three renderer methods and cannot be changed', () => {
+		expect(Object.keys(NOOP_RENDERER)).toEqual(['resize', 'render', 'dispose']);
+		expect(Object.isFrozen(NOOP_RENDERER)).toBe(true);
+	});
+
+	test('with renderOnResize false, a resize sizes the renderer and draws nothing', () => {
+		const renderer = fakeRenderer();
+		renderLoop(() => renderer, () => ({}), { renderOnResize: false })(makeHost(300, 150));
+
+		expect(renderer.resize).toHaveBeenCalledWith(300, 150);
+		expect(renderer.render).not.toHaveBeenCalled();
+
+		FakeResizeObserver.instances[0].emit();
+		expect(renderer.resize).toHaveBeenCalledTimes(2);
+		expect(renderer.render).not.toHaveBeenCalled();
+
+		frames.step(16);
+		expect(renderer.render).toHaveBeenCalledTimes(1);
+		expect(renderer.render).toHaveBeenLastCalledWith(16);
 	});
 });
