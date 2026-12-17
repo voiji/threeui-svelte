@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { OrbitalSphereBackground } from '#lib';
+	import { OrbitalSphereBackground } from '#lib/three.js';
 	import DevStage from '../DevStage.svelte';
 </script>
 

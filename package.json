@@ -46,6 +46,10 @@
       "types": "./dist/index.d.ts",
       "svelte": "./dist/index.js"
     },
+    "./three": {
+      "types": "./dist/three.d.ts",
+      "svelte": "./dist/three.js"
+    },
     "./components/*": {
       "types": "./dist/components/*.svelte.d.ts",
       "svelte": "./dist/components/*.svelte"

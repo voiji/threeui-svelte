@@ -88,11 +88,14 @@ The package ships `.svelte` source files. The consuming app compiles them, so `s
 
 | Export | Target | Use |
 | --- | --- | --- |
-| `.` | `dist/index.js` | All components from one import. |
+| `.` | `dist/index.js` | All components that do not need Three.js, from one import. |
+| `./three` | `dist/three.js` | All Three.js components, from one import. These need `three` and `@threlte/core`. |
 | `./components/*` | `dist/components/*.svelte` | One component, with the smallest import graph. |
 | `./assets/*` | `static/*` | The HTML pages and their files that URL-loaded components need. |
 
-- `three` and `@threlte/core` are optional peer dependencies, marked in `peerDependenciesMeta`. Only the Three.js components import them. An app that imports canvas or WebGL components through `./components/*` does not download Three.js.
+- `three` and `@threlte/core` are optional peer dependencies, marked in `peerDependenciesMeta`. Only the Three.js components import them.
+- The root entry `.` does not import `three`. A bundler reads every import of an entry before it removes unused code. So a Three.js component in `.` breaks the build of an app without `three`.
+- An app that imports from `.`, or imports canvas or WebGL components through `./components/*`, does not download Three.js.
 - `sideEffects` is `["**/*.css"]`, so bundlers can remove unused components from the root import.
 
 ### Styles
