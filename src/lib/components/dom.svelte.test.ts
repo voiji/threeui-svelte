@@ -5,11 +5,13 @@ import {
 	installFakeObservers,
 	setDocumentHidden
 } from '../test-utils/observers.js';
+import LumenCta from './LumenCta.svelte';
 
 // Every public DOM and CSS component, with a CSS selector for the root element that it renders
 // with no props. Tasks 2 to 6 add their imports and rows.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const PUBLIC_DOM_COMPONENTS: [name: string, component: Component<any>, rootSelector: string][] = [
+	['LumenCta', LumenCta, '.lumen-cta'],
 ];
 
 describe('public DOM components', () => {

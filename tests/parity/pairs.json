@@ -1673,5 +1673,14 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "lumen-cta",
+		"reference": "/buttons/rectangle-buttons/lumen-cta",
+		"port": "/dev/dom/lumen-cta",
+		"selector": ".lumen-cta",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

@@ -1,4 +1,5 @@
 import type { Component } from 'svelte';
+import { LumenCta } from '#lib';
 
 /**
  * Every DOM and CSS component of stage 3d, by catalog id. Internal components use a
@@ -6,4 +7,5 @@ import type { Component } from 'svelte';
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const DOM_DEV_EFFECTS: Record<string, Component<any>> = {
+	'lumen-cta': LumenCta,
 };

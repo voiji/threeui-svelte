@@ -129,3 +129,5 @@ export { default as PredictiveArcCanvas } from './components/PredictiveArcCanvas
 export type { PredictiveArcCanvasProps, PredictiveArcVariant } from './renderers/predictive-arc/collection.js';
 export type { PredictiveArcMode, PredictiveArcOptions } from './renderers/predictive-arc/predictiveArcRenderer.js';
 export type { DataPixelArcMode, DataPixelArcOptions } from './renderers/data-pixel-arc/dataPixelArcRenderer.js';
+export { default as LumenCta } from './components/LumenCta.svelte';
+export type { LumenCtaMode, LumenCtaOptions, LumenCtaProps, LumenCtaVariant } from './dom/lumen-cta/lumenCta.js';
