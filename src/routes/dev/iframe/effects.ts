@@ -9,6 +9,10 @@ import {
 	ClothStudy,
 	CompleteShelfLandingPage,
 	ConstellationField,
+	ElementsBackground,
+	ElementsCollection,
+	GenerativeTree,
+	SemanticBloom,
 	JapaneseTowerLandscape,
 	KageLandingPage,
 	KoiStudies,
@@ -55,5 +59,11 @@ export const IFRAME_DEV_EFFECTS: Record<string, Component<any>> = {
 	'complete-shelf-landing-page': CompleteShelfLandingPage,
 	'kage-landing-page': KageLandingPage,
 	'meng-to-sketchbook-landing-page': MengToSketchbookLandingPage,
-	'sylva-hero': SylvaHero
+	'sylva-hero': SylvaHero,
+	'elemental-water': ElementsBackground,
+	'elemental-lightning': ElementsBackground,
+	'elemental-flame': ElementsBackground,
+	'generative-tree': GenerativeTree,
+	elements: ElementsCollection,
+	'semantic-bloom': SemanticBloom
 };

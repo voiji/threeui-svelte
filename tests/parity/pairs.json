@@ -1300,5 +1300,126 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "elements",
+		"reference": "/backgrounds/elements",
+		"port": "/dev/iframe/elements",
+		"selector": "iframe",
+		"portSelector": ".elements",
+		"props": {
+			"variant": "water",
+			"speed": 1,
+			"size": 1,
+			"particleAmount": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1,
+			"opacity": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "elemental-water",
+		"reference": "/backgrounds/elemental-water",
+		"port": "/dev/iframe/elemental-water",
+		"selector": "iframe",
+		"portSelector": ".elements",
+		"props": {
+			"variant": "water",
+			"speed": 1,
+			"size": 1,
+			"particleAmount": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1,
+			"opacity": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "elemental-lightning",
+		"reference": "/backgrounds/elemental-lightning",
+		"port": "/dev/iframe/elemental-lightning",
+		"selector": "iframe",
+		"portSelector": ".elements",
+		"props": {
+			"variant": "lightning",
+			"speed": 1,
+			"size": 1,
+			"particleAmount": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1,
+			"opacity": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "elemental-flame",
+		"reference": "/backgrounds/elemental-flame",
+		"port": "/dev/iframe/elemental-flame",
+		"selector": "iframe",
+		"portSelector": ".elements",
+		"props": {
+			"variant": "fire",
+			"speed": 1,
+			"size": 1,
+			"particleAmount": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1,
+			"opacity": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "generative-tree",
+		"reference": "/backgrounds/generative-tree",
+		"port": "/dev/iframe/generative-tree",
+		"selector": "iframe",
+		"portSelector": ".generative-tree",
+		"props": {
+			"speed": 1,
+			"size": 1,
+			"particleAmount": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1,
+			"opacity": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "semantic-bloom",
+		"reference": "/text-animation/semantic-bloom",
+		"port": "/dev/iframe/semantic-bloom",
+		"selector": "iframe",
+		"portSelector": ".semantic-bloom",
+		"props": {
+			"mode": "dark",
+			"text": "Codex",
+			"size": 1,
+			"opacity": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

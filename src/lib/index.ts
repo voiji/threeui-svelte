@@ -92,3 +92,9 @@ export { default as KageLandingPage } from './components/KageLandingPage.svelte'
 export { default as MengToSketchbookLandingPage } from './components/MengToSketchbookLandingPage.svelte';
 export { default as SylvaHero } from './components/SylvaHero.svelte';
 export type { PageTypographyProps } from './iframes/landing-pages/pageTypography.js';
+export { default as ElementsBackground } from './components/ElementsBackground.svelte';
+export { default as GenerativeTree } from './components/GenerativeTree.svelte';
+export { default as ElementsCollection } from './components/ElementsCollection.svelte';
+export { default as SemanticBloom } from './components/SemanticBloom.svelte';
+export type { ElementVariant } from './iframes/elements/elementsBackground.js';
+export type { ElementsVariant } from './iframes/elements/collection.js';

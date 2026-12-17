@@ -25,6 +25,10 @@ import CompleteShelfLandingPage from './CompleteShelfLandingPage.svelte';
 import KageLandingPage from './KageLandingPage.svelte';
 import MengToSketchbookLandingPage from './MengToSketchbookLandingPage.svelte';
 import SylvaHero from './SylvaHero.svelte';
+import ElementsBackground from './ElementsBackground.svelte';
+import ElementsCollection from './ElementsCollection.svelte';
+import GenerativeTree from './GenerativeTree.svelte';
+import SemanticBloom from './SemanticBloom.svelte';
 
 // Every public iframe component outside the Neuform modules, with the iframe title it shows
 // with no props. Later tasks add their imports and rows.
@@ -53,7 +57,11 @@ const PUBLIC_IFRAME_COMPONENTS: [name: string, component: Component<any>, title:
 	['CompleteShelfLandingPage', CompleteShelfLandingPage, 'Working Volumes — Seven Tools for Making'],
 	['KageLandingPage', KageLandingPage, 'Kage — Where stillness reveals the unseen'],
 	['MengToSketchbookLandingPage', MengToSketchbookLandingPage, 'Meng To — Singapore Sketchbook'],
-	['SylvaHero', SylvaHero, 'Sylva — Into the living world']
+	['SylvaHero', SylvaHero, 'Sylva — Into the living world'],
+	['ElementsBackground', ElementsBackground, 'Water element background'],
+	['GenerativeTree', GenerativeTree, 'Generative Tree background'],
+	['ElementsCollection', ElementsCollection, 'Water element background'],
+	['SemanticBloom', SemanticBloom, 'Semantic Bloom: Codex']
 ];
 
 describe('public iframe components', () => {
