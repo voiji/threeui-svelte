@@ -9,6 +9,9 @@ import {
 	ClothStudy,
 	CompleteShelfLandingPage,
 	ConstellationField,
+	ElementsBackground,
+	ElementsCollection,
+	GenerativeTree,
 	JapaneseTowerLandscape,
 	KageLandingPage,
 	KoiStudies,
@@ -18,6 +21,7 @@ import {
 	MorphingGlyphCloud,
 	OutlineTypeflow,
 	RippleStudy,
+	SemanticBloom,
 	ShaderButtons,
 	Sketchbook,
 	SparkBadge,
@@ -59,5 +63,11 @@ export const IFRAME_DEV_EFFECTS: Record<string, Component<any>> = {
 	'meng-to-sketchbook-landing-page': MengToSketchbookLandingPage,
 	'sylva-hero': SylvaHero,
 	sketchbook: Sketchbook,
-	'sylva-living-world': SylvaLivingWorldScene
+	'sylva-living-world': SylvaLivingWorldScene,
+	'elemental-water': ElementsBackground,
+	'elemental-lightning': ElementsBackground,
+	'elemental-flame': ElementsBackground,
+	'generative-tree': GenerativeTree,
+	elements: ElementsCollection,
+	'semantic-bloom': SemanticBloom
 };
