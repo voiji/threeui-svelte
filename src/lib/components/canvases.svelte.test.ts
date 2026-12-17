@@ -7,12 +7,14 @@ import {
 	setDocumentHidden
 } from '../test-utils/observers.js';
 import CondensationBackground from './CondensationBackground.svelte';
+import TypographyVortexCanvas from './TypographyVortexCanvas.svelte';
 
 // Every public canvas and raw WebGL component, with the class that its root <div> has with no
 // props. Later tasks add their imports and rows.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const PUBLIC_CANVAS_COMPONENTS: [name: string, component: Component<any>, rootClass: string][] = [
-	['CondensationBackground', CondensationBackground, 'condensation']
+	['CondensationBackground', CondensationBackground, 'condensation'],
+	['TypographyVortexCanvas', TypographyVortexCanvas, 'typography-vortex-component'],
 ];
 
 describe('public canvas components', () => {

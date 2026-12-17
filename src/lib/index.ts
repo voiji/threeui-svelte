@@ -101,3 +101,8 @@ export { default as ElementsCollection } from './components/ElementsCollection.s
 export { default as SemanticBloom } from './components/SemanticBloom.svelte';
 export type { ElementVariant } from './iframes/elements/elementsBackground.js';
 export type { ElementsVariant } from './iframes/elements/collection.js';
+export { default as TypographyVortexCanvas } from './components/TypographyVortexCanvas.svelte';
+export type {
+	TypographyVortexMode,
+	TypographyVortexOptions
+} from './renderers/typography-vortex/typographyVortexRenderer.js';

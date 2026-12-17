@@ -1444,5 +1444,14 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "typography-vortex",
+		"reference": "/text-animation/typography-vortex",
+		"port": "/dev/canvas/typography-vortex",
+		"selector": ".typography-vortex-component",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]
