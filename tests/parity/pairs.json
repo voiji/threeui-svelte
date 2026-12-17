@@ -820,5 +820,53 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs",
+		"reference": "/ui-elements/brand-orbs",
+		"port": "/dev/iframe/brand-orbs",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"props": { "size": "medium", "mode": "dark", "speed": 1 },
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "character-carousel",
+		"reference": "/ui-elements/character-carousel",
+		"port": "/dev/iframe/character-carousel",
+		"selector": "iframe",
+		"portSelector": ".character-carousel",
+		"props": { "variant": "filmstrip", "speed": 1, "scale": 1, "opacity": 1, "hue": 0, "saturation": 1, "brightness": 1 },
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "character-filmstrip",
+		"reference": "/ui-elements/character-filmstrip",
+		"port": "/dev/iframe/character-filmstrip",
+		"selector": "iframe",
+		"portSelector": ".character-carousel",
+		"props": { "speed": 1, "scale": 1, "opacity": 1, "hue": 0, "saturation": 1, "brightness": 1 },
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "character-wave",
+		"reference": "/ui-elements/character-wave",
+		"port": "/dev/iframe/character-wave",
+		"selector": "iframe",
+		"portSelector": ".character-carousel",
+		"props": { "speed": 1, "scale": 1, "opacity": 1, "hue": 0, "saturation": 1, "brightness": 1 },
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

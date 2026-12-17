@@ -56,3 +56,9 @@ export type {
 	GalleryHeadingWeight,
 	PerformanceGaugesVariant
 } from './neuform/isolated.js';
+export { default as BrandOrbs } from './components/BrandOrbs.svelte';
+export { default as CharacterCarousel } from './components/CharacterCarousel.svelte';
+export { default as CharacterFilmstrip } from './components/CharacterFilmstrip.svelte';
+export { default as CharacterWave } from './components/CharacterWave.svelte';
+export type { BrandOrbMode, BrandOrbSize, BrandOrbVariant } from './iframes/brand-orbs/document.js';
+export type { CharacterCarouselVariant } from './iframes/character-carousel/document.js';
