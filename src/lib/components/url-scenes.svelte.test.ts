@@ -59,7 +59,7 @@ describe('URL-loaded scenes', () => {
 			flushSync();
 
 			expect(FakeIntersectionObserver.instances).toHaveLength(0);
-			expect(frame()).not.toBeNull();
+			expect(document.body.querySelector('iframe')).not.toBeNull();
 			unmount(component);
 		});
 
