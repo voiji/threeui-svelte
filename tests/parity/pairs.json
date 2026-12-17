@@ -1,0 +1,29 @@
+[
+	{
+		"name": "condensation",
+		"reference": "/backgrounds/condensation",
+		"port": "/dev/condensation",
+		"selector": ".threeui-background.condensation",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "spark-badge",
+		"reference": "/backgrounds/spark-badge",
+		"port": "/dev/spark-badge",
+		"selector": ".spark-badge",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "orbital-sphere",
+		"reference": "/three-js/orbital-sphere",
+		"port": "/dev/orbital-sphere",
+		"selector": ".threeui-background.orbital-sphere",
+		"frames": 120,
+		"random": 0.37,
+		"tolerance": 0.05
+	}
+]

@@ -62,7 +62,8 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run --passWithNoTests",
     "parity:probe": "node tests/parity/probe.mjs",
-    "parity": "node tests/parity/run.mjs"
+    "parity:serve": "npm run build && node tests/parity/serve.mjs",
+    "parity": "npm run build && node tests/parity/run.mjs"
   },
   "peerDependencies": {
     "@threlte/core": "^8.7.0",
