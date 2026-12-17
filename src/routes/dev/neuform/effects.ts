@@ -51,7 +51,9 @@ import {
 	CloudField,
 	DataField,
 	TopologyField,
-	VoidField
+	VoidField,
+	PerformanceGauges,
+	GalleryHeading
 } from '#lib';
 import StarPortal from '#lib/neuform/effects/StarPortal.svelte';
 
@@ -107,5 +109,7 @@ export const NEUFORM_DEV_EFFECTS: Record<string, Component<any>> = {
 	'data-field': DataField,
 	'topology-field': TopologyField,
 	'void-field': VoidField,
+	'performance-gauges': PerformanceGauges,
+	'gallery-heading': GalleryHeading,
 	'star-portal': StarPortal
 };

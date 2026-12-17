@@ -48,6 +48,8 @@ import CloudField from './CloudField.svelte';
 import DataField from './DataField.svelte';
 import TopologyField from './TopologyField.svelte';
 import VoidField from './VoidField.svelte';
+import PerformanceGauges from './PerformanceGauges.svelte';
+import GalleryHeading from './GalleryHeading.svelte';
 
 // Each public effect, with the definition that it must show.
 const PUBLIC_EFFECTS: [string, Component<any>, { title: string }][] = [
@@ -94,7 +96,8 @@ const PUBLIC_EFFECTS: [string, Component<any>, { title: string }][] = [
 	['CloudField', CloudField, isolated.EFFECTS.cloud],
 	['DataField', DataField, isolated.EFFECTS.vertex9],
 	['TopologyField', TopologyField, isolated.EFFECTS.topology],
-	['VoidField', VoidField, isolated.EFFECTS.voidField]
+	['VoidField', VoidField, isolated.EFFECTS.voidField],
+	['PerformanceGauges', PerformanceGauges, isolated.PERFORMANCE_GAUGE_VARIANTS.tachometer]
 ];
 
 describe('public Neuform effects', () => {
@@ -158,5 +161,76 @@ describe('public Neuform effects', () => {
 		flushSync();
 		expect(document.body.querySelector('iframe')!.getAttribute('srcdoc')).not.toBe(sphere);
 		unmount(cube);
+	});
+
+	test.each(['tachometer', 'speedometer', 'boost', 'power'] as const)(
+		'PerformanceGauges shows the %s variant',
+		(variant) => {
+			const component = mount(PerformanceGauges, { target: document.body, props: { variant } });
+			flushSync();
+
+			expect(document.body.querySelector('iframe')!.title).toBe(
+				isolated.PERFORMANCE_GAUGE_VARIANTS[variant].title
+			);
+			unmount(component);
+		}
+	);
+
+	test('GalleryHeading titles the page after its gallery', () => {
+		const component = mount(GalleryHeading, {
+			target: document.body,
+			props: { variant: 'horizontal-sweep' }
+		});
+		flushSync();
+
+		expect(document.body.querySelector('iframe')!.title).toBe(
+			'Prints from the Flat Files canvas animation'
+		);
+		unmount(component);
+	});
+
+	test('GalleryHeading sends its typography live, with the gallery defaults', () => {
+		// Each key that the test changes exists from the start. An undefined prop takes its default.
+		const props = $state<Record<string, unknown>>({
+			variant: 'rising-diagonal',
+			font: undefined,
+			weight: undefined,
+			headlineSize: undefined
+		});
+		const component = mount(GalleryHeading, { target: document.body, props });
+		flushSync();
+		const frame = document.body.querySelector('iframe')!;
+		const before = frame.getAttribute('srcdoc');
+		const postMessage = vi.fn();
+		Object.defineProperty(frame, 'contentWindow', { configurable: true, value: { postMessage } });
+
+		frame.dispatchEvent(new Event('load'));
+		expect(postMessage).toHaveBeenLastCalledWith(
+			{
+				threeuiRuntime: {
+					font: isolated.GALLERY_HEADING_FONTS.sans,
+					weight: '400',
+					headlineSize: 1.15
+				}
+			},
+			'*'
+		);
+
+		props.font = 'didone';
+		props.weight = '700';
+		props.headlineSize = 9;
+		flushSync();
+		expect(postMessage).toHaveBeenLastCalledWith(
+			{
+				threeuiRuntime: {
+					font: isolated.GALLERY_HEADING_FONTS.didone,
+					weight: '700',
+					headlineSize: 1.8
+				}
+			},
+			'*'
+		);
+		expect(frame.getAttribute('srcdoc')).toBe(before);
+		unmount(component);
 	});
 });

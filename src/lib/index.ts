@@ -48,3 +48,11 @@ export { default as CloudField } from './components/CloudField.svelte';
 export { default as DataField } from './components/DataField.svelte';
 export { default as TopologyField } from './components/TopologyField.svelte';
 export { default as VoidField } from './components/VoidField.svelte';
+export { default as PerformanceGauges } from './components/PerformanceGauges.svelte';
+export { default as GalleryHeading } from './components/GalleryHeading.svelte';
+export type {
+	GalleryHeadingFont,
+	GalleryHeadingVariant,
+	GalleryHeadingWeight,
+	PerformanceGaugesVariant
+} from './neuform/isolated.js';

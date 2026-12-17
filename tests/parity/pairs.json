@@ -784,5 +784,41 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "performance-gauges",
+		"reference": "/css/performance-gauges",
+		"port": "/dev/neuform/performance-gauges",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "gallery-heading",
+		"reference": "/text-animation/gallery-heading",
+		"port": "/dev/neuform/gallery-heading",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"font": "sans",
+			"weight": "400",
+			"headlineSize": 1.15,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]
