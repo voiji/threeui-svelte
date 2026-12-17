@@ -98,4 +98,19 @@ describe('public iframe components', () => {
 		expect(frame!.title).toBe(title);
 		unmount(component);
 	});
+
+	// Plan decision 3: an unknown name, even an Object.prototype member, shows the default.
+	test.each(PUBLIC_IFRAME_COMPONENTS)(
+		'%s shows its default for toString as variant, country and mode',
+		(_name, Effect, title) => {
+			const props = { variant: 'toString', country: 'toString', mode: 'toString' };
+			const component = mount(Effect, { target: document.body, props });
+			flushSync();
+
+			const frame = document.body.querySelector('iframe');
+			expect(frame).not.toBeNull();
+			expect(frame!.title).toBe(title);
+			unmount(component);
+		}
+	);
 });

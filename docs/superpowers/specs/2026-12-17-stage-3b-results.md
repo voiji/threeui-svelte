@@ -123,7 +123,7 @@ No task wrote a separate measurement for a plan decision. Parity screenshots are
 
 ## Open items
 
-- The five unverified pairs sylva-living-world, japanese-tower, landscape, complete-shelf-landing-page, and sylva-hero. The condition that brings them back: a parity run on a machine with a load average below 4 takes a screenshot for each. Run `npm run parity -- <name>` and read the verdict. A timeout on an idle machine is a port bug. The controller ran a probe at a load average of 16 to 24. It loaded each of these five pages on both sides. Then it took one element screenshot, without the frame stepping. The table gives the screenshot times.
+- The five unverified pairs sylva-living-world, japanese-tower, landscape, complete-shelf-landing-page, and sylva-hero. The condition that brings them back: a parity run on a machine with a load average below 4 takes a screenshot for each. Run `npm run parity -- <name>` and read the verdict. If only the port side times out on an idle machine, it is a port bug. If both sides time out, it is the 30 s tool limit. The controller ran a probe at a load average of 16 to 24. It loaded each of these five pages on both sides. Then it took one element screenshot, without the frame stepping. The table gives the screenshot times.
 
   | Pair | Reference | Port |
   | --- | --- | --- |
