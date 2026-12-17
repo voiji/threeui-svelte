@@ -220,7 +220,8 @@
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
-		"tolerance": 0.02
+		"tolerance": 0.02,
+		"knownDifference": "React loses its first controls message (plan 3a, decision 4)"
 	},
 	{
 		"name": "defense-lines",
