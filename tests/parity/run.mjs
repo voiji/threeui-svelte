@@ -2,9 +2,8 @@ import { chromium } from '@playwright/test';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import pixelmatch from 'pixelmatch';
-import { PNG } from 'pngjs';
 import { classify } from './classify.mjs';
+import { compareImages, isBlank } from './images.mjs';
 import { PORT_URL, REFERENCE_URL, startServers } from './servers.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -26,12 +25,15 @@ const runPairs = selected.length ? pairs.filter((pair) => selected.includes(pair
 
 // Hide the FPS meter and tool buttons on top of the reference preview,
 // and give both apps the same black backdrop behind transparent components.
+// The preview frame (rounded corners, ::after border) is removed too, so that a blank render
+// gives a uniform image and the blank-image guard can fire.
 // Opacity keeps the Restart button clickable. Visibility hidden does not.
 // The tool buttons take pointer events only on hover, so turn them on here.
 const REFERENCE_CSS = `
-.shader-preview { background: #000 !important; }
+.shader-preview { background: #000 !important; border-radius: 0 !important; }
 .shader-preview > :not(:first-child) { opacity: 0 !important; transition: none !important; }
-.shader-preview .tools { pointer-events: auto !important; }`;
+.shader-preview .tools { pointer-events: auto !important; }
+.shader-preview::after { display: none !important; }`;
 
 const stopServers = await startServers();
 const browser = await chromium.launch({
@@ -147,26 +149,6 @@ async function capturePort(pair, size) {
 	return { ...result, errors };
 }
 
-// A blank image compared with a blank image scores 0%. Treat it as a failed render.
-function isBlank(png) {
-	const { data } = PNG.sync.read(png);
-	for (let i = 4; i < data.length; i += 4) {
-		if (data[i] !== data[0] || data[i + 1] !== data[1] || data[i + 2] !== data[2] || data[i + 3] !== data[3]) return false;
-	}
-	return true;
-}
-
-function compare(referencePng, portPng) {
-	const a = PNG.sync.read(referencePng);
-	const b = PNG.sync.read(portPng);
-	if (a.width !== b.width || a.height !== b.height) {
-		return { ratio: 1, diff: null, note: `size ${a.width}x${a.height} vs ${b.width}x${b.height}` };
-	}
-	const diff = new PNG({ width: a.width, height: a.height });
-	const changed = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.1 });
-	return { ratio: changed / (a.width * a.height), diff: PNG.sync.write(diff), note: '' };
-}
-
 function escapeHtml(text) {
 	return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -174,7 +156,7 @@ function escapeHtml(text) {
 async function comparePair(pair) {
 	const reference = await captureReference(pair);
 	const port = await capturePort(pair, reference.box);
-	const { ratio, diff, note: sizeNote } = compare(reference.png, port.png);
+	const { frameRatio, foregroundRatio, diff, note: sizeNote } = compareImages(reference.png, port.png);
 	const randomCalls = { reference: reference.randomCalls, port: port.randomCalls };
 	const seedNote =
 		pair.random === 'seeded' && randomCalls.reference !== randomCalls.port
@@ -201,19 +183,35 @@ async function comparePair(pair) {
 		.filter(Boolean)
 		.join('; ');
 	const note = [sizeNote, seedNote, blankNote, frameNote, mountNote, errorNote].filter(Boolean).join('; ');
-	const verdict = seedNote || blankNote ? 'fail' : classify(ratio, pair);
+	const verdict = seedNote || blankNote ? 'fail' : classify(foregroundRatio, pair);
 	await writeFile(join(outDir, `${pair.name}-reference.png`), reference.png);
 	await writeFile(join(outDir, `${pair.name}-port.png`), port.png);
 	if (diff) await writeFile(join(outDir, `${pair.name}-diff.png`), diff);
 	const sizes = { reference: reference.sizes, port: port.sizes };
-	return { name: pair.name, ratio, verdict, randomCalls, sizes, images: true, diff: Boolean(diff), note };
+	return {
+		name: pair.name,
+		foregroundRatio,
+		frameRatio,
+		verdict,
+		randomCalls,
+		sizes,
+		images: true,
+		diff: Boolean(diff),
+		note
+	};
+}
+
+// The verdict uses the foreground ratio. The frame ratio is shown for comparison.
+function formatRatios(result) {
+	const percent = (ratio) => `${(ratio * 100).toFixed(2)}%`;
+	return `foreground ${percent(result.foregroundRatio)} (frame ${percent(result.frameRatio)})`;
 }
 
 function renderReport(results) {
 	const rows = results
 		.map(
 			(result) => `<tr>
-  <td>${result.name}<br><strong>${result.verdict}</strong><br>${(result.ratio * 100).toFixed(2)}%<br>random calls: ${result.randomCalls.reference} / ${result.randomCalls.port}<br>${escapeHtml(result.note)}</td>
+  <td>${result.name}<br><strong>${result.verdict}</strong><br>${formatRatios(result)}<br>random calls: ${result.randomCalls.reference} / ${result.randomCalls.port}<br>${escapeHtml(result.note)}</td>
   <td>${result.images ? `<img src="${result.name}-reference.png">` : ''}</td>
   <td>${result.images ? `<img src="${result.name}-port.png">` : ''}</td>
   <td>${result.diff ? `<img src="${result.name}-diff.png">` : ''}</td>
@@ -241,7 +239,8 @@ try {
 			const message = String(error?.message ?? error).split('\n')[0];
 			result = {
 				name: pair.name,
-				ratio: 1,
+				foregroundRatio: 1,
+				frameRatio: 1,
 				verdict: 'fail',
 				randomCalls: { reference: null, port: null },
 				sizes: null,
@@ -251,7 +250,7 @@ try {
 			};
 		}
 		results.push(result);
-		console.log(`${result.verdict.padEnd(6)} ${result.name} ${(result.ratio * 100).toFixed(2)}% ${result.note}`);
+		console.log(`${result.verdict.padEnd(6)} ${result.name} ${formatRatios(result)} ${result.note}`);
 	}
 } finally {
 	await browser.close();
