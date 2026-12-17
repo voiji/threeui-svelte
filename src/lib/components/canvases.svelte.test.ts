@@ -15,6 +15,7 @@ import LiquidFormBackground from './LiquidFormBackground.svelte';
 import CrtBackground from './CrtBackground.svelte';
 import TypographyVortexCanvas from './TypographyVortexCanvas.svelte';
 import GlobeCollection from './GlobeCollection.svelte';
+import LaserCollection from './LaserCollection.svelte';
 
 // Every public canvas and raw WebGL component, with the class that its root <div> has with no
 // props. Later tasks add their imports and rows.
@@ -29,6 +30,7 @@ const PUBLIC_CANVAS_COMPONENTS: [name: string, component: Component<any>, rootCl
 	['CrtBackground', CrtBackground, 'crt'],
 	['TypographyVortexCanvas', TypographyVortexCanvas, 'typography-vortex-component'],
 	['GlobeCollection', GlobeCollection, 'energy-orb'],
+	['LaserCollection', LaserCollection, 'neuform-frame'],
 ];
 
 describe('public canvas components', () => {

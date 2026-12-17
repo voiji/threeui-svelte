@@ -123,3 +123,5 @@ export type {
 export { default as GlobeCollection } from './components/GlobeCollection.svelte';
 export type { EnergyOrbOptions } from './renderers/energy-orb/energyOrbRenderer.js';
 export type { GlobeVariant } from './renderers/globe/collection.js';
+export { default as LaserCollection } from './components/LaserCollection.svelte';
+export type { LaserCollectionProps, LaserVariant } from './renderers/laser/collection.js';

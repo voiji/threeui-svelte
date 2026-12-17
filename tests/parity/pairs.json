@@ -1565,5 +1565,52 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "matrix-field",
+		"reference": "/backgrounds/matrix-field",
+		"port": "/dev/canvas/matrix-field",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "matrix-field-atmospheric-blade",
+		"reference": "/backgrounds/matrix-field/atmospheric-blade",
+		"port": "/dev/canvas/matrix-field",
+		"selector": ".threeui-background.laser-variant",
+		"props": {
+			"variant": "atmospheric-blade"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "matrix-field-vanishing-array",
+		"reference": "/backgrounds/matrix-field/vanishing-array",
+		"port": "/dev/canvas/matrix-field",
+		"selector": ".threeui-background.laser-variant",
+		"props": {
+			"variant": "vanishing-array"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "matrix-field-halftone-relay",
+		"reference": "/backgrounds/matrix-field/halftone-relay",
+		"port": "/dev/canvas/matrix-field",
+		"selector": ".threeui-background.laser-variant",
+		"props": {
+			"variant": "halftone-relay"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]
