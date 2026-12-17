@@ -1,5 +1,5 @@
 import type { Component } from 'svelte';
-import { CondensationBackground } from '#lib';
+import { CondensationBackground, CrtBackground, LiquidFormBackground } from '#lib';
 
 /**
  * Every canvas and raw WebGL component of stage 3c, by catalog id. Internal components use a
@@ -7,5 +7,7 @@ import { CondensationBackground } from '#lib';
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const CANVAS_DEV_EFFECTS: Record<string, Component<any>> = {
-	condensation: CondensationBackground
+	condensation: CondensationBackground,
+	'liquid-form': LiquidFormBackground,
+	crt: CrtBackground,
 };

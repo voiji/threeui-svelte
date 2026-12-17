@@ -101,3 +101,9 @@ export { default as ElementsCollection } from './components/ElementsCollection.s
 export { default as SemanticBloom } from './components/SemanticBloom.svelte';
 export type { ElementVariant } from './iframes/elements/elementsBackground.js';
 export type { ElementsVariant } from './iframes/elements/collection.js';
+export { default as LiquidFormBackground } from './components/LiquidFormBackground.svelte';
+export type { LiquidFormOptions } from './renderers/liquid-form/liquidFormRenderer.js';
+export { default as CrtBackground } from './components/CrtBackground.svelte';
+export { CRT_VARIANTS } from './renderers/crt/crtRenderer.js';
+export type { CrtOptions } from './renderers/crt/crtRenderer.js';
+export type { CrtVariant } from './renderers/crt/crtScreens.js';
