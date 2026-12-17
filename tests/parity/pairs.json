@@ -1673,5 +1673,38 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "circle-buttons",
+		"reference": "/buttons/circle-buttons",
+		"port": "/dev/dom/circle-buttons",
+		"selector": ".circle-buttons[data-mode]",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "circle-buttons-plus",
+		"reference": "/buttons/circle-buttons/plus",
+		"port": "/dev/dom/circle-buttons",
+		"selector": ".circle-buttons[data-mode]",
+		"props": {
+			"variant": "plus"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "circle-buttons-mail",
+		"reference": "/buttons/circle-buttons/mail",
+		"port": "/dev/dom/circle-buttons",
+		"selector": ".circle-buttons[data-mode]",
+		"props": {
+			"variant": "mail"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

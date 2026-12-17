@@ -1,3 +1,90 @@
+<script lang="ts">
+	import { splitProps } from '../attachments/splitProps.js';
+	import {
+		CIRCLE_BUTTON_DEFAULTS,
+		LABELS,
+		clamp,
+		type CircleButtonsOptions,
+		type CircleButtonsProps
+	} from '../dom/circle-buttons/circleButtons.js';
+
+	// CircleButtons.tsx:65-77. The button props go to the <button>, as in React.
+	let {
+		ariaLabel,
+		disabled = false,
+		type = 'button',
+		onclick,
+		class: className,
+		style,
+		...rest
+	}: CircleButtonsProps = $props();
+
+	// React typed the defaults `as const`. This widens each literal to its option type.
+	const DEFAULTS: CircleButtonsOptions = CIRCLE_BUTTON_DEFAULTS;
+
+	const split = $derived(splitProps(rest, DEFAULTS));
+	const options = $derived({ ...DEFAULTS, ...split.options });
+	// CircleButtons.tsx:78-79
+	const safeVariant = $derived(
+		options.variant === 'plus' || options.variant === 'mail' ? options.variant : 'play'
+	);
+	const safeMode = $derived(options.mode === 'light' ? 'light' : 'dark');
+	// CircleButtons.tsx:98
+	const buttonLabel = $derived(ariaLabel ?? LABELS[safeVariant]);
+	// CircleButtons.tsx:80-85. The user style comes after the custom properties, so it wins,
+	// as in React.
+	const customProperties = $derived(
+		`--circle-button-hue: ${clamp(options.hue, -180, 180)}deg; ` +
+			`--circle-button-saturation: ${clamp(options.saturation, 0, 2)}; ` +
+			`--circle-button-brightness: ${clamp(options.brightness, 0.35, 1.65)}`
+	);
+	const stageStyle = $derived(style ? `${customProperties}; ${style}` : customProperties);
+</script>
+
+<!-- CircleButtons.tsx:87-113. CircleIcon (lines 40-63) is the {#if} block. -->
+<div
+	{...split.attrs}
+	class={['circle-buttons', `circle-buttons--${safeVariant}`, `circle-buttons--${safeMode}`, className]}
+	data-mode={safeMode}
+	data-variant={safeVariant}
+	style={stageStyle}
+>
+	<div class="circle-buttons__atmosphere" aria-hidden="true"></div>
+	<button
+		class="circle-button"
+		{type}
+		aria-label={buttonLabel}
+		{disabled}
+		{onclick}
+	>
+		<span class="circle-button__aura" aria-hidden="true"></span>
+		<span class="circle-button__rim" aria-hidden="true"></span>
+		<span class="circle-button__face" aria-hidden="true"></span>
+		<span class="circle-button__details" aria-hidden="true"
+			><i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b></span
+		>
+		<span class="circle-button__icon">
+			{#if safeVariant === 'play'}
+				<svg viewBox="0 0 32 32" aria-hidden="true">
+					<path
+						d="M11.75 8.7c0-1.28 1.4-2.08 2.5-1.43l12 7.3a1.66 1.66 0 0 1 0 2.86l-12 7.3a1.66 1.66 0 0 1-2.5-1.43V8.7Z"
+					/>
+				</svg>
+			{:else if safeVariant === 'plus'}
+				<svg viewBox="0 0 32 32" aria-hidden="true">
+					<path d="M16 7v18M7 16h18" />
+				</svg>
+			{:else}
+				<svg viewBox="0 0 32 32" aria-hidden="true">
+					<rect x="5.25" y="7.5" width="21.5" height="17" rx="3.25" />
+					<path d="m7.25 10 7.35 5.72a2.26 2.26 0 0 0 2.8 0L24.75 10" />
+				</svg>
+			{/if}
+		</span>
+	</button>
+</div>
+
+<style>
 .circle-buttons,
 .circle-buttons *,
 .circle-buttons *::before,
@@ -414,3 +501,4 @@
     transition-duration: 1ms !important;
   }
 }
+</style>

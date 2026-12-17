@@ -129,3 +129,10 @@ export { default as PredictiveArcCanvas } from './components/PredictiveArcCanvas
 export type { PredictiveArcCanvasProps, PredictiveArcVariant } from './renderers/predictive-arc/collection.js';
 export type { PredictiveArcMode, PredictiveArcOptions } from './renderers/predictive-arc/predictiveArcRenderer.js';
 export type { DataPixelArcMode, DataPixelArcOptions } from './renderers/data-pixel-arc/dataPixelArcRenderer.js';
+export { default as CircleButtons } from './components/CircleButtons.svelte';
+export type {
+	CircleButtonMode,
+	CircleButtonVariant,
+	CircleButtonsOptions,
+	CircleButtonsProps
+} from './dom/circle-buttons/circleButtons.js';
