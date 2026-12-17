@@ -33,6 +33,7 @@
 - The React wrappers stay in `legacy/` until the port deletes that folder. After a move, some of their imports point at files that no longer exist. Nothing builds or checks `legacy/`, so leave them.
 - The repository has no Prettier configuration. If you format a file that you created, use `npx prettier --use-tabs --single-quote --trailing-comma none --print-width 120 --write <file>`. Do not format files that you did not create.
 - `npm run check` prints a stack trace about `legacy/vite.config.js` and `@vitejs/plugin-react` before its result. It is known noise. Ignore it.
+- If a step adds entries at the end of an array or an object, and the last entry has no trailing comma, add one first. In `tests/parity/pairs.json`, put a comma after the object that was last before.
 - Nothing in this plan imports `three`. Every component goes in the root entry.
 - For code navigation, use jCodeMunch (`mcp__jcodemunch__order`, `route`, `menu`), as the owner's `CLAUDE.md` requires. Use `Read` before you edit a file.
 - Each commit message ends with the line `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
@@ -62,7 +63,7 @@ The owner approves these before execution starts. Each line names the cost of a 
 4. `renderLoop` gets the option `renderOnResize`, default `true`. Seven components pass `false`: ribbon field, stream convergence, bell field, liquid form, typography vortex, energy orb, and the laser variants. Their React `resize` drew nothing, or the renderer drew inside its own `resize`. An extra frame changes the bell field embers and the pointer easing, and the random-call count that parity compares. If wrong, a resize shows the old frame until the next animation frame, about 16 ms.
 5. The port accepts these differences from the React frame loops. Each task lists the ones that apply to it.
    - `renderLoop` restarts after the page is shown again. Some React loops stayed stopped until the next scroll.
-   - If the page is hidden at mount, `renderLoop` still draws the first frame.
+   - If the page is hidden at mount, `renderLoop` still draws the first frame. The seven components that pass `renderOnResize: false` (decision 4) are the exception. They draw their first frame after the page is shown.
    - `renderLoop` reads the last intersection entry. React read the first.
    - With `NOOP_RENDERER`, the loop still runs, and each frame does nothing.
    - Under reduced motion, the laser variants draw every frame, but the image stays the same. React stopped its loop and drew once per change.
@@ -71,6 +72,8 @@ The owner approves these before execution starts. Each line names the cost of a 
 6. An unknown variant shows the default, looked up with `Object.hasOwn`, so `toString` counts as unknown. This is the plan 3b rule. Two components change behavior:
    - The CRT threw a `TypeError` in React for a name such as `toString`. The port shows the terminal screen, with the class `crt-terminal`.
    - React `LaserCollection` drew the atmospheric blade for any name other than `matrix-field`. The port shows the default, `MatrixField`.
+   - Only the collection guards the laser name. The internal `LaserVariants` keeps the React lookup `in VARIANT_INDEX`, because its code moves verbatim. Nothing outside the collection uses it.
+   - A shared test mounts every public component with `toString` as its variant and mode.
 
    If wrong, the two lookups go back to the React behavior.
 7. The typography vortex root has no `threeui-background` class, as in React. The shared test and its parity pair use the class `typography-vortex-component`. The Fragment Mono font moves into `src/lib/styles/fonts/`, with the `@font-face` rule in `src/lib/styles/fragment-mono.css`. Stage 5 lists the font license. If wrong, the font fails to load and the vortex draws with a fallback face.
@@ -81,7 +84,7 @@ The owner approves these before execution starts. Each line names the cost of a 
     - `prism-aperture`, because the catalog has no such laser variant.
     - The Neuform variants of the collections that already have a pair from plan 3a: `flow-field`, `cloud-field`, `void-field`, `halftone-flow` and `amber-halftone`.
 
-    The parity tool does not move the pointer, so pointer code has only unit tests. The `bell-field` pair waits 500 ms, because its first strike runs on a real timer that the frame clock does not control. If wrong, a pair fails, and its task records the cause.
+    The parity tool does not move the pointer, so pointer code has only unit tests. The `bell-field` pair waits 500 ms, because its first strike runs on a real timer that the frame clock does not control. No run measured whether 500 ms is enough. All pairs use the tolerance 0.02 of the earlier plans. If wrong, a pair fails, and its task records the cause.
 
 ## The 10 components
 
@@ -291,7 +294,7 @@ Also add one line to the JSDoc of `renderLoop`, after "Pass options as a getter:
  * Each resize renders one frame, unless `renderOnResize` is false.
 ```
 
-`renderLoop` does not change in any other way. The notes below give the reason.
+`renderLoop` does not change in any other way.
 
 - [ ] **Step 4: Run the tests to see them pass**
 
@@ -725,6 +728,24 @@ describe('public canvas components', () => {
 			expect(() => unmount(component)).not.toThrow();
 		}
 	);
+
+	// Plan decision 6: an unknown name, even an Object.prototype member, shows the default.
+	// Each row's rootClass is the class of its default variant, so the same check applies.
+	test.each(PUBLIC_CANVAS_COMPONENTS)(
+		'%s shows its default for toString as variant and mode',
+		(_name, Effect, rootClass) => {
+			const props = { variant: 'toString', mode: 'toString' };
+			const component = mount(Effect, { target: document.body, props });
+			flushSync();
+			frames.step(16);
+
+			const root = document.body.querySelector(':scope > div');
+			expect(root).not.toBeNull();
+			expect(root!.classList.contains(rootClass)).toBe(true);
+			expect(root!.querySelector('canvas, iframe')).not.toBeNull();
+			expect(() => unmount(component)).not.toThrow();
+		}
+	);
 });
 ```
 
@@ -734,7 +755,7 @@ The test checks only `rootClass`. Some roots of plan 3c have no `threeui-backgro
 
 Run: `npx vitest run --project jsdom src/lib/components/canvases.svelte.test.ts`
 
-Expected: `Tests  1 passed (1)`, for `CondensationBackground`. The real condensation renderer runs on the fake. Without `installRecordingContexts`, this test fails with `Error: Condensation requires Canvas 2D`.
+Expected: `Tests  2 passed (2)`, for `CondensationBackground`. The real condensation renderer runs on the fake. Without `installRecordingContexts`, this test fails with `Error: Condensation requires Canvas 2D`.
 
 - [ ] **Step 11: Create the test route**
 
@@ -806,7 +827,7 @@ Expected: `issues: []` and `suggestions: []`.
 
 Run: `npm test`
 
-Expected: `Test Files  34 passed (34)` and `Tests  585 passed (585)`. This task adds 14 tests: 2 in `renderLoop`, 11 in `contexts`, and 1 in `canvases`.
+Expected: `Test Files  34 passed (34)` and `Tests  587 passed (587)`. This task adds 16 tests: 3 in `renderLoop`, 11 in `contexts`, and 2 in `canvases`.
 
 Run: `npm run check`
 
@@ -864,7 +885,7 @@ Read these rulings before you start.
 - Test: `src/lib/renderers/ribbon-field/ribbonFieldRenderer.test.ts`, `src/lib/renderers/stream-convergence/streamConvergenceRenderer.test.ts`, `src/lib/renderers/bell-field/bellFieldRenderer.test.ts`, `src/lib/components/webgl-fields.svelte.test.ts`
 
 **Interfaces:**
-- Consumes:
+- Consumes: `renderLoop` takes a third argument from Task 1: the ribbon field, stream convergence and bell field components pass `{ renderOnResize: false }` (plan decision 4).
   - From `src/lib/attachments/renderLoop.ts`: `renderLoop`, `FrameRenderer` and, from Task 1, `NOOP_RENDERER`.
   - From `src/lib/attachments/splitProps.ts`: `splitProps`.
   - From Task 1, `src/lib/test-utils/contexts.ts`: `installRecordingContexts`, `callsTo` and `RecordingContext`.
@@ -2332,7 +2353,7 @@ Expected: the first command prints the old pair count plus 4, then `ribbon-field
 
 The parity tool does not move the pointer. So the pointer code of the ribbon field and the bell field has no parity cover. The unit tests cover it.
 
-If `bell-field` prints `random calls differ`, read note 3 of the controller notes below. If another pair fails, follow the cause list in plan 3a, Task 3, Step 8. For the two canvas pairs, compare the canvas size first. The React canvas size comes from `getBoundingClientRect()`, and the port uses the same box.
+If `bell-field` prints `random calls differ`, record the two counts for Task 8, and do not change the pair. If another pair fails, follow the cause list in plan 3a, Task 3, Step 8. For the two canvas pairs, compare the canvas size first. The React canvas size comes from `getBoundingClientRect()`, and the port uses the same box.
 
 - [ ] **Step 18: Commit**
 
@@ -2382,7 +2403,7 @@ Read these rulings before you start.
 - Test: `src/lib/renderers/liquid-form/liquidFormRenderer.test.ts`, `src/lib/renderers/crt/crtRenderer.test.ts`, `src/lib/components/LiquidFormBackground.svelte.test.ts`, `src/lib/components/CrtBackground.svelte.test.ts`
 
 **Interfaces:**
-- Consumes:
+- Consumes: `renderLoop` takes a third argument from Task 1: the liquid form component pass `{ renderOnResize: false }` (plan decision 4).
   - From `src/lib/attachments/renderLoop.ts`: `renderLoop`, the type `FrameRenderer`, and `NOOP_RENDERER` (Task 1).
   - From `src/lib/attachments/splitProps.ts`: `splitProps`.
   - From `src/lib/test-utils/contexts.ts` (Task 1): `installRecordingContexts`, `callsTo`, and the type `RecordingContext`.
@@ -3520,7 +3541,7 @@ In `src/routes/dev/canvas/effects.ts`, add `CrtBackground` and `LiquidFormBackgr
 
 ```ts
 	'liquid-form': LiquidFormBackground,
-	crt: CrtBackground
+	crt: CrtBackground,
 ```
 
 The route `/dev/canvas/liquid-form` and `/dev/canvas/crt` now render the components. The `props` query for `crt` can carry `{"variant":"cinematic"}`.
@@ -3538,7 +3559,7 @@ Add these two rows at the end of `PUBLIC_CANVAS_COMPONENTS`, before its closing 
 
 ```ts
 	['LiquidFormBackground', LiquidFormBackground, 'liquid-form'],
-	['CrtBackground', CrtBackground, 'crt']
+	['CrtBackground', CrtBackground, 'crt'],
 ```
 
 If the last row has no trailing comma, add one first.
@@ -3660,7 +3681,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 The React component draws on a 2D canvas, with a second hidden canvas as a pixel layer. It adds four pointer listeners, reads reduced motion once, and writes four `data-` attributes on its root. This task moves the renderer into `src/lib/renderers/typography-vortex/`, and wraps it in `TypographyVortexCanvas.svelte`.
 
-The React wrapper has no work outside the renderer, with three exceptions. It renders a `<span>` hint after the canvas. It sets four static `data-` attributes and `data-mode`. It relies on `community.css` for the font. The wrapper does no font loading and no reduced-motion reading. Section "Where each part of the React code goes" in the notes lists all of it.
+The React wrapper has no work outside the renderer, with three exceptions. It renders a `<span>` hint after the canvas. It sets four static `data-` attributes and `data-mode`. It relies on `community.css` for the font. The wrapper does no font loading and no reduced-motion reading.
 
 **Files:**
 - Move (`git mv`): `legacy/src/shaders/typography-vortex/typographyVortexRenderer.ts` to `src/lib/renderers/typography-vortex/typographyVortexRenderer.ts`
@@ -3671,7 +3692,7 @@ The React wrapper has no work outside the renderer, with three exceptions. It re
 - Test: `src/lib/renderers/typography-vortex/typographyVortexRenderer.test.ts`, `src/lib/components/TypographyVortexCanvas.svelte.test.ts`
 
 **Interfaces:**
-- Consumes (Task 1): `NOOP_RENDERER` and `FrameRenderer` from `src/lib/attachments/renderLoop.ts`. `installRecordingContexts`, `callsTo` and `RecordingContext` from `src/lib/test-utils/contexts.ts`. `CANVAS_DEV_EFFECTS` from `src/routes/dev/canvas/effects.ts`. `PUBLIC_CANVAS_COMPONENTS` from `src/lib/components/canvases.svelte.test.ts`.
+- Consumes (Task 1): `NOOP_RENDERER` and `FrameRenderer` from `src/lib/attachments/renderLoop.ts`. `renderLoop` takes a third argument from Task 1: the typography vortex component passes `{ renderOnResize: false }` (plan decision 4). `installRecordingContexts`, `callsTo` and `RecordingContext` from `src/lib/test-utils/contexts.ts`. `CANVAS_DEV_EFFECTS` from `src/routes/dev/canvas/effects.ts`. `PUBLIC_CANVAS_COMPONENTS` from `src/lib/components/canvases.svelte.test.ts`.
 - Produces: the public component `TypographyVortexCanvas`. The public types `TypographyVortexOptions` and `TypographyVortexMode`. The factory `createTypographyVortexRenderer(canvas, getOptions): FrameRenderer` and the constant `TYPOGRAPHY_VORTEX_DEFAULTS`. The stylesheet `src/lib/styles/fragment-mono.css`, which any later component that uses the font must import.
 
 - [ ] **Step 1: Copy the font and add its stylesheet**
@@ -4200,20 +4221,13 @@ After:
 
 **Edit 7: Delete the `animate` function.** Renderer lines 424 to 427. `renderLoop` schedules the frames, and it pauses them on a hidden document.
 
-Before:
+Delete these four lines, and keep no blank line in their place.
 
 ```ts
   const animate = (time: number) => {
     draw(time);
     frame = visible && !document.hidden ? requestAnimationFrame(animate) : 0;
   };
-
-```
-
-After:
-
-```ts
-
 ```
 
 **Edit 8: Delete the visibility handler and the observers.** Renderer lines 449 to 460. `renderLoop` owns the `ResizeObserver`, the `IntersectionObserver` and the `visibilitychange` listener.
@@ -4813,7 +4827,7 @@ Append this object to the array in `tests/parity/pairs.json`, after the last pai
 		"selector": ".typography-vortex-component",
 		"frames": 120,
 		"random": "seeded",
-		"tolerance": 0.05
+		"tolerance": 0.02
 	}
 ```
 
@@ -4882,6 +4896,7 @@ Read these rulings before you start.
   - `installRecordingContexts`, `callsTo` and `RecordingContext` in `src/lib/test-utils/contexts.ts`
   - `CANVAS_DEV_EFFECTS` in `src/routes/dev/canvas/effects.ts`, and the route `/dev/canvas/[name]`
   - `PUBLIC_CANVAS_COMPONENTS` in `src/lib/components/canvases.svelte.test.ts`
+  - the third `renderLoop` argument: the energy orb component passes `{ renderOnResize: false }` (plan decision 4)
 - Consumes from earlier stages: `renderLoop`, `FrameRenderer`, `splitProps`, `installFakeObservers`, `installFakeAnimationFrames`, `setDocumentHidden` and `src/lib/styles/background.css`.
 - Produces:
   - From `src/lib/renderers/energy-orb/energyOrbRenderer.ts`: `ENERGY_ORB_DEFAULTS`, the types `EnergyOrbOptions` and `ResolvedEnergyOrbOptions`, and `createEnergyOrbRenderer(starCanvas: HTMLCanvasElement, getOptions: () => ResolvedEnergyOrbOptions): FrameRenderer`.
@@ -5496,6 +5511,8 @@ function render(Effect: Component<any>, props: Record<string, unknown>) {
 	const component = mount(Effect, { target: document.body, props });
 	// mount() does not run attachments. flushSync() runs them.
 	flushSync();
+	// The energy orb renders no frame on resize (plan decision 4). The first frame draws it.
+	frames.step(16);
 	const root = document.body.querySelector<HTMLElement>('.energy-orb')!;
 	const [stars, shader] = root.querySelectorAll('canvas');
 	return { component, root, stars, shader };
@@ -5775,7 +5792,7 @@ Then add these two entries as the last entries of `CANVAS_DEV_EFFECTS`. The cata
 
 ```ts
 	'energy-orb': GlobeCollection,
-	'internal-energy-orb': EnergyOrb
+	'internal-energy-orb': EnergyOrb,
 ```
 
 If the entry before them has no trailing comma, add one.
@@ -5830,7 +5847,7 @@ Read these rulings before you start.
 1. One renderer serves the four WebGL variants. The variants share one shader program. They differ only in the uniform `u_variant`, which `VARIANT_INDEX` sets to 0, 1, 2 or 3. The fragment shader picks the scene function from that value. So `LaserVariants` is one component, and a change of variant changes one uniform on the next frame.
 2. The default variant `matrix-field` is the Neuform batch effect `MatrixField` from plan 3a, in `src/lib/neuform/effects/MatrixField.svelte`. It is an iframe, not a canvas. With no props, the collection root is the frame root, with the class `neuform-frame`.
 3. React gave `MatrixField` every prop except `variant`. React gave `LaserVariants` every prop and the variant. The port does the same.
-4. An unknown variant shows `MatrixField`, the default variant. This follows plan 3b decision 3 and plan decision 6. React sent every name other than `matrix-field` to `LaserVariants`, which drew `atmospheric-blade`. The notes for the controller name this difference.
+4. An unknown variant shows `MatrixField`, the default variant. This follows plan 3b decision 3 and plan decision 6. React sent every name other than `matrix-field` to `LaserVariants`, which drew `atmospheric-blade`. Plan decision 6 names this difference.
 5. The renderer code moves out of the React `useEffect` into `src/lib/renderers/laser/laserVariantsRenderer.ts`. Step 3 builds it from `sed -n` line ranges, so that each kept line stays byte for byte the same. The kept lines keep their React indentation of four spaces. Step 4 shows each edit as a `diff`.
 6. The React loop code goes. `renderLoop` replaces `schedule`, `syncAnimation`, the two observers, the `visibilitychange` listener and the first `resize()` call. The React ref `redrawRef` and the second `useEffect` (lines 236-238) go too. The renderer reads the options with `getOptions()` on each frame, so it needs no redraw on a prop change.
 7. The reduced motion code stays in the renderer (plan decision 2). The query, `reducedMotion`, the change listener and the `if (reducedMotion) draw(...)` lines in the pointer handlers stay. The change listener keeps only `reducedMotion = event.matches`, because `syncAnimation` is loop code.
@@ -5845,7 +5862,7 @@ Read these rulings before you start.
 - Test: `src/lib/renderers/laser/laserVariantsRenderer.test.ts`, `src/lib/components/laser.svelte.test.ts`
 
 **Interfaces:**
-- Consumes:
+- Consumes: `renderLoop` takes a third argument from Task 1: the laser variants component pass `{ renderOnResize: false }` (plan decision 4).
   - From Task 1: `NOOP_RENDERER` from `src/lib/attachments/renderLoop.ts`, and `installRecordingContexts`, `callsTo` and `RecordingContext` from `src/lib/test-utils/contexts.ts`. Also `CANVAS_DEV_EFFECTS` in `src/routes/dev/canvas/effects.ts`, `PUBLIC_CANVAS_COMPONENTS` in `src/lib/components/canvases.svelte.test.ts`, and the route `/dev/canvas/[name]`.
   - From stage 2: `renderLoop`, `FrameRenderer`, `splitProps`, `src/lib/styles/background.css`, and `installFakeObservers`, `installFakeAnimationFrames` and `setDocumentHidden` from `src/lib/test-utils/observers.ts`.
   - From plan 3a: `MatrixField` in `src/lib/neuform/effects/MatrixField.svelte`, and `BatchEffectComponentProps`, `EFFECTS` and `buildFocusedDocument` from `src/lib/neuform/batch.ts`.
@@ -6978,7 +6995,7 @@ If other tasks run in parallel, run this step after the merge, because the parit
 
 Run: `node tests/parity/run.mjs matrix-field matrix-field-atmospheric-blade matrix-field-vanishing-array matrix-field-halftone-relay`
 
-Expected: the four pairs pass. If a pair fails, read its note in `tests/parity/report/` before you change code. The notes for the controller list the known risks.
+Expected: the four pairs pass. If a pair fails, read its note in `tests/parity/report/` before you change code.
 
 - [ ] **Step 14: Commit**
 
