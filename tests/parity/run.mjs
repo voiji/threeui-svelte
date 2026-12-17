@@ -43,6 +43,11 @@ async function openPage(url, random) {
 	await context.addInitScript({
 		content: `window.__parityRandom = ${JSON.stringify(random)};\n${clockScript}`
 	});
+	// The reference shell asks GitHub for a star count. Answer locally, so that a rate limit
+	// does not put an error in every note. The count is not part of any captured component.
+	await context.route('https://api.github.com/**', (route) =>
+		route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
+	);
 	const page = await context.newPage();
 	// Page errors go into the report note. The frame clock logs errors that a frame callback throws.
 	const errors = [];
