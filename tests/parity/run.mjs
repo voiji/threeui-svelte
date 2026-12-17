@@ -13,8 +13,8 @@ const SETTLE_MS = 1000;
 
 // Real time passes here so that lazy chunks and iframe pages load. Frame time stays frozen.
 // Then real frames render, so that pending ResizeObserver callbacks run before the next step.
-async function settle(page) {
-	await page.waitForTimeout(SETTLE_MS);
+async function settle(page, ms = SETTLE_MS) {
+	await page.waitForTimeout(ms);
 	await page.evaluate(() => window.__parity.render());
 }
 
@@ -86,10 +86,10 @@ async function watchMounts(page, selector) {
 	}, selector);
 }
 
-async function stepAndShoot(page, selector, frames) {
+async function stepAndShoot(page, selector, frames, settleMs) {
 	const element = page.locator(selector).first();
 	await element.waitFor({ state: 'visible', timeout: 30_000 });
-	await settle(page);
+	await settle(page, settleMs);
 	const subFrames = page.frames().filter((frame) => frame !== page.mainFrame());
 	let randomCalls = await page.evaluate(() => window.__parity.randomCalls);
 	// Some components draw in an iframe, so its calls count too. An iframe counts from its
@@ -121,30 +121,34 @@ async function captureReference(pair) {
 	const { context, page, errors } = await openPage(REFERENCE_URL + pair.reference, pair.random);
 	await page.addStyleTag({ content: REFERENCE_CSS });
 	await page.locator(`.shader-preview ${pair.selector}`).first().waitFor({ state: 'visible', timeout: 30_000 });
-	await settle(page);
+	await settle(page, pair.settle);
 	// Mount the component again after the reseed, so that shell code does not shift the sequence.
 	await watchMounts(page, pair.selector);
 	await page.evaluate(() => window.__parity.reseed());
 	await page.locator('.shader-preview button[aria-label="Restart animation"]').click();
-	const result = await stepAndShoot(page, `.shader-preview ${pair.selector}`, pair.frames);
+	const result = await stepAndShoot(page, `.shader-preview ${pair.selector}`, pair.frames, pair.settle);
 	await context.close();
 	return { ...result, errors };
 }
 
 async function capturePort(pair, size) {
+	// The port root can differ from the React root. A Neuform effect has a <div> around its iframe.
+	const selector = pair.portSelector ?? pair.selector;
 	const url = new URL(PORT_URL + pair.port);
 	url.searchParams.set('w', String(Math.round(size.width)));
 	url.searchParams.set('h', String(Math.round(size.height)));
 	url.searchParams.set('parity', '1');
+	// The React detail page renders its preview with the catalog control defaults.
+	if (pair.props) url.searchParams.set('props', JSON.stringify(pair.props));
 	const { context, page, errors } = await openPage(url.href, pair.random);
 	await page.locator('.dev-stage').waitFor({ state: 'attached', timeout: 30_000 });
-	await settle(page);
-	await watchMounts(page, pair.selector);
+	await settle(page, pair.settle);
+	await watchMounts(page, selector);
 	await page.evaluate(() => {
 		window.__parity.reseed();
 		window.dispatchEvent(new Event('parity:mount'));
 	});
-	const result = await stepAndShoot(page, pair.selector, pair.frames);
+	const result = await stepAndShoot(page, selector, pair.frames, pair.settle);
 	await context.close();
 	return { ...result, errors };
 }

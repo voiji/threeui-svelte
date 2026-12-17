@@ -25,5 +25,49 @@
 		"frames": 120,
 		"random": 0.37,
 		"tolerance": 0.05
+	},
+	{
+		"name": "particle-drift",
+		"reference": "/backgrounds/particle-drift",
+		"port": "/dev/neuform/particle-drift",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"speed": 1,
+			"size": 1,
+			"length": 1,
+			"density": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "connectivity-graph",
+		"reference": "/backgrounds/connectivity-graph",
+		"port": "/dev/neuform/connectivity-graph",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "light",
+			"speed": 1,
+			"size": 0.35,
+			"length": 1.5,
+			"density": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]
