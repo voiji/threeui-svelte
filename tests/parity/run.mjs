@@ -51,7 +51,7 @@ async function openPage(url, random) {
 		route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
 	);
 	const page = await context.newPage();
-	// Page errors go into the report note. The frame clock logs errors that a frame callback throws.
+	// Page errors go into the report note and fail the pair. The frame clock logs errors that a frame callback throws.
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	page.on('console', (message) => {
@@ -183,7 +183,11 @@ async function comparePair(pair) {
 		.filter(Boolean)
 		.join('; ');
 	const note = [sizeNote, seedNote, blankNote, frameNote, mountNote, errorNote].filter(Boolean).join('; ');
-	const verdict = seedNote || blankNote ? 'fail' : classify(foregroundRatio, pair);
+	// A seeded pair with an extra mount used a shifted random sequence, so its image proves nothing.
+	// A page error can leave a part of the component undrawn, so it fails the pair too.
+	const mountFail = pair.random === 'seeded' && Boolean(mountNote);
+	const verdict =
+		seedNote || blankNote || mountFail || errorNote ? 'fail' : classify(foregroundRatio, pair);
 	await writeFile(join(outDir, `${pair.name}-reference.png`), reference.png);
 	await writeFile(join(outDir, `${pair.name}-port.png`), port.png);
 	if (diff) await writeFile(join(outDir, `${pair.name}-diff.png`), diff);
