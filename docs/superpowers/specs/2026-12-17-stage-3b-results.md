@@ -21,7 +21,7 @@ The five unverified pairs timed out in 3 of 3 runs here and 3 of 3 runs in the e
 The two plan pairs that fail:
 
 - `sketchbook` has 0.00% pixel difference and fails the console-error guard on both sides. See the table.
-- `kage-landing-page` has 0.00% to 0.02% pixel difference and fails the seed guard. See the table.
+- `kage-landing-page` has 0.00% to 0.02% pixel difference over this task and the earlier report, and fails the seed guard. See the table.
 
 Other checks:
 
@@ -34,7 +34,7 @@ Other checks:
 
 ## Pairs of this plan
 
-Foreground ratio is the first run of this task. Random calls are reference / port from that run. A dash means the run took no screenshot.
+Foreground ratio is the first run of this task that took a screenshot. Random calls are reference / port from that run. A dash means the run took no screenshot.
 
 | Pair | Verdict | Foreground | Random calls | Note |
 | --- | --- | --- | --- | --- |
@@ -71,7 +71,7 @@ Foreground ratio is the first run of this task. Random calls are reference / por
 | koi-studies | match | 0.04% | 0 / 0 |  |
 | bestsellers-book-showcase | review | 2.17% | 0 / 0 | See the review note below. |
 | complete-shelf-landing-page | unverified (timeout) | - | - | `locator.screenshot` timed out after 30 s in runs 1 to 3. |
-| kage-landing-page | fail (seed guard) | 0.00% to 0.01% | 2056 / 2344 in run 2, 2056 / 2096 in run 3 | Run 1 timed out on `page.goto`. See the note below. |
+| kage-landing-page | fail (seed guard) | 0.01% in run 2, 0.00% in run 3 | 2056 / 2344 in run 2, 2056 / 2096 in run 3 | Run 1 timed out on `page.goto`. See the note below. |
 | meng-to-sketchbook-landing-page | match | 0.00% | 0 / 0 |  |
 | sylva-hero | unverified (timeout) | - | - | `locator.screenshot` timed out after 30 s in runs 1 to 3. |
 
@@ -81,15 +81,15 @@ The pixels match at 0.00% with 0 / 0 random calls and equal sizes. The console-e
 
 - Reason: the sketchbook frame is a srcdoc frame, so its origin is null. `vite preview` sends no CORS header for `/sketchbook/newsreader.woff2`. The React reference logs the same error on port 5174, so the cause is upstream behavior and not a port defect.
 - Ruling: the controller counts this pair as a pixel match with a shared guard failure. The tool and the guard stay unchanged, as the plan requires.
-- Condition that brings it back: a consumer app on a host without CORS headers also fails to load the sketchbook font. Raise it when plan 3x decides the asset hosting.
+- Condition that brings it back: a consumer app on a host without CORS headers also fails to load the sketchbook font. When plan 3x decides the asset hosting, raise it.
 
 ### Bestsellers book showcase
 
-The pair printed `match` at 0.55% in the earlier run. It printed `review` in all 4 runs of this task, at 2.17%, 3.62%, 2.22%, and 1.03%. The pair has no random calls (0 / 0) and the sizes are equal (1102x720). The diff image of the last run (1.03%) shows red pixels only on the three animated cover videos, at the Codex ring, the Claude Code logo, and the Cursor ripples. The text, the layout, and the page frame show no difference. Task 8 expected a video frame difference. I did not change the pair or its tolerance. The verdict stays `review`.
+The pair printed `match` at 0.55% in the earlier run. It printed `review` in all 4 runs of this task, at 2.17%, 3.62%, 2.22%, and 1.03%. The 2.17% value comes from the full run 1 output. The other three values are in the Task 9 report. The pair has no random calls (0 / 0) and the sizes are equal (1102x720). The diff image of the last run (1.03%) shows red pixels only on the three animated cover videos. These are the Codex ring, the Claude Code logo, and the Cursor ripples. The text, the layout, and the page frame show no difference. Task 8 expected a video frame difference. I did not change the pair or its tolerance. The verdict stays `review`.
 
 ### Kage landing page
 
-Pixels are 0.00% to 0.02% in every run that took a screenshot. The seed guard fails because the Tailwind CDN script inside the iframe rebuilds a different number of times on each run. The earlier report recorded one match at 0.00% and one fail at 0.02% (2056 / 3260). The reference count stays at 2056 in all runs. The port count changes from run to run. The cause matches the flaky pairs in `docs/superpowers/specs/2026-12-17-stage-3a-results.md`.
+Pixels are 0.01% in run 2 and 0.00% in run 3 of this task. The earlier report recorded 0.00% and 0.02%. The seed guard fails because the Tailwind CDN script inside the iframe rebuilds a different number of times on each run. The earlier report recorded one match at 0.00% and one fail at 0.02% (2056 / 3260). The reference count stays at 2056 in all runs. The port count changes from run to run. The cause matches the flaky pairs in `docs/superpowers/specs/2026-12-17-stage-3a-results.md`.
 
 ## Regressions
 
@@ -108,12 +108,12 @@ The other 41 pairs matched at 0.00% to 0.01% in run 1.
 
 ## Decisions
 
-No task wrote a separate measurement for a plan decision. The pairs and the tests give this evidence.
+No task wrote a separate measurement for a plan decision. Parity screenshots are taken on screen after the load, so they do not test off-screen behavior or a fade. The unit tests give this evidence.
 
-- Decision 2 (off screen behavior): the pairs for brand-orbs, character-carousel, elements, and semantic-bloom match at 0.00%.
-- Decision 6 (sketchbook fade): the sketchbook pixels match at 0.00% in runs 2 and 3.
+- Decision 2 (off screen behavior): not measured in parity. Two files have "off screen" tests: `src/lib/components/brand-orbs-carousel.svelte.test.ts` and `src/lib/components/elements-bloom.svelte.test.ts`. If the observer reports off screen, these tests expect no iframe. Back on screen, they expect the iframe again. `src/lib/components/sketchbook-sylva.svelte.test.ts` has the test "removes the iframe off screen".
+- Decision 6 (sketchbook fade): not measured in parity. `src/lib/frames/HtmlDocumentFrame.svelte` sets `transition: opacity 180ms ease-out` and removes it under `prefers-reduced-motion: reduce`. `src/lib/components/sketchbook-sylva.svelte.test.ts` checks that the sketchbook frame has no `no-fade` class.
 - Decision 12 (extra pairs): the four extra pairs woven-cloth-atelier, woven-cloth-washi, liquid-metal-button-pill, and liquid-metal-button-circle all match at 0.00%. They stay.
-- Decision 4 (`sourceUrl`): the five landing pages and koi-studies load their default URL. Only koi-studies (0.04%) and meng-to-sketchbook-landing-page (0.00%) have a verified pair. The other four landing pages have no verified pair. The server test `src/lib/components/iframes.ssr.test.ts` renders all 29 names without an iframe.
+- Decision 4 (`sourceUrl`): two pages with the default URL have a verified pair: koi-studies (0.04%) and meng-to-sketchbook-landing-page (0.00%). The other four landing pages have no verified pair. The server test `src/lib/components/iframes.ssr.test.ts` renders all 29 names without an iframe.
 
 ## Bundle
 
@@ -122,7 +122,17 @@ No task wrote a separate measurement for a plan decision. The pairs and the test
 
 ## Open items
 
-- The five unverified pairs sylva-living-world, japanese-tower, landscape, complete-shelf-landing-page, and sylva-hero. The condition that brings them back: a parity run on a machine with a load average below 4 takes a screenshot for each. Run `npm run parity -- <name>` and read the verdict. A timeout on an idle machine is a port bug.
+- The five unverified pairs sylva-living-world, japanese-tower, landscape, complete-shelf-landing-page, and sylva-hero. The condition that brings them back: a parity run on a machine with a load average below 4 takes a screenshot for each. Run `npm run parity -- <name>` and read the verdict. A timeout on an idle machine is a port bug. The controller ran a probe at a load average of 16 to 24. It loaded each of these five pages on both sides. Then it took one element screenshot, without the frame stepping. The table gives the screenshot times.
+
+  | Pair | Reference | Port |
+  | --- | --- | --- |
+  | japanese-tower | 23.1 s | 20.2 s |
+  | landscape | 23.2 s | 20.7 s |
+  | sylva-living-world | 11.4 s | 11.3 s |
+  | complete-shelf-landing-page | 7.4 s | 8.0 s |
+  | sylva-hero | 52.3 s | 22.5 s |
+
+  The reference side is as slow as the port or slower, so the timeouts come from the load. The probe gives no pixel comparison, so the pairs stay unverified.
 - The bestsellers-book-showcase `review` verdict. The condition that brings it back: the diff stays above 2% on an idle machine. Then compare the cover video start time on both sides.
 - The sketchbook guard failure. The condition is in the Sketchbook section above.
 - The kage-landing-page seed guard. The condition that brings it back: a run with equal random-call counts that still fails. Then debug it as a port bug.
