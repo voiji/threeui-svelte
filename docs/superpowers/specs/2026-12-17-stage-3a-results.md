@@ -49,11 +49,11 @@ Performance-gauges passed in Task 7 (0.00% and 0.21%). It failed in all three ru
 | 2 (rerun) | fail, foreground 0.00% (frame 0.00%), random calls differ |
 | 3 (rerun) | fail, foreground 0.62% (frame 0.31%), random calls 307 / 313 |
 
-The 6-call difference in run 3 equals one Tailwind rebuild. This matches the known flake. The controller accepted it as a flaky pair. Task 7 measured a match twice, and the pixels here stay at 0.62% or less.
+The 6-call difference in run 3 is the size of one Tailwind rebuild in parity-w3-report.md. The controller accepted the pair as flaky. Task 7 measured a match twice, and the highest pixel difference in these three runs was 0.62%.
 
 ### Orbital sphere
 
-Orbital-sphere printed `fail`, foreground 16.18% (frame 1.01%), in all three runs. Random calls were 197 / 333. The stage 2 results file gives the same numbers and the cause.
+Orbital-sphere printed `fail`, foreground 16.18% (frame 1.01%), in all three runs. The random calls in these runs were not saved. The stage 2 run measured 197 / 333, and the stage 2 results file gives the cause.
 
 ## All pairs, run 1
 
@@ -63,7 +63,7 @@ The random-call counts were saved only for the pairs that the reruns repeated. T
 | --- | --- | --- | --- | --- |
 | condensation | match | 0.43% | not saved |  |
 | spark-badge | match | 0.00% | not saved |  |
-| orbital-sphere | fail | 16.18% | 197 / 333 | Stage 2 result, unchanged. Orbit lines are grey in the reference and violet in the port. |
+| orbital-sphere | fail | 16.18% | 197 / 333 (stage 2 run) | Stage 2 result, unchanged. Orbit lines are grey in the reference and violet in the port. |
 | particle-drift | match | 0.00% | not saved |  |
 | connectivity-graph | match | 0.00% | not saved |  |
 | particle-network | match | 0.00% | not saved |  |
@@ -136,7 +136,7 @@ The pages in `dist/neuform/sources` name these hosts. The counts are the number 
 | unpkg.com | 2 |
 | cdn.skypack.dev, i.pravatar.cc, static.cloudflareinsights.com, tailwindcss.com | 1 each |
 
-I did not record which hosts the browser really loaded during the run. The tool does not log requests. The run printed no network error and no page error from a CDN. The one CDN effect is the variable Tailwind rebuild count, which is described above. The reference shell asks `api.github.com` for a star count. The tool answers that call locally.
+I did not record which hosts the browser really loaded during the run. The tool does not log requests. The report of this run lists no network error and no page error from a CDN. The one CDN effect is the variable Tailwind rebuild count, which is described above. The reference shell asks `api.github.com` for a star count. The tool answers that call locally, at `tests/parity/run.mjs:50`.
 
 ## Bundle
 
