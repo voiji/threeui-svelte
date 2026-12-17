@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { NEUFORM_DEV_EFFECTS } from './dev/neuform/effects.js';
+	import { IFRAME_DEV_EFFECTS } from './dev/iframe/effects.js';
 </script>
 
 <h1>threeui-svelte test pages</h1>
@@ -13,6 +14,14 @@
 		<ul>
 			{#each Object.keys(NEUFORM_DEV_EFFECTS) as name (name)}
 				<li><a href="/dev/neuform/{name}">{name}</a></li>
+			{/each}
+		</ul>
+	</li>
+	<li>
+		Other iframe components
+		<ul>
+			{#each Object.keys(IFRAME_DEV_EFFECTS) as name (name)}
+				<li><a href="/dev/iframe/{name}">{name}</a></li>
 			{/each}
 		</ul>
 	</li>
