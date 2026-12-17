@@ -1,6 +1,6 @@
 # Svelte 5 and Threlte port of ThreeUI Community
 
-Date: 2026-12-17. Status: the owner approved revision 1 and revision 2. Revision 2 corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity check, after research for the implementation plan. Revision 3 records the owner's grey decision for r128 scenes, corrects the component inventory after a full count, and splits stage 3 into six plans.
+Date: 2026-12-17. Status: the owner approved revision 1 and revision 2. Revision 2 corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity check, after research for the implementation plan. Revision 3 records the owner's grey decision for r128 scenes, corrects the component inventory after a full count, and splits stage 3 into six plans. The owner approved revision 3 on 2026-12-17.
 
 ## Goal
 
@@ -330,7 +330,7 @@ Each stage is one branch that ends with a passing build.
 4. Site shell: layout, browse, search, theme, detail page, controls, and the Code tab.
 5. Parity sweep and release. Run the full screenshot comparison and fix the differences. Write the README for `@voiji/threeui-svelte`. Add a release workflow that publishes with provenance. The port does not publish. The owner runs the first release.
 
-When all stages pass, delete `legacy/`. The `react-reference` tag keeps them available for comparison.
+When all stages pass, delete `legacy/` and every other file that the port does not use, such as React-only files in `static/`. The `react-reference` tag keeps them available for comparison.
 
 ## Risks
 

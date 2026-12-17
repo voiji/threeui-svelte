@@ -38,7 +38,7 @@ git add -A -- . ':!.claude' ':!.pi' ':!.serena' ':!.superpowers' ':!.impeccable'
 
 ## Decisions in this plan
 
-The owner reviews these before execution starts. Each line names the cost of a wrong decision.
+The owner approved these on 2026-12-17, and chose the fix in decision 4. Each line names the cost of a wrong decision.
 
 1. Stage 3 has six plans, not one. The spec said "one plan for each stage". Stage 3 holds 100 components and about 55,000 lines, so one plan cannot hold real code for each task. If wrong, the later plans merge into one. No code changes.
 2. The Neuform iframes stay mounted off screen and do not fade in, because the React hosts did neither. If wrong, set `pauseOffscreen` or `fadeIn` in the three hosts.
