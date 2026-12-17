@@ -1,6 +1,6 @@
 # Stage 2 spike results
 
-Date: 2026-12-17. Commit: f5fe517.
+Date: 2026-12-17. Measured at commit f5fe517.
 
 ## Probe
 
@@ -31,7 +31,9 @@ The orbital sphere pair uses a constant random value, so all six orbits have the
 Other facts from stages 1 and 2:
 
 - `static/spark-badge.html` crashed upstream because `params` was undefined. The port fixes this in one line. The same fix is applied, but not committed, in the reference worktree.
-- The orbital sphere reference really runs three r128. Its chunk `three.module-1BtAFUfd.js` has REVISION 128, through the `three128` alias. The Task 10 report said 0.149.0, and that is wrong.
+- The orbital sphere reference really runs three r128, through the `three128` alias. The Task 10 report said 0.149.0, and that is wrong.
+- Evidence, from the reference `dist/assets` folder: `OrbitalSphereBackground-*.js` imports `./three.module-1BtAFUfd.js`. In that chunk, the revision string is `"128"`.
+- The other chunk, `three.module-9GAnzxY7.js`, holds `"149"`. The source file starts with `import * as THREE from "three128"`. The Task 11 report has the commands and output.
 
 ## Color handling for r128 scenes
 
@@ -74,20 +76,24 @@ What I measured:
 
 What I infer: r128 writes pixels whose color is larger than their alpha. The canvas is premultiplied, so these values are not valid. The CSS filter path in Chrome clamps the color to the alpha, and that gives grey.
 
-The same effect explains the bluer port dots. The dots use opacity 0.8, so r128 stores alpha 0.64. The blue channel of `0xa78bfa` is larger than that and gets clamped. The 0.00% result without the filter confirms that the dots match otherwise.
+The same effect can explain the bluer port dots, but I did not check this. The dots use opacity 0.8, so r128 stores alpha 0.64. The blue channel of `0xa78bfa` is larger than that, so the filter can clamp it. The 0.00% result without the filter shows that the dots match otherwise.
 
 Still open: I tested Chromium only. Safari and Firefox can show the violet look for the same reference.
 
 Which look to target, as a recommendation only:
 
-- Grey, as Chrome shows the React library today: target this one, because the port aims at what React users see. Smallest change: give the additive materials `CustomBlending` with `blendSrc = SrcAlphaFactor`, `blendDst = OneFactor`, `blendSrcAlpha = SrcAlphaFactor`, `blendDstAlpha = OneFactor`. Three materials need it in this scene: orbit lines, halos, and points. The look depends on the invalid pixels, so it can differ in other browsers.
+- Grey, as Chrome shows the React library today: target this one, because the port aims at what React users see. Smallest change: give the additive materials `CustomBlending` with `blendSrc = SrcAlphaFactor`, `blendDst = OneFactor`, `blendSrcAlpha = SrcAlphaFactor`, `blendDstAlpha = OneFactor`. In this scene it applies to the orbit lines and the halos. The points material is additive too, but I did not check whether it needs the change. I tested this change on a standalone test page only, not on the port scene. The look depends on the invalid pixels, so it can differ in other browsers.
 - Violet, as the r128 source asks: no port change. The parity tool then has to remove the reference canvas filter for this pair.
 
-Other r128 scenes in `legacy/src` with the same risk: `warp-field` uses `AdditiveBlending` and a canvas `hue-rotate`. `structure-flow` uses `AdditiveBlending` without a filter.
+Other r128 scenes in `legacy/src/shaders` with the same risk. I read these lines in the port repository:
+
+- `warp-field`: `warpFieldRenderer.ts` line 1 imports `three128`. Lines 51, 255, 397 and 403 create materials with `AdditiveBlending`. `WarpFieldBackground.tsx` line 8 puts `hue-rotate` on the canvas.
+- `structure-flow`: `structureFlowRenderer.ts` line 1 imports `three128`. Line 27 creates an additive `PointsMaterial`. No file in the folder has a CSS filter.
+- I did not render either scene, so the grey effect there is not tested.
 
 ## Rotation offset
 
-The diff image shows a geometry offset, apart from the color result. The reference is exactly two frames ahead of the port.
+The diff image shows a geometry offset, apart from the color result. The reference is ahead of the port. In the sweep below, the ratio is lowest at +2 frames for the port, and there it is 0.00%.
 
 The reason is in the r128 design: `resize()` calls `render()`, and every `render()` moves the rotation. Task 10 found two resize calls before the count: one at mount and one at the first ResizeObserver delivery.
 
@@ -128,7 +134,7 @@ Threlte notes for stage 3:
 Change the approach for r128 scenes: keep `legacyColor` and declarative Threlte, and add one r128 shim for additive blending.
 
 - Reason: with the tool aligned and the reference filter off, the port matches the reference at 0.00%. The only color fault comes from a blend-factor change between r128 and r187, not from Threlte.
-- Change: a small helper that gives a material the r128 additive blend factors listed above. Use it on every additive material in an r128 scene that has a canvas filter. Orbital sphere and warp field need it now.
+- Change: a small helper that gives a material the r128 additive blend factors listed above. Use it on every additive material in an r128 scene that has a canvas filter. Orbital sphere and probably warp field need it. I tested the blend factors on a standalone test page only, not on the port scene.
 - Owner decision first: grey (the shipped Chrome look) or violet (the source intent). The helper is needed only for grey.
 - Parity tool: step the port two frames more than the reference for r128 renderers, or count the reference renders. Also give the reference preview a whole-pixel height.
 - No version alias is needed. Nothing in the orbital sphere needs r128 itself.
