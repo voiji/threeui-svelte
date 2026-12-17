@@ -5,6 +5,7 @@ import {
 	installFakeObservers,
 	setDocumentHidden
 } from '../test-utils/observers.js';
+import { stubFrameWindow } from '../test-utils/frames.js';
 import HtmlDocumentFrame from './HtmlDocumentFrame.svelte';
 
 describe('HtmlDocumentFrame', () => {
@@ -114,9 +115,7 @@ describe('HtmlDocumentFrame', () => {
 		const props = $state<Record<string, unknown>>({ message: { speed: 1 } });
 		const component = render(props);
 		const frame = document.body.querySelector('iframe')!;
-		const postMessage = vi.fn();
-		// jsdom gives the iframe a window, but the srcdoc page never runs, so replace the window.
-		Object.defineProperty(frame, 'contentWindow', { configurable: true, value: { postMessage } });
+		const { postMessage } = stubFrameWindow(frame);
 
 		frame.dispatchEvent(new Event('load'));
 		expect(postMessage).toHaveBeenLastCalledWith({ speed: 1 }, '*');
@@ -131,11 +130,43 @@ describe('HtmlDocumentFrame', () => {
 	test('posts nothing without a message', () => {
 		const component = render();
 		const frame = document.body.querySelector('iframe')!;
-		const postMessage = vi.fn();
-		Object.defineProperty(frame, 'contentWindow', { configurable: true, value: { postMessage } });
+		const { postMessage } = stubFrameWindow(frame);
 
 		frame.dispatchEvent(new Event('load'));
 		expect(postMessage).not.toHaveBeenCalled();
+		unmount(component);
+	});
+
+	test('calls onframeload after each load, after it posts the message', () => {
+		const calls: string[] = [];
+		const onframeload = vi.fn(() => calls.push('onframeload'));
+		const component = render({ message: { speed: 1 }, onframeload });
+		const frame = document.body.querySelector('iframe')!;
+		const stub = stubFrameWindow(frame);
+		stub.postMessage.mockImplementation(() => calls.push('post'));
+
+		frame.dispatchEvent(new Event('load'));
+		expect(onframeload).toHaveBeenCalledWith(frame);
+		expect(calls).toEqual(['post', 'onframeload']);
+		flushSync();
+		expect(document.body.querySelector('div')!.dataset.state).toBe('ready');
+
+		frame.dispatchEvent(new Event('load'));
+		expect(onframeload).toHaveBeenCalledTimes(2);
+		unmount(component);
+	});
+
+	test('passes allow to the iframe', () => {
+		const component = render({ allow: 'autoplay' });
+
+		expect(document.body.querySelector('iframe')!.getAttribute('allow')).toBe('autoplay');
+		unmount(component);
+	});
+
+	test('sets no allow attribute by default', () => {
+		const component = render();
+
+		expect(document.body.querySelector('iframe')!.hasAttribute('allow')).toBe(false);
 		unmount(component);
 	});
 });

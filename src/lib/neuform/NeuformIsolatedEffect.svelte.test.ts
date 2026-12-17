@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { installFakeObservers, setDocumentHidden } from '../test-utils/observers.js';
 import type { EffectDefinition } from './isolated.js';
 import NeuformIsolatedEffect from './NeuformIsolatedEffect.svelte';
+import { stubFrameWindow } from '../test-utils/frames.js';
 
 const DEFINITION: EffectDefinition = {
 	title: 'Test button',
@@ -31,9 +32,7 @@ describe('NeuformIsolatedEffect', () => {
 		});
 		flushSync();
 		const frame = document.body.querySelector('iframe')!;
-		const postMessage = vi.fn();
-		const contentWindow = { postMessage };
-		Object.defineProperty(frame, 'contentWindow', { configurable: true, value: contentWindow });
+		const { postMessage, contentWindow } = stubFrameWindow(frame);
 		return { component, frame, postMessage, contentWindow };
 	}
 

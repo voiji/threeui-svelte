@@ -26,6 +26,10 @@
 		message?: unknown;
 		/** The iframe, while it is mounted. */
 		frame?: HTMLIFrameElement | null;
+		/** Called after each load, after the frame posts `message`. */
+		onframeload?: (frame: HTMLIFrameElement) => void;
+		/** The iframe `allow` attribute, for example `autoplay`. */
+		allow?: string;
 	};
 
 	let {
@@ -41,6 +45,8 @@
 		filter,
 		message,
 		frame = $bindable(null),
+		onframeload,
+		allow,
 		class: className,
 		...attrs
 	}: Props = $props();
@@ -95,10 +101,12 @@
 			{src}
 			{srcdoc}
 			{sandbox}
+			{allow}
 			loading="eager"
 			onload={() => {
 				ready = true;
 				post(frame, $state.snapshot(message));
+				if (frame) onframeload?.(frame);
 			}}
 		></iframe>
 	{/if}
@@ -135,5 +143,11 @@
 	iframe.no-fade {
 		opacity: 1;
 		transition: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		iframe {
+			transition: none;
+		}
 	}
 </style>

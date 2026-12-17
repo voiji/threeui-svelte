@@ -50,6 +50,7 @@ import TopologyField from './TopologyField.svelte';
 import VoidField from './VoidField.svelte';
 import PerformanceGauges from './PerformanceGauges.svelte';
 import GalleryHeading from './GalleryHeading.svelte';
+import { stubFrameWindow } from '../test-utils/frames.js';
 
 // Each public effect, with the definition that it must show.
 const PUBLIC_EFFECTS: [string, Component<any>, { title: string }][] = [
@@ -201,8 +202,7 @@ describe('public Neuform effects', () => {
 		flushSync();
 		const frame = document.body.querySelector('iframe')!;
 		const before = frame.getAttribute('srcdoc');
-		const postMessage = vi.fn();
-		Object.defineProperty(frame, 'contentWindow', { configurable: true, value: { postMessage } });
+		const { postMessage } = stubFrameWindow(frame);
 
 		frame.dispatchEvent(new Event('load'));
 		expect(postMessage).toHaveBeenLastCalledWith(
