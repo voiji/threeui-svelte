@@ -129,3 +129,6 @@ export { default as PredictiveArcCanvas } from './components/PredictiveArcCanvas
 export type { PredictiveArcCanvasProps, PredictiveArcVariant } from './renderers/predictive-arc/collection.js';
 export type { PredictiveArcMode, PredictiveArcOptions } from './renderers/predictive-arc/predictiveArcRenderer.js';
 export type { DataPixelArcMode, DataPixelArcOptions } from './renderers/data-pixel-arc/dataPixelArcRenderer.js';
+export { default as TextAnimationCollection } from './components/TextAnimationCollection.svelte';
+export type { TextAnimationCollectionProps, TextAnimationVariant } from './dom/article-headings/collection.js';
+export type { ArticleHeadingsOptions } from './dom/article-headings/articleHeadings.js';

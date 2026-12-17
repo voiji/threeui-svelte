@@ -1,4 +1,6 @@
 import type { Component } from 'svelte';
+import { TextAnimationCollection } from '#lib';
+import ArticleHeadings from '#lib/dom/article-headings/ArticleHeadings.svelte';
 
 /**
  * Every DOM and CSS component of stage 3d, by catalog id. Internal components use a
@@ -6,4 +8,6 @@ import type { Component } from 'svelte';
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const DOM_DEV_EFFECTS: Record<string, Component<any>> = {
+	'article-headings': TextAnimationCollection,
+	'internal-article-headings': ArticleHeadings,
 };
