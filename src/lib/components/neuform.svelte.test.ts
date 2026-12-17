@@ -1,14 +1,27 @@
 import { flushSync, mount, unmount, type Component } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import * as batch from '../neuform/batch.js';
+import * as craft from '../neuform/craft.js';
 import { installFakeObservers, setDocumentHidden } from '../test-utils/observers.js';
 import ConnectivityGraph from './ConnectivityGraph.svelte';
+import EmberStorm from './EmberStorm.svelte';
+import EngravedCertificate from './EngravedCertificate.svelte';
+import FluidFieldBackground from './FluidFieldBackground.svelte';
+import HalftoneFlow from './HalftoneFlow.svelte';
+import NebulaBackground from './NebulaBackground.svelte';
+import NeonTypography from './NeonTypography.svelte';
 import ParticleDrift from './ParticleDrift.svelte';
 
 // Each public effect, with the definition that it must show.
 const PUBLIC_EFFECTS: [string, Component<any>, { title: string }][] = [
 	['ParticleDrift', ParticleDrift, batch.EFFECTS.particleDrift],
-	['ConnectivityGraph', ConnectivityGraph, batch.EFFECTS.connectivityGraph]
+	['ConnectivityGraph', ConnectivityGraph, batch.EFFECTS.connectivityGraph],
+	['NeonTypography', NeonTypography, craft.EFFECTS.neon],
+	['NebulaBackground', NebulaBackground, craft.EFFECTS.julianVanceNebula],
+	['FluidFieldBackground', FluidFieldBackground, craft.EFFECTS.fluid],
+	['HalftoneFlow', HalftoneFlow, craft.EFFECTS.nexusUnifiedFlow],
+	['EmberStorm', EmberStorm, craft.EFFECTS.emberStorm],
+	['EngravedCertificate', EngravedCertificate, craft.EFFECTS.engravedCertificate]
 ];
 
 describe('public Neuform effects', () => {

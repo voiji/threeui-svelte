@@ -69,5 +69,100 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "neon-sign",
+		"reference": "/text-animation/neon-sign",
+		"port": "/dev/neuform/neon-sign",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "nebula",
+		"reference": "/three-js/nebula",
+		"port": "/dev/neuform/nebula",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "fluid-field",
+		"reference": "/three-js/fluid-field",
+		"port": "/dev/neuform/fluid-field",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "halftone-flow",
+		"reference": "/backgrounds/halftone-flow",
+		"port": "/dev/neuform/halftone-flow",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "ember-storm",
+		"reference": "/three-js/ember-storm",
+		"port": "/dev/neuform/ember-storm",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "engraved-certificate",
+		"reference": "/ui-elements/engraved-certificate",
+		"port": "/dev/neuform/engraved-certificate",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from "react";
+import type { HTMLAttributes } from 'svelte/elements';
 
 import emberStormSource from "./sources/aeonix-ember-storm.html?raw";
 import fluidSource from "./sources/aura-ui-fluid.html?raw";
@@ -9,7 +9,7 @@ import luminaWeaversClothSource from "./sources/lumina-weavers-cloth.html?raw";
 import nexusUnifiedFlowSource from "./sources/nexus-unified-flow.html?raw";
 
 type FocusRole = "background" | "ui";
-type EffectMode = "dark" | "light";
+export type EffectMode = "dark" | "light";
 
 type FocusTarget = {
   selector: string;
@@ -17,7 +17,7 @@ type FocusTarget = {
   width?: string;
 };
 
-type EffectDefinition = {
+export type EffectDefinition = {
   title: string;
   source: string;
   background: string | ((mode: EffectMode) => string);
@@ -30,9 +30,11 @@ export type NeuformCraftEffectProps = {
   hue?: number;
   saturation?: number;
   brightness?: number;
-  className?: string;
-  style?: CSSProperties;
 };
+
+/** Props of a public craft effect: its options and the attributes of its root element. */
+export type CraftEffectComponentProps = NeuformCraftEffectProps &
+  Omit<HTMLAttributes<HTMLDivElement>, "title">;
 
 export const NEUFORM_CRAFT_DEFAULTS = {
   hue: 0,
@@ -40,7 +42,7 @@ export const NEUFORM_CRAFT_DEFAULTS = {
   brightness: 1,
 } as const;
 
-const EFFECTS = {
+export const EFFECTS = {
   neon: {
     title: "Animated neon typography",
     source: neonSource,
@@ -87,10 +89,6 @@ const EFFECTS = {
   },
 } as const satisfies Record<string, EffectDefinition>;
 
-function clamp(value: number, minimum: number, maximum: number) {
-  return Math.min(maximum, Math.max(minimum, value));
-}
-
 function replaceRequired(source: string, authored: string, focused: string) {
   if (!source.includes(authored)) {
     throw new Error(`Neuform source adapter could not find: ${authored}`);
@@ -132,11 +130,11 @@ function wovenClothLabelSource(source: string) {
   );
 }
 
-function resolveBackground(definition: EffectDefinition, mode: EffectMode) {
+export function resolveBackground(definition: EffectDefinition, mode: EffectMode) {
   return typeof definition.background === "function" ? definition.background(mode) : definition.background;
 }
 
-function buildFocusedDocument(definition: EffectDefinition, mode: EffectMode) {
+export function buildFocusedDocument(definition: EffectDefinition, mode: EffectMode) {
   const targetJson = JSON.stringify(definition.targets).replace(/</g, "\\u003c");
   const background = resolveBackground(definition, mode);
   const monochromeFilter = mode === "light"
@@ -212,57 +210,3 @@ ${presentationStyle}
     .replace(/<\/head>/i, `${focusStyle}</head>`)
     .replace(/<\/body>/i, `${focusScript}</body>`);
 }
-
-function NeuformCraftEffect({
-  definition,
-  mode = "dark",
-  hue = NEUFORM_CRAFT_DEFAULTS.hue,
-  saturation = NEUFORM_CRAFT_DEFAULTS.saturation,
-  brightness = NEUFORM_CRAFT_DEFAULTS.brightness,
-  className,
-  style,
-}: NeuformCraftEffectProps & { definition: EffectDefinition }) {
-  const safeMode: EffectMode = mode === "light" ? "light" : "dark";
-  const background = resolveBackground(definition, safeMode);
-  const source = useMemo(() => buildFocusedDocument(definition, safeMode), [definition, safeMode]);
-  const safeHue = clamp(hue, -180, 180);
-  const safeSaturation = clamp(saturation, 0, 2);
-  const safeBrightness = clamp(brightness, 0.35, 1.65);
-  const filter = safeHue === 0 && safeSaturation === 1 && safeBrightness === 1
-    ? undefined
-    : `hue-rotate(${safeHue}deg) saturate(${safeSaturation}) brightness(${safeBrightness})`;
-
-  return (
-    <iframe
-      className={className}
-      data-mode={safeMode}
-      title={definition.title}
-      srcDoc={source}
-      sandbox="allow-scripts"
-      loading="eager"
-      style={{
-        display: "block",
-        width: "100%",
-        height: "100%",
-        border: 0,
-        background,
-        filter,
-        ...style,
-      }}
-    />
-  );
-}
-
-function createEffectComponent(definition: EffectDefinition) {
-  return function EffectComponent(props: NeuformCraftEffectProps) {
-    return <NeuformCraftEffect {...props} definition={definition} />;
-  };
-}
-
-export const NeonTypography = createEffectComponent(EFFECTS.neon);
-export const WovenCloth = createEffectComponent(EFFECTS.luminaWeaversCloth);
-export const NebulaBackground = createEffectComponent(EFFECTS.julianVanceNebula);
-export const FluidFieldBackground = createEffectComponent(EFFECTS.fluid);
-export const HalftoneFlow = createEffectComponent(EFFECTS.nexusUnifiedFlow);
-export const EmberStorm = createEffectComponent(EFFECTS.emberStorm);
-export const EngravedCertificate = createEffectComponent(EFFECTS.engravedCertificate);
