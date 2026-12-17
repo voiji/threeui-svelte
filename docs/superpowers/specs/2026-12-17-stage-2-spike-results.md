@@ -68,11 +68,13 @@ What I measured:
 - SwiftShader and the M1 GPU give identical numbers.
 - r187 with r128 alpha factors (`CustomBlending`, `blendSrcAlpha = SrcAlphaFactor`) stores the r128 values and shows the same grey.
 - The reference React component always sets `filter: hue-rotate(...)` on its canvas, also at hue 0.
-- On the real page, without the reference filter, the halo difference goes away and the lines turn violet. The foreground ratio drops from 16.18% to 14.41%.
+- On the real page, without the reference filter, the lines turn violet. At (625,70) the reference gives `125,83,222`, and the port gives `140,92,248`.
+- The halo turns violet too: brightest pixel `217,146,253` in the reference and `219,147,255` in the port. With the filter, it is `78,78,79`.
+- With the two alignment fixes from "Rotation offset" applied, the pair gives 7.11% with the filter and 0.00% without it.
 
 What I infer: r128 writes pixels whose color is larger than their alpha. The canvas is premultiplied, so these values are not valid. The CSS filter path in Chrome clamps the color to the alpha, and that gives grey.
 
-The same effect explains the bluer port dots. The dots use opacity 0.8, so r128 stores alpha 0.64. The blue channel of `0xa78bfa` is larger than that and gets clamped.
+The same effect explains the bluer port dots. The dots use opacity 0.8, so r128 stores alpha 0.64. The blue channel of `0xa78bfa` is larger than that and gets clamped. The 0.00% result without the filter confirms that the dots match otherwise.
 
 Still open: I tested Chromium only. Safari and Firefox can show the violet look for the same reference.
 
@@ -85,26 +87,35 @@ Other r128 scenes in `legacy/src` with the same risk: `warp-field` uses `Additiv
 
 ## Rotation offset
 
-The diff image shows a geometry offset, apart from the color result. The reference is about two frames ahead of the port.
+The diff image shows a geometry offset, apart from the color result. The reference is exactly two frames ahead of the port.
 
-I measured this with the reference filter removed and different frame counts for the port:
+The reason is in the r128 design: `resize()` calls `render()`, and every `render()` moves the rotation. Task 10 found two resize calls before the count: one at mount and one at the first ResizeObserver delivery.
+
+A second, smaller cause adds pixel noise. The reference preview is 1102 x 619.875 CSS px, but r128 gives the canvas 619 rows. The browser stretches 619 rows to 619.875 and blurs every dot. The port canvas is 1102 x 620.
+
+I measured both with the reference canvas filter removed. A throwaway copy of the runner changed the port frame count. In the second row it also set the reference preview to 620 px high.
 
 | Port frames minus reference frames | -4 | -2 | -1 | 0 | +1 | +2 | +3 | +4 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Foreground ratio | 31.20% | 23.53% | 19.18% | 14.41% | 10.24% | 8.75% | 10.59% | 14.13% |
+| Preview 619.875 px high | 31.20% | 23.53% | 19.18% | 14.41% | 10.24% | 8.75% | 10.59% | 14.13% |
+| Preview 620 px high | | | | 24.67% | 15.08% | 0.00% | 15.67% | |
 
-The ratio is lowest at +2. This fits the r128 design: `resize()` calls `render()`, and every `render()` moves the rotation.
+At +2 and 620 px, the pair matches with 0.00% (frame 0.00%). So geometry, motion, opaque colors and dots are exact.
 
-About 8.75% stays at the best offset. The diff shows it as single-pixel changes on the sphere dots and along the orbit lines. I did not find its cause. Sub-pixel point raster or a part-frame offset of the line spin are possible.
+The 16.18% failure has three causes, and all are known:
 
-So the 16.18% failure has three parts: the grey color, the frame offset, and an open dot-level residue.
+- The grey color from the reference canvas filter: 7.11% with the alignment fixes in place.
+- The two-frame offset.
+- The 619.875 px stretch in the reference.
+
+The last two are parity tool settings, not port faults.
 
 ## Bundle cost
 
 - `npm run build` gives one chunk over 500 kB, and Vite warns about it. The file is `build/_app/immutable/nodes/4.4__xd9Yn.js`: 769.30 kB, gzip 196.04 kB. It holds three.js and Threlte for the orbital sphere dev page.
 - The brief's command lists `chunks/*.js` only, so it misses this file. The largest file in `chunks/` is 55.29 kB.
 - I ran the preview servers (`node tests/parity/serve.mjs` after a fresh build) and recorded every script that the browser loaded.
-- `/dev/condensation` loads 13 scripts, 104.6 kB in total. None of them holds three.js.
+- `/dev/condensation` loads 13 scripts, about 107 kB of decoded script in total. None of them holds three.js.
 - `/dev/orbital-sphere` loads the three.js node file.
 
 Threlte notes for stage 3:
@@ -116,9 +127,9 @@ Threlte notes for stage 3:
 
 Change the approach for r128 scenes: keep `legacyColor` and declarative Threlte, and add one r128 shim for additive blending.
 
-- Reason: geometry, layout, opaque colors and motion match. The only color fault comes from a blend-factor change between r128 and r187, not from Threlte.
+- Reason: with the tool aligned and the reference filter off, the port matches the reference at 0.00%. The only color fault comes from a blend-factor change between r128 and r187, not from Threlte.
 - Change: a small helper that gives a material the r128 additive blend factors listed above. Use it on every additive material in an r128 scene that has a canvas filter. Orbital sphere and warp field need it now.
 - Owner decision first: grey (the shipped Chrome look) or violet (the source intent). The helper is needed only for grey.
-- Parity tool: step the port two frames more than the reference for r128 renderers, or count the reference renders. Then look at the remaining dot-level residue.
+- Parity tool: step the port two frames more than the reference for r128 renderers, or count the reference renders. Also give the reference preview a whole-pixel height.
 - No version alias is needed. Nothing in the orbital sphere needs r128 itself.
 - Use `running` in `useTask` in place of `start` and `stop`.
