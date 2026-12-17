@@ -16,7 +16,8 @@ describe('package root', () => {
 			'SignalParticles',
 			'OverrideGrid',
 			'NeuformWovenCloth',
-			'NeuformConstellationField'
+			'NeuformConstellationField',
+			'CompanionCloth'
 		]) {
 			expect(name in lib).toBe(false);
 		}

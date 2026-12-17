@@ -56,3 +56,12 @@ export type {
 	GalleryHeadingWeight,
 	PerformanceGaugesVariant
 } from './neuform/isolated.js';
+export { default as ConstellationField } from './components/ConstellationField.svelte';
+export type { ConstellationFieldVariant } from './iframes/constellation-field/variants.js';
+export { default as ShaderButtons } from './components/ShaderButtons.svelte';
+export type {
+	LegacyShaderButtonVariant,
+	ShaderButtonVariant
+} from './iframes/shader-buttons/variants.js';
+export { default as WovenCloth } from './components/WovenCloth.svelte';
+export type { WovenClothVariant } from './iframes/woven-cloth/companions.js';

@@ -820,5 +820,112 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "constellation-field",
+		"reference": "/backgrounds/constellation-field",
+		"port": "/dev/iframe/constellation-field",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"speed": 1,
+			"size": 1,
+			"strokeWidth": 1,
+			"length": 1,
+			"density": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "star-portal",
+		"reference": "/buttons/star-portal",
+		"port": "/dev/iframe/star-portal",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "woven-cloth",
+		"reference": "/three-js/woven-cloth",
+		"port": "/dev/iframe/woven-cloth",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "woven-cloth-iridescent",
+		"reference": "/three-js/woven-cloth/iridescent",
+		"port": "/dev/iframe/woven-cloth",
+		"selector": "iframe",
+		"portSelector": ".woven-cloth-companion",
+		"props": {
+			"variant": "iridescent",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "woven-cloth-atelier",
+		"reference": "/three-js/woven-cloth/atelier",
+		"port": "/dev/iframe/woven-cloth",
+		"selector": "iframe",
+		"portSelector": ".woven-cloth-companion",
+		"props": {
+			"variant": "atelier",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "woven-cloth-washi",
+		"reference": "/three-js/woven-cloth/washi",
+		"port": "/dev/iframe/woven-cloth",
+		"selector": "iframe",
+		"portSelector": ".woven-cloth-companion",
+		"props": {
+			"variant": "washi",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

@@ -2,12 +2,18 @@ import { flushSync, mount, unmount, type Component } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { installFakeObservers, setDocumentHidden } from '../test-utils/observers.js';
 import SparkBadge from './SparkBadge.svelte';
+import ConstellationField from './ConstellationField.svelte';
+import ShaderButtons from './ShaderButtons.svelte';
+import WovenCloth from './WovenCloth.svelte';
 
 // Every public iframe component outside the Neuform modules, with the iframe title it shows
 // with no props. Later tasks add their imports and rows.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const PUBLIC_IFRAME_COMPONENTS: [name: string, component: Component<any>, title: string][] = [
-	['SparkBadge', SparkBadge, 'Animated credential badge in rain']
+	['SparkBadge', SparkBadge, 'Animated credential badge in rain'],
+	['ConstellationField', ConstellationField, 'Constellation Field'],
+	['ShaderButtons', ShaderButtons, 'Imaginie star portal'],
+	['WovenCloth', WovenCloth, 'Woven Cloth kinetic textile']
 ];
 
 describe('public iframe components', () => {
