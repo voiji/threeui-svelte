@@ -30,12 +30,15 @@
 		...attrs
 	}: Props = $props();
 
-	let mounted = $state(true);
+	// The iframe mounts only in the browser, so server render and prerender do not load the page.
+	let mounted = $state(false);
 	let ready = $state(false);
 
 	const frameState = $derived(!mounted ? 'paused' : ready ? 'ready' : 'loading');
 
 	function trackVisibility(host: HTMLElement) {
+		// observeVisibility reports only changes, and its first value is `true`.
+		mounted = true;
 		return observeVisibility(
 			host,
 			(visible) => {
