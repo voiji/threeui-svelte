@@ -144,3 +144,6 @@ export type {
 	EditorialIntroSectionProps,
 	NewsletterFooterSectionProps
 } from './dom/section-elements/types.js';
+export { default as TextAnimationCollection } from './components/TextAnimationCollection.svelte';
+export type { TextAnimationCollectionProps, TextAnimationVariant } from './dom/article-headings/collection.js';
+export type { ArticleHeadingsOptions } from './dom/article-headings/articleHeadings.js';

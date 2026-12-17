@@ -3,9 +3,11 @@ import {
 	CircleButtons,
 	EditorialIntroSection,
 	LumenCta,
-	NewsletterFooterSection
+	NewsletterFooterSection,
+	TextAnimationCollection
 } from '#lib';
 import DarkGlassButton from '#lib/dom/section-elements/DarkGlassButton.svelte';
+import ArticleHeadings from '#lib/dom/article-headings/ArticleHeadings.svelte';
 
 /**
  * Every DOM and CSS component of stage 3d, by catalog id. Internal components use a
@@ -18,4 +20,6 @@ export const DOM_DEV_EFFECTS: Record<string, Component<any>> = {
 	'editorial-intro': EditorialIntroSection,
 	'newsletter-footer': NewsletterFooterSection,
 	'dark-glass-button': DarkGlassButton,
+	'article-headings': TextAnimationCollection,
+	'internal-article-headings': ArticleHeadings,
 };

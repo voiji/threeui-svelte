@@ -1715,5 +1715,23 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "article-headings",
+		"reference": "/text-animation/article-headings",
+		"port": "/dev/dom/article-headings",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"variant": "threeui-intro",
+			"mode": "dark",
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

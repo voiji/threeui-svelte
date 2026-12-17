@@ -9,6 +9,7 @@ import CircleButtons from './CircleButtons.svelte';
 import LumenCta from './LumenCta.svelte';
 import EditorialIntroSection from './EditorialIntroSection.svelte';
 import NewsletterFooterSection from './NewsletterFooterSection.svelte';
+import TextAnimationCollection from './TextAnimationCollection.svelte';
 
 // Every public DOM and CSS component, with a CSS selector for the root element that it renders
 // with no props. Tasks 2 to 6 add their imports and rows.
@@ -18,6 +19,7 @@ const PUBLIC_DOM_COMPONENTS: [name: string, component: Component<any>, rootSelec
 	['LumenCta', LumenCta, '.lumen-cta'],
 	['EditorialIntroSection', EditorialIntroSection, 'section.section-element--testimonial-intro'],
 	['NewsletterFooterSection', NewsletterFooterSection, 'footer.section-element--newsletter-footer'],
+	['TextAnimationCollection', TextAnimationCollection, '.article-headings-component'],
 ];
 
 describe('public DOM components', () => {
