@@ -101,3 +101,11 @@ export { default as ElementsCollection } from './components/ElementsCollection.s
 export { default as SemanticBloom } from './components/SemanticBloom.svelte';
 export type { ElementVariant } from './iframes/elements/elementsBackground.js';
 export type { ElementsVariant } from './iframes/elements/collection.js';
+export { default as RibbonFieldBackground } from './components/RibbonFieldBackground.svelte';
+export { default as StreamConvergenceBackground } from './components/StreamConvergenceBackground.svelte';
+export { default as BellFieldBackground } from './components/BellFieldBackground.svelte';
+export { default as PortalFieldCollection } from './components/PortalFieldCollection.svelte';
+export type { RibbonFieldOptions } from './renderers/ribbon-field/ribbonFieldRenderer.js';
+export type { StreamConvergenceOptions } from './renderers/stream-convergence/streamConvergenceRenderer.js';
+export type { BellFieldOptions } from './renderers/bell-field/bellFieldRenderer.js';
+export type { PortalFieldVariant } from './renderers/portal-field/collection.js';

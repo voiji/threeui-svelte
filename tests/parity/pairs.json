@@ -1444,5 +1444,54 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "ribbon-field",
+		"reference": "/backgrounds/ribbon-field",
+		"port": "/dev/canvas/ribbon-field",
+		"selector": ".threeui-background.ribbon-field",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "stream-convergence",
+		"reference": "/backgrounds/stream-convergence",
+		"port": "/dev/canvas/stream-convergence",
+		"selector": ".threeui-background.stream-convergence",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "bell-field",
+		"reference": "/backgrounds/bell-field",
+		"port": "/dev/canvas/bell-field",
+		"selector": ".threeui-background.bell-field",
+		"settle": 500,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "portal-field",
+		"reference": "/backgrounds/portal-field",
+		"port": "/dev/canvas/portal-field",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"speed": 1,
+			"size": 1,
+			"length": 1,
+			"density": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

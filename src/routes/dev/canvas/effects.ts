@@ -1,5 +1,11 @@
 import type { Component } from 'svelte';
-import { CondensationBackground } from '#lib';
+import {
+	BellFieldBackground,
+	CondensationBackground,
+	PortalFieldCollection,
+	RibbonFieldBackground,
+	StreamConvergenceBackground
+} from '#lib';
 
 /**
  * Every canvas and raw WebGL component of stage 3c, by catalog id. Internal components use a
@@ -7,5 +13,9 @@ import { CondensationBackground } from '#lib';
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const CANVAS_DEV_EFFECTS: Record<string, Component<any>> = {
-	condensation: CondensationBackground
+	condensation: CondensationBackground,
+	'ribbon-field': RibbonFieldBackground,
+	'stream-convergence': StreamConvergenceBackground,
+	'bell-field': BellFieldBackground,
+	'portal-field': PortalFieldCollection,
 };
