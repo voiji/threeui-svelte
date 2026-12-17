@@ -4705,10 +4705,9 @@ Then add this row to `PUBLIC_DOM_COMPONENTS`. With no props, and with `toString`
 	['TextAnimationCollection', TextAnimationCollection, '.article-headings-component'],
 ```
 
-In `src/routes/dev/dom/effects.ts`, add these two imports after the line `import type { Component } from 'svelte';`. The package does not export `ArticleHeadings`, so its import uses the file path.
+In `src/routes/dev/dom/effects.ts`, add `TextAnimationCollection` to the import list from `'#lib'`. If the file has no import from `'#lib'` yet, add `import { TextAnimationCollection } from '#lib';` below the `Component` import. The package does not export `ArticleHeadings`, so its import uses the file path. Add this line below the `Component` import:
 
 ```ts
-import { TextAnimationCollection } from '#lib';
 import ArticleHeadings from '#lib/dom/article-headings/ArticleHeadings.svelte';
 ```
 
@@ -4955,7 +4954,7 @@ describe('RectangleButtons dark-pill', () => {
 
 		expect(reactClasses(root)).toEqual(['section-element', 'section-element--glass-button']);
 		expect(root.dataset.mode).toBe('dark');
-		expect(root.querySelector('button')!.textContent).toBe('Sign up');
+		expect(root.querySelector('.section-button__title')!.textContent).toBe('Sign up');
 		expect(document.body.querySelector('iframe')).toBeNull();
 		unmount(component);
 	});
