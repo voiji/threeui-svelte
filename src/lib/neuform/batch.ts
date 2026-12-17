@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import type { HTMLAttributes } from "svelte/elements";
 
 import constellationFieldSource from "./sources/constellation-field.html?raw";
 import particleDriftSource from "./sources/particle-drift.html?raw";
@@ -20,8 +20,8 @@ import overrideGridSource from "./sources/override-grid.html?raw";
 import topoFieldSource from "./sources/topo-field.html?raw";
 
 type FocusRole = "background" | "ui";
-type NeuformMode = "dark" | "light";
-type NeuformModePreference = NeuformMode | "auto";
+export type NeuformMode = "dark" | "light";
+export type NeuformModePreference = NeuformMode | "auto";
 
 type FocusTarget = {
   selector: string;
@@ -39,7 +39,7 @@ type BakeKnobs = {
   mode: NeuformMode;
 };
 
-type EffectDefinition = {
+export type EffectDefinition = {
   title: string;
   source: string;
   background: string | ((mode: NeuformMode) => string);
@@ -63,9 +63,11 @@ export type NeuformBatchEffectProps = {
   hue?: number;
   saturation?: number;
   brightness?: number;
-  className?: string;
-  style?: CSSProperties;
 };
+
+/** Props of a public batch effect: its options and the attributes of its root element. */
+export type BatchEffectComponentProps = NeuformBatchEffectProps &
+  Omit<HTMLAttributes<HTMLDivElement>, "title">;
 
 export const NEUFORM_BATCH_DEFAULTS = {
   mode: "dark" as NeuformMode,
@@ -83,7 +85,7 @@ export const NEUFORM_BATCH_DEFAULTS = {
 
 const LIGHT_PAPER = "#eef1f6";
 
-function clamp(value: number, minimum: number, maximum: number) {
+export function clamp(value: number, minimum: number, maximum: number) {
   return Math.min(maximum, Math.max(minimum, value));
 }
 
@@ -101,42 +103,13 @@ function glslFloat(value: number, digits = 3) {
   return fixed.includes(".") ? fixed : `${fixed}.0`;
 }
 
-function resolveMode(mode: NeuformMode | number | string | undefined, fallback: NeuformMode = "dark"): NeuformMode {
+export function resolveMode(mode: NeuformMode | number | string | undefined, fallback: NeuformMode = "dark"): NeuformMode {
   if (mode === undefined || mode === null) return fallback;
   if (mode === "light" || mode === 1 || mode === "1") return "light";
   return "dark";
 }
 
-function readAutomaticMode(): NeuformMode {
-  if (typeof document === "undefined" || typeof window === "undefined") return "dark";
-  const root = document.documentElement;
-  const declared = root.dataset.scheme ?? root.dataset.theme;
-  if (declared === "light" || declared === "dark") return declared;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function useAutomaticMode(enabled: boolean) {
-  const [mode, setMode] = useState<NeuformMode>(readAutomaticMode);
-
-  useEffect(() => {
-    if (!enabled || typeof document === "undefined" || typeof window === "undefined") return undefined;
-    const root = document.documentElement;
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => setMode(readAutomaticMode());
-    const observer = new MutationObserver(update);
-    observer.observe(root, { attributes: true, attributeFilter: ["data-scheme", "data-theme"] });
-    media.addEventListener("change", update);
-    update();
-    return () => {
-      observer.disconnect();
-      media.removeEventListener("change", update);
-    };
-  }, [enabled]);
-
-  return mode;
-}
-
-function resolveBackground(background: EffectDefinition["background"], mode: NeuformMode) {
+export function resolveBackground(background: EffectDefinition["background"], mode: NeuformMode) {
   return typeof background === "function" ? background(mode) : background;
 }
 
@@ -173,7 +146,7 @@ function patchDiagnosticsPanel(source: string, { mode }: BakeKnobs) {
   return next;
 }
 
-const EFFECTS = {
+export const EFFECTS = {
   constellationField: {
     title: "Constellation Field",
     source: constellationFieldSource,
@@ -680,7 +653,7 @@ main > .group > [data-wireframe-visual] > :not(canvas) { display: none !importan
   },
 } as const satisfies Record<string, EffectDefinition>;
 
-function buildFocusedDocument(
+export function buildFocusedDocument(
   definition: EffectDefinition,
   knobs: BakeKnobs & {
     speed: number;
@@ -804,120 +777,7 @@ ${definition.focusCss ?? ""}
     .replace(/<\/body>/i, `${focusScript}</body>`);
 }
 
-function NeuformBatchEffect({
-  definition,
-  variant = "cube",
-  mode,
-  speed = NEUFORM_BATCH_DEFAULTS.speed,
-  size = NEUFORM_BATCH_DEFAULTS.size,
-  gap = NEUFORM_BATCH_DEFAULTS.gap,
-  length = NEUFORM_BATCH_DEFAULTS.length,
-  density = NEUFORM_BATCH_DEFAULTS.density,
-  strokeWidth = NEUFORM_BATCH_DEFAULTS.strokeWidth,
-  opacity = NEUFORM_BATCH_DEFAULTS.opacity,
-  hue = NEUFORM_BATCH_DEFAULTS.hue,
-  saturation = NEUFORM_BATCH_DEFAULTS.saturation,
-  brightness = NEUFORM_BATCH_DEFAULTS.brightness,
-  className,
-  style,
-}: NeuformBatchEffectProps & { definition: EffectDefinition }) {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const requestedMode = mode ?? definition.defaultMode ?? NEUFORM_BATCH_DEFAULTS.mode;
-  const automaticMode = useAutomaticMode(requestedMode === "auto");
-  const resolvedMode = requestedMode === "auto"
-    ? automaticMode
-    : resolveMode(requestedMode, NEUFORM_BATCH_DEFAULTS.mode);
-  const background = resolveBackground(definition.background, resolvedMode);
-  const safeSpeed = clamp(speed, 0, 3);
-  // Size accepts both multipliers (most effects) and absolute pixels (override grid).
-  const safeSize = clamp(size, 0.05, 200);
-  const safeGap = clamp(gap, 0, 64);
-  const safeLength = clamp(length, 0.35, 2.5);
-  const safeDensity = clamp(density, 0.25, 2.5);
-  const safeStrokeWidth = clamp(strokeWidth, 0.25, 8);
-  const safeOpacity = clamp(opacity, 0.05, 1);
-  const safeHue = clamp(hue, -180, 180);
-  const safeSaturation = clamp(saturation, 0, 2);
-  const safeBrightness = clamp(brightness, 0.35, 1.65);
-
-  // Rebuild when baked geometry/mode knobs change. Speed/opacity stay live via postMessage + time wrap.
-  const source = useMemo(
-    () =>
-      buildFocusedDocument(definition, {
-        variant,
-        mode: resolvedMode,
-        speed: NEUFORM_BATCH_DEFAULTS.speed,
-        size: safeSize,
-        gap: safeGap,
-        length: safeLength,
-        density: safeDensity,
-        strokeWidth: safeStrokeWidth,
-        opacity: NEUFORM_BATCH_DEFAULTS.opacity,
-      }),
-    [definition, resolvedMode, safeDensity, safeGap, safeLength, safeSize, safeStrokeWidth, variant],
-  );
-
-  useEffect(() => {
-    const frame = iframeRef.current?.contentWindow;
-    if (!frame) return;
-    frame.postMessage(
-      {
-        type: "threeui-controls",
-        controls: {
-          mode: resolvedMode,
-          speed: safeSpeed,
-          size: safeSize,
-          gap: safeGap,
-          length: safeLength,
-          density: safeDensity,
-          strokeWidth: safeStrokeWidth,
-          opacity: safeOpacity,
-        },
-      },
-      "*",
-    );
-  }, [resolvedMode, safeDensity, safeGap, safeLength, safeOpacity, safeSize, safeSpeed, safeStrokeWidth, source]);
-
-  const filter =
-    safeHue === 0 && safeSaturation === 1 && safeBrightness === 1
-      ? undefined
-      : `hue-rotate(${safeHue}deg) saturate(${safeSaturation}) brightness(${safeBrightness})`;
-
-  return (
-    <iframe
-      ref={iframeRef}
-      className={className}
-      title={definition.title}
-      srcDoc={source}
-      sandbox="allow-scripts"
-      loading="eager"
-      style={{
-        display: "block",
-        width: "100%",
-        height: "100%",
-        border: 0,
-        background,
-        filter,
-        ...style,
-      }}
-    />
-  );
-}
-
-function createEffectComponent(definition: EffectDefinition) {
-  return function EffectComponent(props: NeuformBatchEffectProps) {
-    return <NeuformBatchEffect {...props} definition={definition} />;
-  };
-}
-
-export const ConstellationField = createEffectComponent(EFFECTS.constellationField);
-export const ParticleDrift = createEffectComponent(EFFECTS.particleDrift);
-export const ParticleNetwork = createEffectComponent(EFFECTS.particleNetwork);
-export const FluxVortex = createEffectComponent(EFFECTS.fluxVortex);
-export const PortalField = createEffectComponent(EFFECTS.portalField);
-export const FlowField = createEffectComponent(EFFECTS.flowField);
-export const AmberHalftone = createEffectComponent(EFFECTS.amberHalftone);
-const DIAGNOSTICS_PANEL_VARIANTS = {
+export const DIAGNOSTICS_PANEL_VARIANTS = {
   layers: EFFECTS.diagnosticsLayers,
   nodes: EFFECTS.diagnosticsNodes,
   flow: EFFECTS.diagnosticsFlow,
@@ -929,21 +789,3 @@ export const DIAGNOSTICS_PANEL_DEFAULTS = {
   ...NEUFORM_BATCH_DEFAULTS,
   variant: "layers",
 } as const;
-
-export function DiagnosticsPanel({
-  variant = DIAGNOSTICS_PANEL_DEFAULTS.variant,
-  ...props
-}: NeuformBatchEffectProps & { variant?: DiagnosticsPanelVariant }) {
-  const definition = DIAGNOSTICS_PANEL_VARIANTS[variant] ?? DIAGNOSTICS_PANEL_VARIANTS.layers;
-  return <NeuformBatchEffect {...props} definition={definition} />;
-}
-export const SignalParticles = createEffectComponent(EFFECTS.signalParticles);
-export const SkeuomorphicToggle = createEffectComponent(EFFECTS.skeuomorphicToggle);
-export const MatrixField = createEffectComponent(EFFECTS.matrixField);
-export const GatewayFlow = createEffectComponent(EFFECTS.gatewayFlow);
-export const ConnectivityGraph = createEffectComponent(EFFECTS.connectivityGraph);
-export const InterfaceLines = createEffectComponent(EFFECTS.interfaceLines);
-export const WireframeForms = createEffectComponent(EFFECTS.wireframeForms);
-export const DefenseLines = createEffectComponent(EFFECTS.defenseLines);
-export const OverrideGrid = createEffectComponent(EFFECTS.overrideGrid);
-export const TopoField = createEffectComponent(EFFECTS.topoField);
