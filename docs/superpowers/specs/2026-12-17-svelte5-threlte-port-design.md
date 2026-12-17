@@ -1,6 +1,6 @@
 # Svelte 5 and Threlte port of ThreeUI Community
 
-Date: 2026-12-17. Status: approved in conversation, waiting for written review.
+Date: 2026-12-17. Status: approved. Revision 2 corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity harness, after research for the implementation plan.
 
 ## Goal
 
@@ -43,11 +43,13 @@ The Three.js scenes use three different versions today: `three128` (Three.js r12
 | Scope | The package and the full site. |
 | Threlte | Use Threlte only for the Three.js scenes. Raw WebGL, canvas 2D, and iframe components do not use Three.js. |
 | Large Three.js scenes | Bookshelf and temple night first run as imperative code inside the Threlte `<Canvas>`. They become declarative in later steps. |
-| Three.js version | One current version for all scenes. The version aliases go away. |
+| Three.js version | One current version for all scenes. The `three128` and `three165` aliases stay as development dependencies until the last scene that uses them is ported. |
 | Upstream sync | Removed. The fork is independent. |
 | Package name | `@voiji/threeui-svelte`, published to npm with provenance by a release workflow. |
 | Repository | `github.com/voiji/threeui-svelte`. |
-| Site framework | SvelteKit with `adapter-static`. Every route is prerendered. |
+| Site framework | SvelteKit 3 with `adapter-static`. Every route is prerendered. |
+| TypeScript | `^6.0.3`. SvelteKit 3 accepts `^6.0.0 \|\| ^7.1.0`, and the newest 7.x release is 7.0.2, which is outside that range. |
+| Implementation plans | One plan for each stage. Each plan starts after the previous stage passes, because later stages depend on the stage 2 spike results. |
 
 ## Section 1: Architecture and repository layout
 
@@ -58,17 +60,48 @@ src/
   lib/                    the npm package, built with svelte-package
     components/           one .svelte file per public component
     scenes/               Threlte scenes for the Three.js components
-    renderers/            the framework-free renderers, moved from src/shaders
+    renderers/            the framework-free renderers, moved one at a time
     attachments/          shared lifecycle code (Section 2)
+    styles/               shared CSS that components import
     index.ts              public exports
   routes/                 the site pages
   site/                   code that only the site uses: catalog, search, theme, SEO
 static/                   the current public/ folder: iframe pages, fonts, assets
+legacy/                   the React code during the port, deleted at the end
 ```
 
-`svelte-package` builds only `src/lib`. The site imports the package code as `$lib`, so the site tests the same code that npm users get. This replaces `vite.lib.config.js`, `tsconfig.lib.json`, `scripts/generate-library-entry.mjs`, and the generated files in `src/package-components/`.
+SvelteKit 3 has these setup rules, taken from the `sv create --template library` output:
 
-The package ships `.svelte` source files. The consuming app compiles them, so `svelte` is a peer dependency. The other peer dependencies are `three` and `@threlte/core`. Components that do not use Three.js do not import it. An app that uses only canvas or WebGL components does not download Three.js.
+- The SvelteKit configuration lives in `vite.config.ts`, in the `sveltekit({ ... })` plugin call. There is no `svelte.config.js`.
+- `tsconfig.json` extends `$app/tsconfig`.
+- The library alias is `#lib`, declared in the `imports` field of `package.json`. The old `$lib` alias does not exist.
+- Relative imports inside `src/lib` use full file names with the `.js` extension, because `svelte-package` output follows Node ESM rules.
+
+`svelte-package` builds only `src/lib`. The site imports the package code through `#lib`, so the site tests the same code that npm users get. This replaces `vite.lib.config.js`, `tsconfig.lib.json`, `scripts/generate-library-entry.mjs`, and the generated files in `src/package-components/`.
+
+The package ships `.svelte` source files. The consuming app compiles them, so `svelte` is a peer dependency.
+
+### Package entry points
+
+| Export | Target | Use |
+| --- | --- | --- |
+| `.` | `dist/index.js` | All components from one import. |
+| `./components/*` | `dist/components/*.svelte` | One component, with the smallest import graph. |
+| `./assets/*` | `static/*` | The HTML pages and their files that URL-loaded components need. |
+
+- `three` and `@threlte/core` are optional peer dependencies, marked in `peerDependenciesMeta`. Only the Three.js components import them. An app that imports canvas or WebGL components through `./components/*` does not download Three.js.
+- `sideEffects` is `["**/*.css"]`, so bundlers can remove unused components from the root import.
+
+### Styles
+
+The React package shipped one global `style.css`. The Svelte package ships no global stylesheet. Each component keeps its own rules in a scoped `<style>` block. Rules that many components share, such as the `.threeui-background` size and position rules from `community.css`, move to files in `#lib/styles/`. Each component imports the shared files that it needs.
+
+### HTML pages in iframes
+
+The iframe components load their HTML in one of two ways. Both stay as they are.
+
+- About 20 components import the HTML with `?raw` and pass it to the iframe as `srcdoc`. These files move into `src/lib`, so they ship inside the package. This works in apps built with Vite, which handles `?raw` imports.
+- Five components load a page by URL: spark badge, landscape, Japanese tower, the landing pages, and the sketchbook. These pages and their files stay in `static/`. The package `files` field includes those folders, and the `./assets/*` export points to them. As in the React package, each component takes a `sourceUrl` or `assetBaseUrl` prop. The README tells users to copy the files into their public folder or to set that prop.
 
 ### Routes
 
@@ -81,6 +114,10 @@ The routes are file-based. All current URLs stay the same.
 | `/[category]` | Browse filtered by category |
 | `/[category]/[slug]/[[variant]]` | Component detail page |
 | `/installation` | Installation documentation |
+
+The prerender crawler finds pages only through links. Each dynamic route therefore exports an `entries` function that lists every category, slug, variant, tag, and legacy path from the catalog.
+
+Reading `url.searchParams` during prerender is forbidden. The browse filters and sort read the search parameters only in the browser.
 
 The legacy redirects in `RENAMED_SHADER_IDS`, `RENAMED_SHADER_VARIANTS`, and `LEGACY_SHADER_CATEGORY_SEGMENTS` stay, so old links still work. A prerendered site cannot send HTTP redirects. Each legacy path becomes a prerendered page that redirects in the browser. That page has a canonical link to the new URL.
 
@@ -109,7 +146,7 @@ Each component type uses one shared building block.
 
 ### Canvas and raw WebGL components
 
-The attachment factory `renderLoop(createRenderer, getOptions)` in `$lib/attachments/renderLoop.ts` replaces the `useEffect` block that every React wrapper repeats. It does these steps:
+The attachment factory `renderLoop(createRenderer, getOptions)` in `#lib/attachments/renderLoop.ts` replaces the `useEffect` block that every React wrapper repeats. It does these steps:
 
 1. When the element mounts, calls `createRenderer(canvas, getOptions)`.
 2. Resizes the renderer with a `ResizeObserver`.
@@ -125,13 +162,13 @@ A typical component:
 ```svelte
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
-  import { renderLoop } from '$lib/attachments/renderLoop';
-  import { splitProps } from '$lib/attachments/splitProps';
+  import { renderLoop } from '#lib/attachments/renderLoop.js';
+  import { splitProps } from '#lib/attachments/splitProps.js';
   import {
     createCondensationRenderer,
     CONDENSATION_DEFAULTS,
     type CondensationOptions,
-  } from '$lib/renderers/condensation';
+  } from '#lib/renderers/condensation/condensationRenderer.js';
 
   type Props = Partial<CondensationOptions> & HTMLAttributes<HTMLDivElement>;
   let { class: className, ...rest }: Props = $props();
@@ -161,11 +198,13 @@ The shared component `HtmlDocumentFrame.svelte` loads a page from `static/`. It 
 
 ### Threlte scenes
 
-Each Three.js component renders a Threlte `<Canvas>`. The scene lives in `$lib/scenes/<name>/Scene.svelte`.
+Each Three.js component renders a Threlte `<Canvas>`. The scene lives in `#lib/scenes/<name>/Scene.svelte`.
 
 - Small and medium scenes become declarative `<T.Mesh>` and `<T.ShaderMaterial>` trees. Props set the uniforms directly. Threlte then requests a new frame without extra code.
 - Bookshelf and temple night first run as one imperative module inside `<Canvas>`. They use the renderer, the camera, and the `useTask` frame loop from Threlte. Parts become declarative in later steps.
 - Scenes that do not animate use `renderMode="on-demand"`.
+- The Threlte `<Canvas>` defaults differ from the original renderers. Each scene sets `toneMapping={NoToneMapping}` and `dpr={[1, 2]}`, because the originals use no tone mapping and `Math.min(devicePixelRatio, 2)`.
+- In Three.js, `ColorManagement.enabled` is one global value for the whole page. Scenes do not change it, because a change in one scene changes all the others. To get the look of an r128 scene, the scene sets the canvas `colorSpace` to `LinearSRGBColorSpace` and creates its colors with the `legacyColor(hex)` helper. That helper reads the hex value as linear, as r128 did. The stage 2 spike measures whether this matches.
 
 ### DOM and CSS components
 
@@ -194,7 +233,7 @@ Rectangle buttons, circle buttons, section elements, and text animations are dir
 `src/data/shaders.tsx` splits into two files:
 
 - `src/site/catalog/data.ts` holds the metadata: ids, labels, tags, controls, variants, and contract rows. It is plain typed data, moved one time by a script. It does not reference components.
-- `src/site/catalog/loaders.ts` maps each id to `() => import('$lib/components/X.svelte')`. The detail page loads the component in an `{#await}` block, so each page downloads only its own component.
+- `src/site/catalog/loaders.ts` maps each id to `() => import('#lib/components/X.svelte')`. The detail page loads the component in an `{#await}` block, so each page downloads only its own component.
 
 Because the data does not reference components, `+page.ts` can import it during prerender without loading WebGL code. The server never evaluates `three` and never reads `window`.
 
@@ -214,7 +253,7 @@ Live previews render only in the browser. The prerendered HTML shows the thumbna
 
 ### Code tab
 
-The Code tab reads the Svelte source with `import.meta.glob('$lib/**/*', { query: '?raw' })` at build time. Each catalog entry lists its source files. The "copy as prompt" bundle in `buildCopyBundles.js` reads the same files, and its install text describes the Svelte package.
+The Code tab reads the Svelte source with `import.meta.glob('#lib/**/*', { query: '?raw' })` at build time. Each catalog entry lists its source files. The "copy as prompt" bundle in `buildCopyBundles.js` reads the same files, and its install text describes the Svelte package.
 
 ### Installation page
 
@@ -229,14 +268,17 @@ Before the first change, tag the current commit as `react-reference`.
 A Playwright script runs both apps: the React app from a git worktree of the tag, and the Svelte app. For each of the 111 routes, it does these steps:
 
 1. Opens the route in both apps.
-2. Freezes the clock and moves it to the same time step.
+2. Freezes the clock, replaces `Math.random` with the same seeded generator, and moves both apps forward by the same number of frames.
 3. Takes a screenshot of each app.
 4. Compares the screenshots with a pixel tolerance.
 
 The script writes a report that lists each route with a difference and shows the two images side by side.
 
+A frozen clock alone is not enough. The renderers call `Math.random()`, and some scenes, such as the orbital sphere, move by a fixed step per frame and not per unit of time. The seed only works if the port calls `Math.random()` in the same order as the original. A ported component therefore keeps the order in which the original creates its random values.
+
 Limits:
 
+- If a component runs in a sandboxed iframe, make sure that the clock and the seed also reach that iframe.
 - Headless Chrome uses SwiftShader for WebGL. Before the script depends on the frozen clock, make sure that the clock controls `requestAnimationFrame` and `performance.now()`.
 - The Three.js scenes will not match pixel for pixel after the version change. A person reviews those images and fixes visible color and lighting changes. The target is no visible difference, not zero pixels of difference.
 - Scripted interaction checks (pointer, scroll, controls) cover a sample of components, not all of them.
@@ -255,13 +297,13 @@ Limits:
 
 Each stage is one branch that ends with a passing build.
 
-1. Scaffold and clean up. Create the SvelteKit project and the `svelte-package` configuration. Move the renderers without changes. Remove the items in "Removed".
+1. Scaffold and clean up. Move the React code to `legacy/`. Create the SvelteKit project and the `svelte-package` configuration. Remove the items in "Removed". Each renderer moves from `legacy/` into `src/lib/renderers/` in the same task as its component, because everything in `src/lib` is packaged.
 2. Shared parts and a Three.js spike. Build `renderLoop`, `splitProps`, and `HtmlDocumentFrame`. Set up Threlte on one current Three.js version. Port the orbital sphere scene (r128, 57 lines) first, to measure the cost of the color management change before the plan depends on it.
 3. Components, from the lowest risk to the highest: iframe components, canvas and raw WebGL, DOM and CSS, small Threlte scenes, then bookshelf and temple night. Each component gets a temporary test page until the shell exists.
 4. Site shell: layout, browse, search, theme, detail page, controls, and the Code tab.
 5. Parity sweep and release. Run the full screenshot comparison and fix the differences. Write the README for `@voiji/threeui-svelte`. Add a release workflow that publishes with provenance. The port does not publish. The owner runs the first release.
 
-When all stages pass, remove the React files. The `react-reference` tag keeps them available for comparison.
+When all stages pass, delete `legacy/`. The `react-reference` tag keeps them available for comparison.
 
 ## Risks
 
