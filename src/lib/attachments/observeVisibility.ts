@@ -21,8 +21,9 @@ export function observeVisibility(
 	};
 
 	const observer = new IntersectionObserver(
-		([entry]) => {
-			intersecting = entry?.isIntersecting ?? true;
+		(entries) => {
+			// A batch lists entries in time order, so the last one is the current state.
+			intersecting = entries.at(-1)?.isIntersecting ?? true;
 			update();
 		},
 		{ rootMargin }

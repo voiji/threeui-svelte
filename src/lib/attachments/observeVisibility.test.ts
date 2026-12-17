@@ -37,6 +37,19 @@ describe('observeVisibility', () => {
 		expect(onChange).not.toHaveBeenCalled();
 	});
 
+	test('uses the last entry when one callback batches several entries', () => {
+		const onChange = vi.fn();
+		const element = document.createElement('div');
+		observeVisibility(element, onChange);
+
+		FakeIntersectionObserver.instances[0].callback([
+			{ isIntersecting: false, target: element },
+			{ isIntersecting: true, target: element }
+		]);
+
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
 	test('reports false while the document is hidden', () => {
 		const onChange = vi.fn();
 		observeVisibility(document.createElement('div'), onChange);
