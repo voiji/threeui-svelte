@@ -63,11 +63,14 @@ src/
     renderers/            the framework-free renderers, moved one at a time
     attachments/          shared lifecycle code (Section 2)
     styles/               shared CSS that components import
+    frames/               the shared iframe component (Section 2)
+    test-utils/           fake observers for unit tests, left out of the package
     index.ts              public exports
   routes/                 the site pages
   site/                   code that only the site uses: catalog, search, theme, SEO
 static/                   the current public/ folder: iframe pages, fonts, assets
 legacy/                   the React code during the port, deleted at the end
+tests/parity/             the parity tool (Section 4)
 ```
 
 SvelteKit 3 has these setup rules, taken from the `sv create --template library` output:

@@ -26,7 +26,7 @@
 - Use `class={[...]}` arrays for classes. Use `{@attach}` for code that runs on an element.
 - If a value depends on props, it is a `$derived` value.
 - An attachment must not read reactive state during setup. Pass options to renderers as a getter function.
-- After you write or change a `.svelte` file, run `npx @sveltejs/mcp svelte-autofixer <path> --svelte-version 5.61.1` and fix every issue that it reports.
+- After you write or change a `.svelte` file, run `npx @sveltejs/mcp svelte-autofixer <path> --svelte-version 5.61.1` and fix every issue that it reports. This rule covers route pages in `src/routes` too, such as the test pages under `src/routes/dev/`.
 - Each component takes the same props as the React version, with the same names and defaults. The one exception: `className` becomes `class`.
 - Each commit message ends with the line `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Do not publish to npm. Do not push tags.
@@ -1191,6 +1191,8 @@ vi.mock('../renderers/condensation/condensationRenderer.js', async (importOrigin
 		createCondensationRenderer: vi.fn(
 			(_canvas: HTMLCanvasElement, getOptions: () => Record<string, unknown>) => {
 				created.push({ getOptions });
+				// Read the options during creation, like the real renderer does.
+				getOptions();
 				return { resize: vi.fn(), render: vi.fn(), dispose: vi.fn() };
 			}
 		)
@@ -1214,6 +1216,8 @@ describe('CondensationBackground', () => {
 
 	test('passes the defaults merged with the props to the renderer', () => {
 		const component = mount(CondensationBackground, { target: document.body, props: { speed: 2 } });
+		// mount() does not run attachments. flushSync() runs them.
+		flushSync();
 
 		expect(created[0].getOptions()).toEqual({ speed: 2, dropAmount: 1, opacity: 1 });
 		unmount(component);
@@ -1222,6 +1226,7 @@ describe('CondensationBackground', () => {
 	test('updates the options without creating a new renderer', () => {
 		const props = $state({ speed: 2 });
 		const component = mount(CondensationBackground, { target: document.body, props });
+		flushSync();
 
 		props.speed = 3;
 		flushSync();
@@ -1428,10 +1433,13 @@ describe('HtmlDocumentFrame', () => {
 	});
 
 	function render(props: Record<string, unknown> = {}) {
-		return mount(HtmlDocumentFrame, {
+		const component = mount(HtmlDocumentFrame, {
 			target: document.body,
 			props: { title: 'Demo', src: '/demo.html', frameClass: 'demo__frame', ...props }
 		});
+		// mount() does not run attachments. flushSync() runs them.
+		flushSync();
+		return component;
 	}
 
 	test('renders a sandboxed iframe in the loading state', () => {
@@ -1504,6 +1512,7 @@ Expected: FAIL, because `./HtmlDocumentFrame.svelte` does not exist.
 
 ```svelte
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { observeVisibility } from '../attachments/observeVisibility.js';
 
@@ -1546,7 +1555,8 @@ Expected: FAIL, because `./HtmlDocumentFrame.svelte` does not exist.
 				mounted = visible;
 				if (!visible) ready = false;
 			},
-			{ rootMargin }
+			// rootMargin is read once per mount, so a change does not re-run the attachment.
+			{ rootMargin: untrack(() => rootMargin) }
 		);
 	}
 </script>
@@ -2297,7 +2307,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 **Interfaces:**
 - Consumes: the test pages from Tasks 6, 7, and 9, and `DevStage` with its `?parity` mode (Task 2). The React production build in `../threeui-svelte-react-reference/dist` (Task 1).
 - Produces:
-  - `npm run parity:probe`, `npm run parity:serve`, and `npm run parity [name ...]`.
+  - `npm run parity:probe`, `npm run parity:serve`, and `npm run parity -- [name ...]`.
   - The report in `tests/parity/report/`: `index.html`, `results.json`, and three PNG files for each pair.
   - `classify(mismatchRatio: number, pair: { tolerance: number }): 'match' | 'review' | 'fail'`.
   - `startServers(): Promise<() => void>`, with `REFERENCE_URL = 'http://localhost:5174'` and `PORT_URL = 'http://localhost:5173'`.
@@ -2471,6 +2481,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const clockScript = await readFile(join(here, 'frame-clock.js'), 'utf8');
 
 // The first value of the seeded sequence, computed the same way as in frame-clock.js.
+// This copy is on purpose: it checks the clock against an independent value.
+// If you change the seed or the generator in frame-clock.js, change it here too.
 function firstSeeded() {
 	let seed = 0x5eed;
 	seed = (seed + 0x6d2b79f5) | 0;
@@ -2487,18 +2499,14 @@ await page.route('http://parity.test/**', (route) =>
 	route.fulfill({
 		contentType: 'text/html',
 		body: `<!doctype html><body>
+<script>window.addEventListener('message', (event) => { window.__frameMsg = event.data; }, { once: true });</script>
 <iframe sandbox="allow-scripts" srcdoc="<script>parent.postMessage({ random: Math.random(), now: performance.now(), parity: typeof window.__parity }, '*')</script>"></iframe>
 </body>`
 	})
 );
 
-const fromFrame = page.evaluate(
-	() =>
-		new Promise((resolve) =>
-			window.addEventListener('message', (event) => resolve(event.data), { once: true })
-		)
-);
 await page.goto('http://parity.test/');
+await page.waitForFunction(() => window.__frameMsg);
 const main = await page.evaluate(() => {
 	let count = 0;
 	const tick = () => {
@@ -2513,7 +2521,7 @@ const main = await page.evaluate(() => {
 	const after = window.__parity.step(3);
 	return { random, afterReseed, calls: window.__parity.randomCalls, count, after, parity: typeof window.__parity };
 });
-const frame = await fromFrame;
+const frame = await page.evaluate(() => window.__frameMsg);
 await browser.close();
 
 const expected = firstSeeded();
@@ -2666,11 +2674,12 @@ const clockScript = await readFile(join(here, 'frame-clock.js'), 'utf8');
 const selected = process.argv.slice(2);
 const runPairs = selected.length ? pairs.filter((pair) => selected.includes(pair.name)) : pairs;
 
-// Hide the FPS meter and tool buttons on top of the reference preview,
+// Hide the FPS meter and tool buttons on top of the reference preview.
+// Opacity keeps the Restart button clickable. Visibility hidden does not.
 // and give both apps the same black backdrop behind transparent components.
 const REFERENCE_CSS = `
 .shader-preview { background: #000 !important; }
-.shader-preview > :not(:first-child) { visibility: hidden !important; }`;
+.shader-preview > :not(:first-child) { opacity: 0 !important; transition: none !important; }`;
 
 const stopServers = await startServers();
 const browser = await chromium.launch({
@@ -2693,10 +2702,17 @@ async function stepAndShoot(page, selector, frames) {
 	// Real time passes here so that lazy chunks and iframe pages load. Frame time stays frozen.
 	await page.waitForTimeout(SETTLE_MS);
 	const randomCalls = await page.evaluate(() => window.__parity.randomCalls);
+	// The main page must have the clock. If it does not, this throws and the pair fails.
+	await page.evaluate((count) => window.__parity.step(count), frames);
+	// A sub-frame without the clock, such as a cross-origin page, is skipped and counted.
+	let skippedFrames = 0;
 	for (const frame of page.frames()) {
-		await frame.evaluate((count) => window.__parity?.step(count), frames).catch(() => {});
+		if (frame === page.mainFrame()) continue;
+		await frame.evaluate((count) => window.__parity.step(count), frames).catch(() => {
+			skippedFrames += 1;
+		});
 	}
-	return { box: await element.boundingBox(), png: await element.screenshot(), randomCalls };
+	return { box: await element.boundingBox(), png: await element.screenshot(), randomCalls, skippedFrames };
 }
 
 async function captureReference(pair) {
@@ -2727,6 +2743,15 @@ async function capturePort(pair, size) {
 	const result = await stepAndShoot(page, pair.selector, pair.frames);
 	await context.close();
 	return result;
+}
+
+// A blank image compared with a blank image scores 0%. Treat it as a failed render.
+function isBlank(png) {
+	const { data } = PNG.sync.read(png);
+	for (let i = 4; i < data.length; i += 4) {
+		if (data[i] !== data[0] || data[i + 1] !== data[1] || data[i + 2] !== data[2] || data[i + 3] !== data[3]) return false;
+	}
+	return true;
 }
 
 function compare(referencePng, portPng) {
@@ -2770,8 +2795,18 @@ try {
 			pair.random === 'seeded' && randomCalls.reference !== randomCalls.port
 				? 'random calls differ: result not valid'
 				: '';
-		const note = [sizeNote, seedNote].filter(Boolean).join('; ');
-		const verdict = seedNote ? 'fail' : classify(ratio, pair);
+		const blankNote = [
+			isBlank(reference.png) ? 'reference image is blank' : '',
+			isBlank(port.png) ? 'port image is blank' : ''
+		]
+			.filter(Boolean)
+			.join('; ');
+		const frameNote =
+			reference.skippedFrames || port.skippedFrames
+				? `sub-frames without clock: ${reference.skippedFrames} / ${port.skippedFrames}`
+				: '';
+		const note = [sizeNote, seedNote, blankNote, frameNote].filter(Boolean).join('; ');
+		const verdict = seedNote || blankNote ? 'fail' : classify(ratio, pair);
 		await writeFile(join(outDir, `${pair.name}-reference.png`), reference.png);
 		await writeFile(join(outDir, `${pair.name}-port.png`), port.png);
 		if (diff) await writeFile(join(outDir, `${pair.name}-diff.png`), diff);
@@ -2795,7 +2830,7 @@ npm run parity
 
 Expected: one line for each pair, such as `match  condensation 0.41%`. The run writes `tests/parity/report/index.html`. Open it and look at each row:
 
-- If a reference or port image is blank or one single color, the component did not render in that app. The result is not valid. Find the cause before Task 11.
+- If a row says `image is blank`, the component did not render in that app, and the tool marks the pair `fail`. Find the cause before Task 11.
 - If a seeded pair shows `random calls differ`, the two apps used different random values. Find the extra calls before Task 11.
 
 If the constant random value breaks the orbital sphere in either app, change two settings of that pair. Set `random` to `"seeded"` and `tolerance` to `0.15`. Run it again, and record the change in Task 11. The two apps then use different random values, so that result shows only large differences.
