@@ -69,5 +69,221 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "particle-network",
+		"reference": "/backgrounds/particle-network",
+		"port": "/dev/neuform/particle-network",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"speed": 1,
+			"size": 1,
+			"length": 1,
+			"density": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "flux-vortex",
+		"reference": "/three-js/flux-vortex",
+		"port": "/dev/neuform/flux-vortex",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"speed": 1,
+			"size": 1,
+			"length": 1,
+			"density": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "flow-field",
+		"reference": "/backgrounds/flow-field",
+		"port": "/dev/neuform/flow-field",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"speed": 1,
+			"size": 1,
+			"length": 1,
+			"density": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "amber-halftone",
+		"reference": "/backgrounds/amber-halftone",
+		"port": "/dev/neuform/amber-halftone",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"speed": 1,
+			"size": 1,
+			"length": 1,
+			"density": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "gateway-flow",
+		"reference": "/backgrounds/gateway-flow",
+		"port": "/dev/neuform/gateway-flow",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"speed": 1,
+			"size": 1,
+			"length": 1,
+			"density": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "interface-lines",
+		"reference": "/backgrounds/interface-lines",
+		"port": "/dev/neuform/interface-lines",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"speed": 1,
+			"size": 1,
+			"length": 1,
+			"density": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "wireframe-forms",
+		"reference": "/ui-elements/wireframe-forms",
+		"port": "/dev/neuform/wireframe-forms",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"speed": 3,
+			"size": 1,
+			"length": 1,
+			"density": 1,
+			"opacity": 0.35,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "defense-lines",
+		"reference": "/backgrounds/defense-lines",
+		"port": "/dev/neuform/defense-lines",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"speed": 1,
+			"size": 1,
+			"length": 1,
+			"density": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "topo-field",
+		"reference": "/backgrounds/topo-field",
+		"port": "/dev/neuform/topo-field",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"speed": 1,
+			"size": 1,
+			"length": 1,
+			"density": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "diagnostics-panel",
+		"reference": "/ui-elements/diagnostics-panel",
+		"port": "/dev/neuform/diagnostics-panel",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"props": {
+			"mode": "dark",
+			"speed": 1,
+			"size": 1,
+			"opacity": 1,
+			"hue": 0,
+			"saturation": 1,
+			"brightness": 1
+		},
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

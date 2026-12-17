@@ -4,11 +4,33 @@ import * as batch from '../neuform/batch.js';
 import { installFakeObservers, setDocumentHidden } from '../test-utils/observers.js';
 import ConnectivityGraph from './ConnectivityGraph.svelte';
 import ParticleDrift from './ParticleDrift.svelte';
+import ParticleNetwork from './ParticleNetwork.svelte';
+import FluxVortex from './FluxVortex.svelte';
+import FlowField from './FlowField.svelte';
+import AmberHalftone from './AmberHalftone.svelte';
+import SkeuomorphicToggle from './SkeuomorphicToggle.svelte';
+import GatewayFlow from './GatewayFlow.svelte';
+import InterfaceLines from './InterfaceLines.svelte';
+import WireframeForms from './WireframeForms.svelte';
+import DefenseLines from './DefenseLines.svelte';
+import TopoField from './TopoField.svelte';
+import DiagnosticsPanel from './DiagnosticsPanel.svelte';
 
 // Each public effect, with the definition that it must show.
 const PUBLIC_EFFECTS: [string, Component<any>, { title: string }][] = [
 	['ParticleDrift', ParticleDrift, batch.EFFECTS.particleDrift],
-	['ConnectivityGraph', ConnectivityGraph, batch.EFFECTS.connectivityGraph]
+	['ConnectivityGraph', ConnectivityGraph, batch.EFFECTS.connectivityGraph],
+	['ParticleNetwork', ParticleNetwork, batch.EFFECTS.particleNetwork],
+	['FluxVortex', FluxVortex, batch.EFFECTS.fluxVortex],
+	['FlowField', FlowField, batch.EFFECTS.flowField],
+	['AmberHalftone', AmberHalftone, batch.EFFECTS.amberHalftone],
+	['SkeuomorphicToggle', SkeuomorphicToggle, batch.EFFECTS.skeuomorphicToggle],
+	['GatewayFlow', GatewayFlow, batch.EFFECTS.gatewayFlow],
+	['InterfaceLines', InterfaceLines, batch.EFFECTS.interfaceLines],
+	['WireframeForms', WireframeForms, batch.EFFECTS.wireframeForms],
+	['DefenseLines', DefenseLines, batch.EFFECTS.defenseLines],
+	['TopoField', TopoField, batch.EFFECTS.topoField],
+	['DiagnosticsPanel', DiagnosticsPanel, batch.DIAGNOSTICS_PANEL_VARIANTS.layers]
 ];
 
 describe('public Neuform effects', () => {
@@ -36,5 +58,41 @@ describe('public Neuform effects', () => {
 		expect(root.classList.contains('probe')).toBe(true);
 		expect(document.body.querySelector('iframe')!.title).toBe(definition.title);
 		unmount(component);
+	});
+
+	test.each([
+		['layers', batch.EFFECTS.diagnosticsLayers],
+		['nodes', batch.EFFECTS.diagnosticsNodes],
+		['flow', batch.EFFECTS.diagnosticsFlow]
+	] as const)('DiagnosticsPanel shows the %s variant', (variant, definition) => {
+		const component = mount(DiagnosticsPanel, { target: document.body, props: { variant } });
+		flushSync();
+
+		expect(document.body.querySelector('iframe')!.getAttribute('srcdoc')).toBe(
+			batch.buildFocusedDocument(definition, {
+				variant: 'cube',
+				mode: 'dark',
+				speed: 1,
+				size: 1,
+				gap: 2,
+				length: 1,
+				density: 1,
+				strokeWidth: 1,
+				opacity: 1
+			})
+		);
+		unmount(component);
+	});
+
+	test('WireframeForms bakes its variant into the page', () => {
+		const component = mount(WireframeForms, { target: document.body, props: { variant: 'sphere' } });
+		flushSync();
+		const sphere = document.body.querySelector('iframe')!.getAttribute('srcdoc');
+		unmount(component);
+
+		const cube = mount(WireframeForms, { target: document.body, props: {} });
+		flushSync();
+		expect(document.body.querySelector('iframe')!.getAttribute('srcdoc')).not.toBe(sphere);
+		unmount(cube);
 	});
 });
