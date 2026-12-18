@@ -20,3 +20,11 @@ export type {
 	AnimatedTopDockProps,
 	AnimatedTopDockVariant
 } from './scenes/animated-top-dock/animatedTopDock.js';
+
+export { default as StructureFlowCollection } from './components/StructureFlowCollection.svelte';
+export type { StructureFlowCollectionProps, StructureFlowVariant } from './scenes/structure-flow/collection.js';
+export { default as SkeuomorphicToggleCollection } from './components/SkeuomorphicToggleCollection.svelte';
+export type {
+	SkeuomorphicToggleCollectionProps,
+	SkeuomorphicToggleVariant
+} from './scenes/skeuomorphic-toggle/collection.js';

@@ -5,6 +5,8 @@ import {
 	EmeraldHorizonBackground,
 	Gallery,
 	OrbitalSphereBackground,
+	SkeuomorphicToggleCollection,
+	StructureFlowCollection,
 	WarpFieldBackground
 } from '#lib/three.js';
 import StructureFlowBackground from '#lib/scenes/structure-flow/StructureFlowBackground.svelte';
@@ -28,4 +30,6 @@ export const THREE_DEV_EFFECTS: Record<string, Component<any>> = {
 	'shader-toggle': ShaderToggle,
 	'glass-toggle': GlassToggle,
 	'animated-top-dock': AnimatedTopDock,
+	'structure-flow': StructureFlowCollection,
+	'skeuomorphic-toggle': SkeuomorphicToggleCollection,
 };

@@ -11,6 +11,9 @@ export const THREE_EXPORTS = [
 	'Gallery',
 	// Task 7
 	'AnimatedTopDock',
+	// Task 8
+	'StructureFlowCollection',
+	'SkeuomorphicToggleCollection',
 ] as const;
 
 export type ThreeExport = (typeof THREE_EXPORTS)[number];

@@ -1884,7 +1884,7 @@
 	{
 		"name": "structure-flow",
 		"reference": "/three-js/structure-flow",
-		"port": "/dev/three/structure-flow-background",
+		"port": "/dev/three/structure-flow",
 		"selector": ".threeui-background.structure-flow",
 		"frames": 120,
 		"random": "seeded",
@@ -2032,5 +2032,16 @@
 		"frames": 120,
 		"random": 0.37,
 		"tolerance": 0.05
+	},
+	{
+		"name": "skeuomorphic-toggle",
+		"reference": "/ui-elements/skeuomorphic-toggle",
+		"port": "/dev/three/skeuomorphic-toggle",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

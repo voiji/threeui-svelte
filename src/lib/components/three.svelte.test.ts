@@ -11,6 +11,8 @@ import DotMatrixBackground from './DotMatrixBackground.svelte';
 import EmeraldHorizonBackground from './EmeraldHorizonBackground.svelte';
 import WarpFieldBackground from './WarpFieldBackground.svelte';
 import AnimatedTopDock from './AnimatedTopDock.svelte';
+import SkeuomorphicToggleCollection from './SkeuomorphicToggleCollection.svelte';
+import StructureFlowCollection from './StructureFlowCollection.svelte';
 
 // jsdom has no WebGL, so every Three.js component gets the stub in place of ThreeCanvas.
 // The path is relative to this test file and names the module that the components import.
@@ -28,6 +30,8 @@ const PUBLIC_THREE_COMPONENTS: [name: string, component: Component<any>, rootSel
 	['WarpFieldBackground', WarpFieldBackground, '.threeui-background.warp-field'],
 	['Gallery', Gallery, '.threeui-background.gallery'],
 	['AnimatedTopDock', AnimatedTopDock, '.animated-top-dock-component'],
+	['StructureFlowCollection', StructureFlowCollection, '.threeui-background.structure-flow'],
+	['SkeuomorphicToggleCollection', SkeuomorphicToggleCollection, '.neuform-frame'],
 ];
 
 describe('public Three.js components', () => {
