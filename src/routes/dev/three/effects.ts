@@ -1,4 +1,5 @@
 import type { Component } from 'svelte';
+import { AnimatedTopDock } from '#lib/three.js';
 import { OrbitalSphereBackground } from '#lib/three.js';
 
 /**
@@ -8,4 +9,5 @@ import { OrbitalSphereBackground } from '#lib/three.js';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const THREE_DEV_EFFECTS: Record<string, Component<any>> = {
 	'orbital-sphere': OrbitalSphereBackground,
+	'animated-top-dock': AnimatedTopDock,
 };
