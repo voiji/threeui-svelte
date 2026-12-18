@@ -20,7 +20,7 @@ After the reruns these are the verdicts:
 | fail | 2 | 0 |
 | unverified (timeout) | 5 | 0 |
 
-In the 5 batches alone, the counts were 117 match, 1 known, 1 review and 15 fail. Of the 15 fails, 9 were timeouts and 6 were seed or blank-image failures. The reruns turned 7 of them into `match` and 1 into `review`.
+In the 5 batches alone, the counts were 117 match, 1 known, 1 review and 15 fail. Of the 15 fails, 10 were timeouts and 5 were seed or blank-image failures. The reruns turned 7 of them into `match` and 1 into `review`.
 
 All 16 new pairs matched in batch 4 or batch 5. The one `review` pair of this plan is `orbital-sphere`, at 5.52% in the batch run and 5.52% in the rerun.
 
@@ -72,7 +72,7 @@ Foreground is the difference from the batch run. Random calls are reference / po
 | animated-top-dock-modern | match | 0.00% | 0 / 0 | seeded | DOM only. |
 | animated-top-dock-retro | match | 0.00% | 0 / 0 | seeded | Raw WebGL, no Three.js. |
 | animated-top-dock-glass | match | 0.10% | 348 / 368 | 0.37 | Three.js field, tolerance 0.05. |
-| skeuomorphic-toggle | match | 0.00% | 145 / 145 | seeded | A Neuform frame. The helper run at 4cfe14b printed 0 / 0 for this pair. |
+| skeuomorphic-toggle | match | 0.00% | 145 / 145 | seeded | A Neuform frame. The helper run at 4cfe14b printed 0 / 0. I did not find the cause. |
 
 These components have a CSS transition, and none has a CSS animation: `AnimatedTopDock` (9 `transition` rules), `ModernToggle` (4), `ShaderToggle` (1) and `GlassToggle` (1). The frame clock does not control CSS. If a later run fails one of these pairs, check timing first.
 
@@ -81,7 +81,7 @@ These components have a CSS transition, and none has a CSS animation: `AnimatedT
 | Run | Verdict | Foreground | Frame | Random calls |
 | --- | --- | --- | --- | --- |
 | Batch 1 | review | 5.52% | 0.38% | 197 / 333 |
-| Rerun alone | review | 5.52% | 0.38% | not changed |
+| Rerun alone | review | 5.52% | 0.38% | 197 / 333 |
 
 The parity report at 4cfe14b describes the three images. The diff shows scattered single pixels over the dotted sphere. A person cannot see a difference side by side. The pair has tolerance 0.05, so 5.52% is just above it. The component has no CSS animation or transition.
 
@@ -123,7 +123,7 @@ These counts come from the plan's dry run and from the task notes. No task measu
 - Structure flow: 2 extra advances before the first stepped frame on each side, so 122 advances after `step(120)`. The dry run gave 5.58% with 0 advances, 1.32% with 1, and 0.01% with 2.
 - Warp field: 2 updates before the first step on each side, one at mount and one for the first `ResizeObserver` report.
 - Dot matrix and emerald horizon: 0. Their resize handlers do not render.
-- Gallery: 0. The first frame adds no time, because there is no previous time.
+- Gallery: the notes give no count. The model adds no time on the first frame, because there is no previous time.
 - Glass toggle: 0. React's resize does not render or step the scene.
 - Glass field and retro field of the dock: 0. Each field renders once per stepped frame on both sides.
 - Orbital sphere: the notes of this plan give no count.
@@ -167,7 +167,7 @@ These pairs failed in a batch and matched in the rerun alone:
 - `kage-landing-page`: `page.goto` timeout in batch 3, match 0.00% alone, calls 3260 / 3260.
 - `elements`: `page.goto` timeout in batch 3, match 0.00% alone, calls 1640 / 1640.
 
-The older pairs `uplink-loader`, `koi-studies` and `bestsellers-book-showcase` still match. Their foreground difference is 0.57%, 0.22% and 1.73% (stage 3c: 0.43%, 0.47% and 0.88%). The numbers move between runs.
+The older pairs `uplink-loader`, `koi-studies` and `bestsellers-book-showcase` still match. Their foreground difference is 0.57%, 0.22% and 1.73% (stage 3d: 0.31%, 0.57% and 1.04%). All three have tolerance 0.02. The numbers move between runs. `bestsellers-book-showcase` plays animated cover videos. It gave 2.17% in stage 3b and 0.88% in stage 3c.
 
 Pairs with an unchanged verdict:
 
@@ -188,7 +188,7 @@ The 17 numbers below are the numbers of the approved plan. Parity shows the fina
 7. Light intensity: the four warp field pairs match at 0.00%. The keycaps pair has the lit keycaps. The tests are in `src/lib/scenes/legacyLight.test.ts` and `r128PointLightFalloff.test.ts`.
 8. Color of the r149 scenes: `gallery` matches at 0.04%, and `skeuomorphic-toggle-glass` matches at 3.66% within tolerance 0.05.
 9. Static variant imports: see the bundle section. No test covers the absence of the fallback.
-10. Pause off screen: no pair covers it. `useTask` gets `running: () => !paused` in each scene. The pause test in `GalleryScene.svelte.test.ts` checks it.
+10. Pause off screen: no pair covers it. Five scenes give `useTask` the option `running: () => !paused`. They are the dot matrix, the emerald horizon, the structure flow, the warp field and the glass field of the dock. The orbital sphere, the gallery and the glass toggle call `stop()` and `start()` from an effect. The pause test in `GalleryScene.svelte.test.ts` checks it.
 11. Gallery rest pose under reduced motion: the model test "is at rest at elapsed 0" and the scene test "never runs the task in reduced motion" cover it. Task 4 skipped the browser check by ruling.
 12. Unknown variant: the test "an unknown variant shows the sable dock" in `animated-top-dock.svelte.test.ts`. The server tests render `toString` for both collections.
 13. Gallery webp files with `?url`: `ls dist/scenes/gallery/assets` printed the five files, and the `file:///` count is 0.
@@ -233,6 +233,7 @@ These are the differences that tasks accepted, and the test that covers each.
 - The amber-halftone pair matched with 705 / 705 calls. If it fails the seed guard again, debug it as a port bug.
 - The sketchbook font guard failure on both sides. If the font loads on both sides in a run alone, reopen the pair.
 - The flaky pairs void-field, fluid-field, data-field, engraved-certificate, flow-field, woven-cloth-iridescent, defense-lines and logic-core. If a run with equal random-call counts still fails, debug the pair as a port bug.
+- The `bestsellers-book-showcase` pair at 1.73%, with tolerance 0.02. If a run gives more than 2%, compare it on an idle machine, as the stage 3b results say.
 - The aster-glass pairs at 0.49% and 0.59%. If a later run shows a larger difference, find the cause.
 - The full parity run took 80 minutes in 5 batches on a loaded machine. If a later run needs to be faster, run it on a machine with a low load.
 - Decision 9 cost: a collection adds all its variant code to the bundle of an app that uses one variant. If stage 4 or a consumer app finds a collection too large, load the variants lazily.
