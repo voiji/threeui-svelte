@@ -5,6 +5,8 @@ export const THREE_EXPORTS = [
 	// Task 2
 	'DotMatrixBackground',
 	'EmeraldHorizonBackground',
+	// Task 3
+	'WarpFieldBackground',
 ] as const;
 
 export type ThreeExport = (typeof THREE_EXPORTS)[number];

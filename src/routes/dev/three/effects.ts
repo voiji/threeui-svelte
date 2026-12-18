@@ -1,5 +1,10 @@
 import type { Component } from 'svelte';
-import { DotMatrixBackground, EmeraldHorizonBackground, OrbitalSphereBackground } from '#lib/three.js';
+import {
+	DotMatrixBackground,
+	EmeraldHorizonBackground,
+	OrbitalSphereBackground,
+	WarpFieldBackground
+} from '#lib/three.js';
 import StructureFlowBackground from '#lib/scenes/structure-flow/StructureFlowBackground.svelte';
 
 /**
@@ -12,4 +17,5 @@ export const THREE_DEV_EFFECTS: Record<string, Component<any>> = {
 	'dot-matrix': DotMatrixBackground,
 	'emerald-horizon': EmeraldHorizonBackground,
 	'structure-flow-background': StructureFlowBackground,
+	'warp-field': WarpFieldBackground,
 };

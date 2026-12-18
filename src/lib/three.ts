@@ -9,3 +9,6 @@ export type {
 	EmeraldHorizonBackgroundProps,
 	EmeraldHorizonOptions
 } from './scenes/emerald-horizon/options.js';
+export { default as WarpFieldBackground } from './components/WarpFieldBackground.svelte';
+export type { WarpFieldBackgroundProps } from './scenes/warp-field/props.js';
+export type { WarpFieldOptions, WarpFieldVariant } from './scenes/warp-field/warpFieldRenderer.js';

@@ -8,6 +8,7 @@ import {
 import OrbitalSphereBackground from './OrbitalSphereBackground.svelte';
 import DotMatrixBackground from './DotMatrixBackground.svelte';
 import EmeraldHorizonBackground from './EmeraldHorizonBackground.svelte';
+import WarpFieldBackground from './WarpFieldBackground.svelte';
 
 // jsdom has no WebGL, so every Three.js component gets the stub in place of ThreeCanvas.
 // The path is relative to this test file and names the module that the components import.
@@ -22,6 +23,7 @@ const PUBLIC_THREE_COMPONENTS: [name: string, component: Component<any>, rootSel
 	['OrbitalSphereBackground', OrbitalSphereBackground, '.threeui-background.orbital-sphere'],
 	['DotMatrixBackground', DotMatrixBackground, '.threeui-background.dot-matrix'],
 	['EmeraldHorizonBackground', EmeraldHorizonBackground, '.threeui-background.emerald-horizon'],
+	['WarpFieldBackground', WarpFieldBackground, '.threeui-background.warp-field'],
 ];
 
 describe('public Three.js components', () => {

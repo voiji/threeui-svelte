@@ -1890,5 +1890,50 @@
 		"random": "seeded",
 		"randomGuard": false,
 		"tolerance": 0.02
+	},
+	{
+		"name": "warp-field",
+		"reference": "/three-js/warp-field",
+		"port": "/dev/three/warp-field",
+		"selector": ".threeui-background.warp-field",
+		"frames": 120,
+		"random": 0.37,
+		"tolerance": 0.0001
+	},
+	{
+		"name": "warp-field-letters",
+		"reference": "/three-js/warp-field/letters",
+		"port": "/dev/three/warp-field",
+		"selector": ".threeui-background.warp-field",
+		"frames": 120,
+		"random": 0.37,
+		"tolerance": 0.0001,
+		"props": {
+			"variant": "letters"
+		}
+	},
+	{
+		"name": "warp-field-keycaps",
+		"reference": "/three-js/warp-field/keycaps",
+		"port": "/dev/three/warp-field",
+		"selector": ".threeui-background.warp-field",
+		"frames": 153,
+		"random": 0.37,
+		"tolerance": 0.0001,
+		"props": {
+			"variant": "keycaps"
+		}
+	},
+	{
+		"name": "warp-field-hyperspace",
+		"reference": "/three-js/warp-field/hyperspace",
+		"port": "/dev/three/warp-field",
+		"selector": ".threeui-background.warp-field",
+		"frames": 120,
+		"random": 0.37,
+		"tolerance": 0.0001,
+		"props": {
+			"variant": "hyperspace"
+		}
 	}
 ]
