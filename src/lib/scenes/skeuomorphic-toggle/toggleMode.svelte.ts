@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-
 export type ToggleMode = "dark" | "light";
 export type ToggleModePreference = ToggleMode | "auto";
 
@@ -14,15 +12,16 @@ export function readAutomaticToggleMode(): ToggleMode {
 }
 
 /* Mirrors the packaged export's automatic appearance: the site's own
-   data-theme/data-scheme attribute wins, then the system preference. */
-export function useToggleMode(preference: ToggleModePreference): ToggleMode {
-  const enabled = preference === "auto";
-  const [automatic, setAutomatic] = useState<ToggleMode>(readAutomaticToggleMode);
+   data-theme/data-scheme attribute wins, then the system preference.
+   Call it while a component initializes, because it creates an $effect. */
+export function createToggleMode(getPreference: () => ToggleModePreference): { readonly current: ToggleMode } {
+  const enabled = $derived(getPreference() === "auto");
+  let automatic = $state<ToggleMode>(readAutomaticToggleMode());
 
-  useEffect(() => {
+  $effect(() => {
     if (!enabled || typeof document === "undefined" || typeof window === "undefined") return undefined;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => setAutomatic(readAutomaticToggleMode());
+    const update = () => (automatic = readAutomaticToggleMode());
     const observer = new MutationObserver(update);
     observer.observe(document.documentElement, {
       attributes: true,
@@ -34,10 +33,15 @@ export function useToggleMode(preference: ToggleModePreference): ToggleMode {
       observer.disconnect();
       media.removeEventListener("change", update);
     };
-  }, [enabled]);
+  });
 
-  if (preference === "light" || preference === "dark") return preference;
-  return automatic;
+  return {
+    get current() {
+      const preference = getPreference();
+      if (preference === "light" || preference === "dark") return preference;
+      return automatic;
+    },
+  };
 }
 
 export function clamp(value: number, minimum: number, maximum: number) {

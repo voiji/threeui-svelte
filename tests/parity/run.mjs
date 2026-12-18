@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { classify } from './classify.mjs';
+import { classify, seedGuard } from './classify.mjs';
 import { compareImages, isBlank } from './images.mjs';
 import { PORT_URL, REFERENCE_URL, startServers } from './servers.mjs';
 
@@ -176,10 +176,7 @@ async function comparePair(pair) {
 	const port = await capturePort(pair, reference.box);
 	const { frameRatio, foregroundRatio, diff, note: sizeNote } = compareImages(reference.png, port.png);
 	const randomCalls = { reference: reference.randomCalls, port: port.randomCalls };
-	const seedNote =
-		pair.random === 'seeded' && randomCalls.reference !== randomCalls.port
-			? 'random calls differ: result not valid'
-			: '';
+	const seed = seedGuard(pair, randomCalls);
 	const blankNote = [
 		isBlank(reference.png) ? 'reference image is blank' : '',
 		isBlank(port.png) ? 'port image is blank' : ''
@@ -200,11 +197,11 @@ async function comparePair(pair) {
 	]
 		.filter(Boolean)
 		.join('; ');
-	const note = [sizeNote, seedNote, blankNote, frameNote, mountNote, errorNote].filter(Boolean).join('; ');
+	const note = [sizeNote, seed.note, blankNote, frameNote, mountNote, errorNote].filter(Boolean).join('; ');
 	// A seeded pair with an extra mount used a shifted random sequence, so its image proves nothing.
 	// A page error can leave a part of the component undrawn, so it fails the pair too.
 	const mountFail = pair.random === 'seeded' && Boolean(mountNote);
-	const guardFail = Boolean(sizeNote || seedNote || blankNote || mountFail || errorNote);
+	const guardFail = Boolean(sizeNote || seed.fail || blankNote || mountFail || errorNote);
 	const measured = guardFail ? 'fail' : classify(foregroundRatio, pair);
 	// A known difference is a reviewed pixel difference that the owner accepted. It still shows
 	// in the report. It never hides a failed guard: a size mismatch, a blank image, a page error, a seed or mount fault.

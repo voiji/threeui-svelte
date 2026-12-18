@@ -3,6 +3,7 @@
 	import { IFRAME_DEV_EFFECTS } from './dev/iframe/effects.js';
 	import { CANVAS_DEV_EFFECTS } from './dev/canvas/effects.js';
 	import { DOM_DEV_EFFECTS } from './dev/dom/effects.js';
+	import { THREE_DEV_EFFECTS } from './dev/three/effects.js';
 </script>
 
 <h1>threeui-svelte test pages</h1>
@@ -10,7 +11,6 @@
 <ul>
 	<li><a href="/dev/condensation">Condensation (canvas 2D)</a></li>
 	<li><a href="/dev/spark-badge">Spark badge (iframe)</a></li>
-	<li><a href="/dev/orbital-sphere">Orbital sphere (Threlte)</a></li>
 	<li>
 		Neuform effects (iframe)
 		<ul>
@@ -40,6 +40,14 @@
 		<ul>
 			{#each Object.keys(DOM_DEV_EFFECTS) as name (name)}
 				<li><a href="/dev/dom/{name}">{name}</a></li>
+			{/each}
+		</ul>
+	</li>
+	<li>
+		Three.js components (Threlte)
+		<ul>
+			{#each Object.keys(THREE_DEV_EFFECTS) as name (name)}
+				<li><a href="/dev/three/{name}">{name}</a></li>
 			{/each}
 		</ul>
 	</li>

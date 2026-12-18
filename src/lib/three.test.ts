@@ -1,0 +1,63 @@
+import { describe, expect, test, vi } from 'vitest';
+import { THREE_EXPORTS } from './test-utils/threeExports.js';
+import * as root from './index.js';
+import * as three from './three.js';
+
+// Components that the ./three entry must not export. Tasks 2 to 8 add their internal components.
+const INTERNAL_THREE_COMPONENTS = [
+	'ThreeCanvas',
+	'ThreeCanvasStub',
+	'ViewportFloor',
+	'OrbitalSphereScene',
+];
+
+describe('three entry', () => {
+	test('exports every Three.js component', () => {
+		const missing = THREE_EXPORTS.filter((name) => !(name in three));
+		expect(missing).toEqual([]);
+	});
+
+	test('exports no internal component', () => {
+		const exported = INTERNAL_THREE_COMPONENTS.filter((name) => name in three);
+		expect(exported).toEqual([]);
+	});
+
+	test('the root entry exports no Three.js component', () => {
+		const exported = THREE_EXPORTS.filter((name) => name in root);
+		expect(exported).toEqual([]);
+	});
+});
+
+// A bundler reads every import of an entry. If the root entry imports three or @threlte/core,
+// directly or through any module that it imports, an app without three fails to build.
+// These tests load an entry again, with both packages wrapped in mocks that record each load.
+describe('root entry imports', () => {
+	async function packagesLoadedBy(entry: () => Promise<unknown>) {
+		const loaded: string[] = [];
+		vi.resetModules();
+		vi.doMock('three', (importOriginal) => {
+			loaded.push('three');
+			return importOriginal();
+		});
+		vi.doMock('@threlte/core', (importOriginal) => {
+			loaded.push('@threlte/core');
+			return importOriginal();
+		});
+		try {
+			await entry();
+		} finally {
+			vi.doUnmock('three');
+			vi.doUnmock('@threlte/core');
+			vi.resetModules();
+		}
+		return loaded.sort();
+	}
+
+	test('the check sees both packages in the ./three entry, so it can catch an import', async () => {
+		expect(await packagesLoadedBy(() => import('./three.js'))).toEqual(['@threlte/core', 'three']);
+	});
+
+	test('the root entry imports neither three nor @threlte/core', async () => {
+		expect(await packagesLoadedBy(() => import('./index.js'))).toEqual([]);
+	});
+});

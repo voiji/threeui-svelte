@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { T, useTask, useThrelte } from '@threlte/core';
 	import { onDestroy } from 'svelte';
-	import { AdditiveBlending, BufferAttribute, BufferGeometry, type Group, type Line } from 'three';
+	import { BufferAttribute, BufferGeometry, type Group, type Line } from 'three';
 	import { legacyColor } from '../legacyColor.js';
+	import { R128_ADDITIVE_BLENDING } from '../r128Blending.js';
 	import { createOrbitalSphereModel } from './model.js';
 	import type { OrbitalSphereOptions } from './options.js';
 
@@ -65,7 +66,7 @@
 			vertexColors
 			transparent
 			opacity={options.particleOpacity}
-			blending={AdditiveBlending}
+			{...R128_ADDITIVE_BLENDING}
 			depthWrite={false}
 		/>
 	</T.Points>
@@ -83,7 +84,7 @@
 				color={orbitColor}
 				transparent
 				opacity={options.orbitOpacity}
-				blending={AdditiveBlending}
+				{...R128_ADDITIVE_BLENDING}
 			/>
 			{#if orbit.node}
 				<T.Mesh position={[orbit.node.x, orbit.node.y, 0]}>
@@ -95,7 +96,7 @@
 							color={haloColor}
 							transparent
 							opacity={options.haloOpacity}
-							blending={AdditiveBlending}
+							{...R128_ADDITIVE_BLENDING}
 						/>
 					</T.Mesh>
 				</T.Mesh>
