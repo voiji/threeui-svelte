@@ -5,6 +5,7 @@ import {
 	installFakeObservers,
 	setDocumentHidden
 } from '../test-utils/observers.js';
+import Gallery from './Gallery.svelte';
 import OrbitalSphereBackground from './OrbitalSphereBackground.svelte';
 
 // jsdom has no WebGL, so every Three.js component gets the stub in place of ThreeCanvas.
@@ -18,6 +19,7 @@ vi.mock('../scenes/ThreeCanvas.svelte', async () => ({
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const PUBLIC_THREE_COMPONENTS: [name: string, component: Component<any>, rootSelector: string][] = [
 	['OrbitalSphereBackground', OrbitalSphereBackground, '.threeui-background.orbital-sphere'],
+	['Gallery', Gallery, '.threeui-background.gallery'],
 ];
 
 describe('public Three.js components', () => {
