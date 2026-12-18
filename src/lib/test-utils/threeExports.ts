@@ -2,6 +2,8 @@
 export const THREE_EXPORTS = [
 	// Stage 2
 	'OrbitalSphereBackground',
+	// Task 3
+	'WarpFieldBackground',
 ] as const;
 
 export type ThreeExport = (typeof THREE_EXPORTS)[number];

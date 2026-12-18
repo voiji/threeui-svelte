@@ -1,4 +1,8 @@
-import * as THREE from "three128";
+import * as THREE from "three";
+import { legacyColor } from "../legacyColor.js";
+import { legacyLightIntensity } from "../legacyLight.js";
+import { R128_ADDITIVE_BLENDING } from "../r128Blending.js";
+import { applyR128PointLightFalloff } from "./r128PointLightFalloff.js";
 
 export const WARP_FIELD_VARIANTS = ["streaks", "letters", "keycaps", "hyperspace"] as const;
 export type WarpFieldVariant = (typeof WARP_FIELD_VARIANTS)[number];
@@ -28,7 +32,7 @@ function createStreakLayer(group: THREE.Group, settings: StreakSettings, opacity
   const geometry = new THREE.BufferGeometry();
   const positions = new Float32Array(settings.count * 6);
   const colors = new Float32Array(settings.count * 6);
-  const palette = settings.palette.map((hex) => new THREE.Color(hex));
+  const palette = settings.palette.map((hex) => legacyColor(hex));
   for (let index = 0; index < settings.count; index += 1) {
     const angle = Math.random() * Math.PI * 2;
     const radius = Math.random() * settings.radiusSpread + settings.radiusMin;
@@ -48,7 +52,7 @@ function createStreakLayer(group: THREE.Group, settings: StreakSettings, opacity
   }
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-  const material = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: opacity * settings.opacityScale, blending: THREE.AdditiveBlending });
+  const material = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: opacity * settings.opacityScale, ...R128_ADDITIVE_BLENDING });
   const streaks = new THREE.LineSegments(geometry, material);
   group.add(streaks);
   const attribute = geometry.attributes.position as unknown as { array: Float32Array; needsUpdate: boolean };
@@ -76,12 +80,12 @@ function createStreakLayer(group: THREE.Group, settings: StreakSettings, opacity
 /* the authored 40 luminous tiles of the original Nexus hero */
 function createTileLayer(group: THREE.Group, opacity: number): Layer {
   const geometry = new THREE.PlaneGeometry(8, 20);
-  const template = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity, side: THREE.DoubleSide });
+  const template = new THREE.MeshBasicMaterial({ color: legacyColor(0xffffff), transparent: true, opacity, side: THREE.DoubleSide });
   const tiles: THREE.Mesh[] = [];
   let lastOpacity = opacity;
   for (let index = 0; index < 40; index += 1) {
     const material = template.clone();
-    material.color.setHex(Math.random() > 0.6 ? 0xa7f3d0 : Math.random() > 0.5 ? 0xd1fae5 : 0xffffff);
+    material.color.copy(legacyColor(Math.random() > 0.6 ? 0xa7f3d0 : Math.random() > 0.5 ? 0xd1fae5 : 0xffffff));
     const mesh = new THREE.Mesh(geometry, material);
     const angle = Math.random() * Math.PI * 2;
     const radius = Math.random() * 400 + 100;
@@ -164,7 +168,7 @@ function createLetterLayer(group: THREE.Group, opacity: number): Layer {
   const atlas = createGlyphAtlas("#ffffff");
   const geometries = createGlyphGeometries(atlas);
   const tints = [0xffffff, 0xa7f3d0, 0x34d399].map((color) => new THREE.MeshBasicMaterial({
-    map: atlas.texture, color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide,
+    map: atlas.texture, color: legacyColor(color), transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide,
   }));
   const letters: Tumbler[] = [];
   let lastOpacity = opacity;
@@ -252,7 +256,7 @@ function createSparkLayer(group: THREE.Group, count: number, size: number, color
   }
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   const texture = createSparkTexture();
-  const material = new THREE.PointsMaterial({ map: texture, color, size, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+  const material = new THREE.PointsMaterial({ map: texture, color: legacyColor(color), size, transparent: true, opacity, ...R128_ADDITIVE_BLENDING, depthWrite: false, sizeAttenuation: true });
   const points = new THREE.Points(geometry, material);
   group.add(points);
   const attribute = geometry.attributes.position as unknown as { needsUpdate: boolean };
@@ -273,16 +277,17 @@ function createKeycapLayer(scene: THREE.Scene, group: THREE.Group, opacity: numb
   const atlas = createGlyphAtlas("#ffffff");
   const legendGeometries = createGlyphGeometries(atlas);
   const capGeometry = createKeycapGeometry(26, 14, 26);
-  const bodies = [0x3d4844, 0x505c57, 0x2b3431].map((color) => new THREE.MeshLambertMaterial({ color, emissive: 0x03110b, transparent: true, opacity }));
+  const bodies = [0x3d4844, 0x505c57, 0x2b3431].map((color) => new THREE.MeshLambertMaterial({ color: legacyColor(color), emissive: legacyColor(0x03110b), transparent: true, opacity }));
+  bodies.forEach((body) => applyR128PointLightFalloff(body));
   const legends = [0x9df5cf, 0xffffff].map((color) => new THREE.MeshBasicMaterial({
-    map: atlas.texture, color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide,
+    map: atlas.texture, color: legacyColor(color), transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide,
   }));
-  const ambient = new THREE.AmbientLight(0x0f1a17, 1);
-  const key = new THREE.DirectionalLight(0xf4fffb, 1.9);
+  const ambient = new THREE.AmbientLight(legacyColor(0x0f1a17), legacyLightIntensity(1));
+  const key = new THREE.DirectionalLight(legacyColor(0xf4fffb), legacyLightIntensity(1.9));
   key.position.set(0.4, 1, 0.7);
-  const rim = new THREE.DirectionalLight(0x34d399, 0.45);
+  const rim = new THREE.DirectionalLight(legacyColor(0x34d399), legacyLightIntensity(0.45));
   rim.position.set(-0.7, -0.4, 0.5);
-  const flash = new THREE.PointLight(0x10b981, 0.8, 900);
+  const flash = new THREE.PointLight(legacyColor(0x10b981), legacyLightIntensity(0.8), 900, 1);
   flash.position.set(0, 0, 140);
   scene.add(ambient, key, rim, flash);
   const caps: Tumbler[] = [];
@@ -394,13 +399,13 @@ function createHyperspaceLayer(group: THREE.Group, opacity: number): Layer {
   const tunnelTexture = createTunnelTexture();
   const tunnelGeometry = new THREE.CylinderGeometry(900, 240, 3000, 64, 1, true);
   tunnelGeometry.rotateX(Math.PI / 2);
-  const tunnelMaterial = new THREE.MeshBasicMaterial({ map: tunnelTexture, side: THREE.BackSide, transparent: true, opacity: opacity * 0.6, blending: THREE.AdditiveBlending, depthWrite: false });
+  const tunnelMaterial = new THREE.MeshBasicMaterial({ map: tunnelTexture, side: THREE.BackSide, transparent: true, opacity: opacity * 0.6, ...R128_ADDITIVE_BLENDING, depthWrite: false });
   const tunnel = new THREE.Mesh(tunnelGeometry, tunnelMaterial);
   tunnel.position.z = -1400;
   group.add(tunnel);
 
   const glowTexture = createGlowTexture();
-  const glowMaterial = new THREE.SpriteMaterial({ map: glowTexture, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+  const glowMaterial = new THREE.SpriteMaterial({ map: glowTexture, transparent: true, opacity, ...R128_ADDITIVE_BLENDING, depthWrite: false });
   const glow = new THREE.Sprite(glowMaterial);
   glow.position.z = -900;
   glow.scale.set(760, 760, 1);
@@ -438,16 +443,17 @@ const STREAK_SETTINGS: Record<WarpFieldVariant, StreakSettings> = {
   hyperspace: { count: 1200, radiusMin: 6, radiusSpread: 760, lengthMin: 170, lengthSpread: 420, palette: [0xffffff, 0xdbeafe, 0x93c5fd, 0x60a5fa, 0xc7d2fe], opacityScale: 1.45 },
 };
 
-export function createWarpFieldRenderer(canvas: HTMLCanvasElement, getOptions: () => WarpFieldOptions) {
+export function createWarpFieldRenderer(scene: THREE.Scene, camera: THREE.PerspectiveCamera, getOptions: () => WarpFieldOptions) {
   const startOptions = getOptions();
   const variant: WarpFieldVariant = WARP_FIELD_VARIANTS.includes(startOptions.variant) ? startOptions.variant : WARP_FIELD_DEFAULTS.variant;
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(BACKGROUND[variant]);
-  scene.fog = new THREE.FogExp2(BACKGROUND[variant], 0.001);
-  const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 2000);
-  camera.position.z = 0;
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  scene.background = legacyColor(BACKGROUND[variant]);
+  scene.fog = new THREE.FogExp2(legacyColor(BACKGROUND[variant]), 0.001);
+  camera.fov = 75;
+  camera.near = 0.1;
+  camera.far = 2000;
+  camera.position.set(0, 0, 0);
+  camera.rotation.set(0, 0, 0);
+  camera.updateProjectionMatrix();
 
   const group = new THREE.Group();
   scene.add(group);
@@ -463,9 +469,8 @@ export function createWarpFieldRenderer(canvas: HTMLCanvasElement, getOptions: (
     resize(width: number, height: number) {
       camera.aspect = width / Math.max(1, height);
       camera.updateProjectionMatrix();
-      renderer.setSize(width, height, false);
     },
-    render() {
+    update() {
       const options = getOptions();
       if (camera.fov !== options.fov) {
         camera.fov = options.fov;
@@ -477,11 +482,12 @@ export function createWarpFieldRenderer(canvas: HTMLCanvasElement, getOptions: (
         layer.setOpacity?.(options.streakOpacity, options.tileOpacity);
         layer.update?.(step, elapsed);
       });
-      renderer.render(scene, camera);
     },
     dispose() {
       layers.forEach((layer) => layer.dispose());
-      renderer.dispose();
+      scene.remove(group);
+      scene.background = null;
+      scene.fog = null;
     },
   };
 }
