@@ -7,6 +7,8 @@ import {
 	WarpFieldBackground
 } from '#lib/three.js';
 import StructureFlowBackground from '#lib/scenes/structure-flow/StructureFlowBackground.svelte';
+import ModernToggle from '#lib/scenes/skeuomorphic-toggle/ModernToggle.svelte';
+import ShaderToggle from '#lib/scenes/skeuomorphic-toggle/ShaderToggle.svelte';
 
 /**
  * Every Three.js component, by catalog id. Internal components use a kebab-case name.
@@ -20,4 +22,6 @@ export const THREE_DEV_EFFECTS: Record<string, Component<any>> = {
 	'structure-flow-background': StructureFlowBackground,
 	'warp-field': WarpFieldBackground,
 	gallery: Gallery,
+	'modern-toggle': ModernToggle,
+	'shader-toggle': ShaderToggle,
 };

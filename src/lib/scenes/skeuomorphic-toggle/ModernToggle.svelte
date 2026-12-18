@@ -1,3 +1,147 @@
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
+	import { splitProps } from '../../attachments/splitProps.js';
+	import {
+		MODERN_TOGGLE_DEFAULTS,
+		type ModernToggleOptions,
+		type ModernToggleProps
+	} from './modernToggle.js';
+	import { clamp, createToggleMode } from './toggleMode.svelte.js';
+
+	// ModernToggle.tsx:35-48. The React default parameters become MODERN_TOGGLE_DEFAULTS and splitProps.
+	let { onChange, class: className, style, ...rest }: ModernToggleProps = $props();
+
+	// React typed the defaults `as const`. This widens each literal to its option type.
+	const DEFAULTS: ModernToggleOptions = MODERN_TOGGLE_DEFAULTS;
+
+	const split = $derived(splitProps(rest, DEFAULTS));
+	const options = $derived({ ...DEFAULTS, ...split.options });
+
+	// ModernToggle.tsx:49. useToggleMode becomes createToggleMode.
+	const resolvedMode = createToggleMode(() => options.mode);
+	// ModernToggle.tsx:50. defaultOn sets the first value only, as in React.
+	let on = $state(untrack(() => options.defaultOn));
+
+	/* A light spring rather than an eased transition: the knob leans into the
+	   travel, trails a little squash behind it, and settles with one small
+	   overshoot. Damping ratio ~0.67 — enough to read as a spring, well short
+	   of bouncy. */
+	// ModernToggle.tsx:56-117. The effect that depends on [on] becomes an attachment factory.
+	// The markup calls `spring(on)`, so Svelte builds a new attachment each time `on` changes. It runs
+	// the cleanup of the old one first. The body reads only its argument, never reactive state.
+	const spring = (on: boolean): Attachment<HTMLSpanElement> => (thumb) => {
+		const control = thumb.parentElement as HTMLButtonElement;
+
+		const reduceMotion = typeof window !== 'undefined'
+			&& window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		const target = on ? 1 : 0;
+		let value = Number(thumb.dataset.progress ?? (on ? 1 : 0));
+		let velocity = Number(thumb.dataset.velocity ?? 0);
+		let handle = 0;
+		let last = performance.now();
+
+		const apply = (progress: number, speed: number) => {
+			const travel = Math.max(0, control.clientWidth - thumb.offsetLeft * 2 - thumb.offsetWidth);
+			/* Squash scales with how fast it is actually moving, and trails the
+			   direction of travel. */
+			const lean = Math.min(1, Math.abs(speed) / 6);
+			const scaleX = 1 + lean * 0.16;
+			const scaleY = 1 - lean * 0.1;
+			thumb.style.transformOrigin = speed >= 0 ? 'right center' : 'left center';
+			thumb.style.transform =
+				`translate3d(${(progress * travel).toFixed(2)}px, 0, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+		};
+
+		if (reduceMotion) {
+			thumb.dataset.progress = String(target);
+			thumb.dataset.velocity = '0';
+			apply(target, 0);
+			return;
+		}
+
+		const step = (now: number) => {
+			const delta = Math.min(0.032, (now - last) / 1000);
+			last = now;
+			const stiffness = 210;
+			const damping = 19.5;
+			velocity += ((target - value) * stiffness - velocity * damping) * delta;
+			value += velocity * delta;
+			thumb.dataset.progress = String(value);
+			thumb.dataset.velocity = String(velocity);
+			apply(value, velocity);
+			if (Math.abs(target - value) < 0.0006 && Math.abs(velocity) < 0.006) {
+				value = target;
+				velocity = 0;
+				thumb.dataset.progress = String(target);
+				thumb.dataset.velocity = '0';
+				apply(target, 0);
+				return;
+			}
+			handle = window.requestAnimationFrame(step);
+		};
+
+		handle = window.requestAnimationFrame(step);
+		return () => window.cancelAnimationFrame(handle);
+	};
+
+	// ModernToggle.tsx:119-125. React called onChange inside the state updater. The port calls it once.
+	function flip() {
+		on = !on;
+		onChange?.(on);
+	}
+
+	// ModernToggle.tsx:127-134. The user style comes after the custom properties and the opacity,
+	// so it wins, as in React.
+	const stageStyle = $derived(
+		`--modern-toggle-scale: ${clamp(options.size, 0.35, 2.5)}; ` +
+			`--modern-toggle-hue: ${clamp(options.hue, -180, 180)}deg; ` +
+			`--modern-toggle-saturation: ${clamp(options.saturation, 0, 2)}; ` +
+			`--modern-toggle-brightness: ${clamp(options.brightness, 0.35, 1.65)}; ` +
+			`opacity: ${clamp(options.opacity, 0.05, 1)}` +
+			(style ? `; ${style}` : '')
+	);
+</script>
+
+<!-- ModernToggle.tsx:136-164 -->
+<div
+	{...split.attrs}
+	class={['modern-toggle', className]}
+	data-mode={resolvedMode.current}
+	data-state={on ? 'on' : 'off'}
+	style={stageStyle}
+>
+	<div class="modern-toggle__halo" aria-hidden="true"></div>
+	<div class="modern-toggle__stack">
+		<button
+			type="button"
+			class="modern-toggle__switch"
+			role="switch"
+			aria-checked={on}
+			aria-label={options.label}
+			onclick={flip}
+		>
+			<span class="modern-toggle__track" aria-hidden="true"></span>
+			<span class="modern-toggle__thumb" aria-hidden="true" {@attach spring(on)}>
+				<span class="modern-toggle__mark">
+					<svg viewBox="0 0 24 24" data-mark="check" aria-hidden="true">
+						<path d="M5 12.8 9.6 17.4 19 8" />
+					</svg>
+					<svg viewBox="0 0 24 24" data-mark="dash" aria-hidden="true">
+						<path d="M6.5 12h11" />
+					</svg>
+				</span>
+			</span>
+		</button>
+		<p class="modern-toggle__caption">
+			<span>{options.label}</span>
+			<b>{on ? 'On' : 'Off'}</b>
+		</p>
+	</div>
+</div>
+
+<style>
 .modern-toggle,
 .modern-toggle *,
 .modern-toggle *::before,
@@ -214,3 +358,4 @@
     transition-duration: 0.01ms;
   }
 }
+</style>
