@@ -203,6 +203,7 @@ The 17 numbers below are the numbers of the approved plan. Parity shows the fina
 
 These are the differences that tasks accepted, and the test that covers each.
 
+- Every Three.js scene follows `devicePixelRatio` live, because Threlte does. React read the ratio once, at mount. After a page zoom or a move to another monitor, the dot matrix and the emerald horizon change scale. React kept the first scale. Test: the `ThreeCanvas` default `dpr` test and the glass field ratio test.
 - An unknown variant of `AnimatedTopDock`, such as `toString`, shows the sable dock. React crashed. Test: "an unknown variant shows the sable dock".
 - The collections show no empty fallback `<div>` while code loads, because the variants load at once. No test covers the absence of the fallback.
 - The structure flow collection passes every prop except `variant` to the variant. A Neuform variant does not read the scene props, such as `speed`. The packaged skeuomorphic toggle gets only the rest props and `speed`. Two tests in `skeuomorphic-toggle-collection.svelte.test.ts` cover it. One starts "gives the packaged toggle the rest and speed". The other starts "gets the appearance props and speed".
