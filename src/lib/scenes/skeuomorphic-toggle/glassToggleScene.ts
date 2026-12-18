@@ -1,9 +1,13 @@
 import * as THREE from "three";
 
-import type { ToggleMode } from "./toggleMode";
+import { legacyColor } from "../legacyColor.js";
+import { legacyLightIntensity } from "../legacyLight.js";
+import type { ToggleMode } from "./toggleMode.svelte.js";
 
 export type GlassToggleSceneOptions = {
-  canvas: HTMLCanvasElement;
+  renderer: THREE.WebGLRenderer;
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
   mode: ToggleMode;
   speed: number;
   on: boolean;
@@ -18,6 +22,8 @@ export type GlassToggleScene = {
   resize: (width: number, height: number) => void;
   /* Pixel footprint of the rendered pill, so the DOM control can sit on it. */
   measureSwitch: () => { width: number; height: number };
+  /* One frame step. Threlte renders the scene after it. */
+  update: (now: number) => void;
   dispose: () => void;
 };
 
@@ -106,7 +112,7 @@ const VIEW_HEIGHT = (TRACK_RADIUS * 2) / 0.13;
 const WIDTH_SHARE = 0.18;
 
 function srgb(hex: number) {
-  return new THREE.Color(hex).convertSRGBToLinear();
+  return legacyColor(hex).convertSRGBToLinear();
 }
 
 function hex(value: number) {
@@ -344,21 +350,19 @@ void main() {
 `;
 
 export function createGlassToggleScene({
-  canvas,
+  renderer,
+  scene,
+  camera,
   mode,
   speed,
   on,
 }: GlassToggleSceneOptions): GlassToggleScene {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.outputEncoding = THREE.sRGBEncoding;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 40);
+  camera.fov = 26;
+  camera.near = 0.1;
+  camera.far = 40;
   camera.position.set(0, 0.22, 9.4);
   camera.lookAt(0, 0, 0);
+  camera.updateProjectionMatrix();
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
@@ -483,10 +487,10 @@ export function createGlassToggleScene({
   rig.add(knob);
 
   /* IBL does nearly all the work; the key is only here to keep a terminator. */
-  const ambient = new THREE.AmbientLight(srgb(0xffffff), PALETTES[mode].ambient);
+  const ambient = new THREE.AmbientLight(srgb(0xffffff), legacyLightIntensity(PALETTES[mode].ambient));
   scene.add(ambient);
 
-  const key = new THREE.DirectionalLight(srgb(PALETTES[mode].key), PALETTES[mode].keyIntensity);
+  const key = new THREE.DirectionalLight(srgb(PALETTES[mode].key), legacyLightIntensity(PALETTES[mode].keyIntensity));
   key.position.set(2.2, 3.4, 4);
   scene.add(key);
 
@@ -500,6 +504,10 @@ export function createGlassToggleScene({
     environmentTarget?.dispose();
     environmentTarget = nextTarget;
     scene.environment = nextTarget.texture;
+    /* r187 ignores envMapIntensity for a material that only reads
+       scene.environment, so the two glass materials take the map directly. */
+    glassMaterial.envMap = nextTarget.texture;
+    knobMaterial.envMap = nextTarget.texture;
   }
 
   applyEnvironment(mode);
@@ -544,16 +552,15 @@ export function createGlassToggleScene({
     filamentOnColor.copy(srgb(palette.filamentOn));
     filamentMaterial.emissive = srgb(palette.filamentOn);
     glassMaterial.emissive = srgb(palette.filamentOn);
-    ambient.intensity = palette.ambient;
+    ambient.intensity = legacyLightIntensity(palette.ambient);
     key.color = srgb(palette.key);
-    key.intensity = palette.keyIntensity;
+    key.intensity = legacyLightIntensity(palette.keyIntensity);
     applyEnvironment(next);
   }
 
   function resize(nextWidth: number, nextHeight: number) {
     width = Math.max(1, Math.round(nextWidth));
     height = Math.max(1, Math.round(nextHeight));
-    renderer.setSize(width, height, false);
     camera.aspect = width / height;
 
     /* Frame the control identically at every stage size by moving the camera
@@ -571,6 +578,8 @@ export function createGlassToggleScene({
   }
 
   function measureSwitch() {
+    /* resize() moved the camera. A render updates its matrices, so do it here. */
+    camera.updateMatrixWorld();
     const halfWidth = TRACK_LENGTH / 2 + TRACK_RADIUS;
     const left = new THREE.Vector3(-halfWidth, 0, 0).project(camera);
     const right = new THREE.Vector3(halfWidth, 0, 0).project(camera);
@@ -584,6 +593,11 @@ export function createGlassToggleScene({
 
   function frame(now: number) {
     if (disposed) return;
+    /* Threlte floors a fractional canvas size. React rounded it, so restore
+       React's buffer. Threlte resizes only when the box changes. */
+    if (renderer.domElement.height !== Math.floor(height * renderer.getPixelRatio())) {
+      renderer.setSize(width, height, false);
+    }
     const delta = Math.min(0.05, (now - last) / 1000);
     last = now;
     elapsed += delta * currentSpeed;
@@ -615,12 +629,7 @@ export function createGlassToggleScene({
       baseDistance,
     );
     camera.lookAt(0, 0, 0);
-
-    renderer.render(scene, camera);
-    window.requestAnimationFrame(frame);
   }
-
-  window.requestAnimationFrame(frame);
 
   return {
     setMode(next) {
@@ -643,8 +652,10 @@ export function createGlassToggleScene({
     },
     resize,
     measureSwitch,
+    update: frame,
     dispose() {
       disposed = true;
+      scene.environment = null;
       environmentTarget?.dispose();
       pmrem.dispose();
       micro?.roughness?.dispose();
@@ -656,7 +667,7 @@ export function createGlassToggleScene({
         if (Array.isArray(material)) material.forEach((entry) => entry.dispose());
         else material.dispose();
       });
-      renderer.dispose();
+      scene.remove(backdrop, rig, ambient, key);
     },
   };
 }

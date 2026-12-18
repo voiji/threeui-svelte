@@ -9,6 +9,7 @@ import {
 import StructureFlowBackground from '#lib/scenes/structure-flow/StructureFlowBackground.svelte';
 import ModernToggle from '#lib/scenes/skeuomorphic-toggle/ModernToggle.svelte';
 import ShaderToggle from '#lib/scenes/skeuomorphic-toggle/ShaderToggle.svelte';
+import GlassToggle from '#lib/scenes/skeuomorphic-toggle/GlassToggle.svelte';
 
 /**
  * Every Three.js component, by catalog id. Internal components use a kebab-case name.
@@ -24,4 +25,5 @@ export const THREE_DEV_EFFECTS: Record<string, Component<any>> = {
 	gallery: Gallery,
 	'modern-toggle': ModernToggle,
 	'shader-toggle': ShaderToggle,
+	'glass-toggle': GlassToggle,
 };

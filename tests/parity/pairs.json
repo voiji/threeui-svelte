@@ -1962,5 +1962,14 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "skeuomorphic-toggle-glass",
+		"reference": "/ui-elements/skeuomorphic-toggle/glass",
+		"port": "/dev/three/glass-toggle",
+		"selector": ".glass-toggle",
+		"frames": 2,
+		"random": 0.37,
+		"tolerance": 0.05
 	}
 ]
