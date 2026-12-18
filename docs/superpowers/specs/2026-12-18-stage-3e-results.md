@@ -1,6 +1,6 @@
 # Stage 3e results
 
-Stage 3e ports 7 public Three.js components and moves `OrbitalSphereBackground` into the `./three` entry. This file records the final checks on branch `port/stage-3e`. The full parity run used commit 561851e plus the uncommitted files of Task 9. Those files are two test files, this file, and the alias change in `package.json` and `package-lock.json`. Task 9 adds only tests and this file. It also removes the `three128` development alias. It changes no component and no scene. The commit that holds this file comes after 561851e. If the controller rewrites the commit trailer, its hash will change.
+Stage 3e ports 7 public Three.js components and moves `OrbitalSphereBackground` into the `./three` entry. This file records the final checks on branch `port/stage-3e`. The full parity run used the code of commit 3ba4c87. At run time the Task 9 files of that commit were not yet committed. They are two test files, this file, and the alias change in `package.json` and `package-lock.json`. The later commits 0b680ef and the fix of the Task 9 review change only this file. Task 9 adds only tests and this file. It also removes the `three128` development alias. It changes no component and no scene. If the controller rewrites the commit trailers, these hashes will change.
 
 ## Summary
 
@@ -87,9 +87,9 @@ The parity report at 4cfe14b describes the three images. The diff shows scattere
 
 ## Scene decisions
 
-The brief names its scene decisions D3, D7 and D8. These labels come from an earlier draft of the plan. The approved plan has 17 numbered decisions. D3 is decision 3. D7 covers decisions 5, 7 and 8. D8 covers the frame and time notes of the tasks and decision 15.
+This section uses the 17 decision numbers of the approved plan. It covers decision 3, decisions 5, 7 and 8, and the frame and time notes of the tasks.
 
-### D3: scene style
+### Decision 3: scene style
 
 Three scene modules stay imperative and run inside the Threlte canvas:
 
@@ -99,7 +99,7 @@ Three scene modules stay imperative and run inside the Threlte canvas:
 
 These scenes became declarative Threlte trees: the dot matrix, the emerald horizon, the structure flow and the gallery. The orbital sphere was declarative from stage 2. The shader toggle and the retro field of the dock use `renderLoop` from plan 3c, not Threlte (decision 4).
 
-### D7: color, lights and blending
+### Decisions 5, 7 and 8: color, lights and blending
 
 | Scene | Color space | `legacyLightIntensity` | `R128_ADDITIVE_BLENDING` |
 | --- | --- | --- | --- |
@@ -116,7 +116,7 @@ The warp field's point light also gets the r128 falloff through `onBeforeCompile
 
 For the structure flow, the plan's dry run gave 0.01% with the shim and 0.01% without it. Task 2 did not repeat this measurement, because the controller ruled that helpers skip parity. The plan chose plain additive blending, as the spec rule says. This is not a deviation. This full run gave 0.01% with plain additive blending.
 
-### D8: frames before the first step, and random calls
+### Frames before the first step, from the plan's dry run
 
 These counts come from the plan's dry run and from the task notes. No task measured them again.
 
@@ -155,7 +155,8 @@ The older pairs now give 108 match, 1 known, 2 review, 2 fail and 5 unverified. 
 | orbital-sphere | review 12.99% | review 5.52% (2 of 2 runs) | Task 1 gave the scene the r128 blend values and a floored viewport. The verdict stays, and the number falls. |
 | amber-halftone | fail, seed guard 705 / 711 | match 0.00%, calls 705 / 705 | The seed guard passed because both sides made the same number of calls. |
 | engraved-certificate | match | fail in batch 1 (screenshot timeout), then review 2.62% alone | A known flaky pair. The stage 3a results name a real 4200 ms timer as the cause of 2.62%. |
-| matrix-field | match | fail in batch 4 and in the rerun, calls 103 / 97, 0.00% pixels | The stage 3d run had the same calls in batch 2, then 2 matches. Here 2 of 2 runs failed the seed guard. |
+
+`matrix-field` is a flaky pair, not a regression. Here it failed the seed guard in batch 4 and in the rerun, with calls 103 / 97 and 0.00% pixels. In stage 3d it matched at the end, but it failed with 103 / 97 in batch 2. The controller ran the pair 3 times on the plan 3d commit b287380 in a scratch worktree. The runs gave match, fail with 103 / 97, and match. On HEAD the controller saw 4 fails with 103 / 97. The reference side makes 97 or 103 calls from run to run. This is the same kind of flakiness as the Neuform Tailwind rebuilds.
 
 These pairs failed in a batch and matched in the rerun alone:
 
@@ -181,7 +182,7 @@ The 17 numbers below are the numbers of the approved plan. Parity shows the fina
 
 1. One port folder for each React folder: `find dist/scenes -type f | wc -l` printed 139. The build and `publint` pass.
 2. All public components in `./three`: the root entry check printed 0 Three.js imports for `dist/index.js` and 2 for `dist/three.js`. If a leaked name is added, the test `exports exactly those 8 components as values` in `src/lib/three.test.ts` fails. The control showed this. The test `the root entry imports neither three nor @threlte/core` covers the source.
-3. Scene style: see D3 above. 16 of 17 pairs match.
+3. Scene style: see decision 3 above. 16 of 17 pairs match.
 4. Raw WebGL with `renderLoop`: `skeuomorphic-toggle-shader` and `animated-top-dock-retro` match at 0.00%.
 5. The grey blend: `orbital-sphere` fell from 12.99% to 5.52%. The warp field pairs match at 0.00%. The test file is `src/lib/scenes/r128Blending.test.ts`.
 6. The floored viewport: the plan's dry run gave these numbers, and this run gave the same final values. The orbital sphere went from 9.32% to 5.52%, the gallery from 0.35% to 0.04%, and the structure flow from 0.90% to 0.01%. `ThreeCanvas.svelte.test.ts` checks the `ViewportFloor` task.
@@ -209,7 +210,7 @@ These are the differences that tasks accepted, and the test that covers each.
 - The shader toggle clamps `speed` from the first frame. React clamped it one effect later. No test covers the first frame.
 - The gallery under reduced motion shows its rest pose. Tests: see decision 11.
 - If the glass toggle scene cannot start, the port removes the canvas. React kept an empty canvas. No test reaches this path.
-- The glass toggle buffer: Threlte floors 619.875 to 619 rows, and React rounded to 620. The scene sets 620 rows again before each draw (Edit M of Task 6). The pair `skeuomorphic-toggle-glass` covers it.
+- The glass toggle buffer: Threlte floors 619.875 to 619 rows, and React rounded to 620. The scene sets 620 rows again before each draw (the canvas buffer edit of Task 6). The pair `skeuomorphic-toggle-glass` covers it.
 - The DOM has one more level. React rendered `div > canvas`. The port renders the `ThreeCanvas` wrapper and the Threlte `div` between them. The hue filter sits on the wrapper. The stage 2 results show that this gives the same pixels.
 
 ## Bundle
@@ -229,10 +230,9 @@ These are the differences that tasks accepted, and the test that covers each.
 
 - The five unverified pairs `japanese-tower`, `landscape`, `complete-shelf-landing-page`, `sylva-hero` and `sylva-living-world`. If a parity run on a machine with a load average below 4 takes a screenshot for each, close these items.
 - The orbital-sphere review at 5.52%. If a later stage changes the sphere scene, the blend shim or `ThreeCanvas`, reopen this item.
-- The matrix-field seed guard failure, with calls 103 / 97 in 2 of 2 runs. If a run with equal random-call counts still fails, debug it as a port bug.
 - The amber-halftone pair matched with 705 / 705 calls. If it fails the seed guard again, debug it as a port bug.
 - The sketchbook font guard failure on both sides. If the font loads on both sides in a run alone, reopen the pair.
-- The flaky pairs void-field, fluid-field, data-field, engraved-certificate, flow-field, woven-cloth-iridescent, defense-lines and logic-core. If a run with equal random-call counts still fails, debug the pair as a port bug.
+- The flaky pairs void-field, matrix-field, fluid-field, data-field, engraved-certificate, flow-field, woven-cloth-iridescent, defense-lines and logic-core. If a run with equal random-call counts still fails, debug the pair as a port bug.
 - The `bestsellers-book-showcase` pair at 1.73%, with tolerance 0.02. If a run gives more than 2%, compare it on an idle machine, as the stage 3b results say.
 - The aster-glass pairs at 0.49% and 0.59%. If a later run shows a larger difference, find the cause.
 - The full parity run took 80 minutes in 5 batches on a loaded machine. If a later run needs to be faster, run it on a machine with a low load.
