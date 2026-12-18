@@ -243,7 +243,9 @@
 		data-dock-frame
 		{@attach glassHost}
 	>
-		<ThreeCanvas class="atd-glass__field" createRenderer={createGlassRenderer}>
+		<!-- dpr [0, 2] gives min(devicePixelRatio, 2), the ratio that the glass field uses for its
+		     render target and uRes. The default [1, 2] would disagree below a ratio of 1. -->
+		<ThreeCanvas class="atd-glass__field" createRenderer={createGlassRenderer} dpr={[0, 2]}>
 			{#snippet children({ paused })}
 				<GlassParticleScene getOptions={getGlassOptions} pointer={glassPointer} {paused} />
 			{/snippet}
