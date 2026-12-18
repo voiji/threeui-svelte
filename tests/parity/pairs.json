@@ -1935,5 +1935,14 @@
 		"props": {
 			"variant": "hyperspace"
 		}
+	},
+	{
+		"name": "gallery",
+		"reference": "/ui-elements/gallery",
+		"port": "/dev/three/gallery",
+		"selector": ".threeui-background.gallery",
+		"frames": 120,
+		"random": 0.37,
+		"tolerance": 0.02
 	}
 ]

@@ -12,3 +12,5 @@ export type {
 export { default as WarpFieldBackground } from './components/WarpFieldBackground.svelte';
 export type { WarpFieldBackgroundProps } from './scenes/warp-field/props.js';
 export type { WarpFieldOptions, WarpFieldVariant } from './scenes/warp-field/warpFieldRenderer.js';
+export { default as Gallery } from './components/Gallery.svelte';
+export type { GalleryOptions, GalleryProps } from './scenes/gallery/options.js';

@@ -5,6 +5,7 @@ import {
 	installFakeObservers,
 	setDocumentHidden
 } from '../test-utils/observers.js';
+import Gallery from './Gallery.svelte';
 import OrbitalSphereBackground from './OrbitalSphereBackground.svelte';
 import DotMatrixBackground from './DotMatrixBackground.svelte';
 import EmeraldHorizonBackground from './EmeraldHorizonBackground.svelte';
@@ -24,6 +25,7 @@ const PUBLIC_THREE_COMPONENTS: [name: string, component: Component<any>, rootSel
 	['DotMatrixBackground', DotMatrixBackground, '.threeui-background.dot-matrix'],
 	['EmeraldHorizonBackground', EmeraldHorizonBackground, '.threeui-background.emerald-horizon'],
 	['WarpFieldBackground', WarpFieldBackground, '.threeui-background.warp-field'],
+	['Gallery', Gallery, '.threeui-background.gallery'],
 ];
 
 describe('public Three.js components', () => {
