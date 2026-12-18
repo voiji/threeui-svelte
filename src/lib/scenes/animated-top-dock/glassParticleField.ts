@@ -240,16 +240,20 @@ export function createGlassParticleField(renderer: THREE.WebGLRenderer, getOptio
   const pointerTarget = new THREE.Vector2();
   let width = 1;
   let height = 1;
+  let pixelRatio = 0;
   let clock = 0;
   let lastAt = performance.now();
 
   const resize = (cssWidth: number, cssHeight: number) => {
     const nextWidth = Math.max(1, Math.round(cssWidth));
     const nextHeight = Math.max(1, Math.round(cssHeight));
-    if (nextWidth === width && nextHeight === height) return;
+    /* the port: Threlte follows devicePixelRatio live (page zoom, another monitor), where React
+       set it once, so a new ratio sizes the target and uRes again */
+    const ratio = Math.min(window.devicePixelRatio, 2);
+    if (nextWidth === width && nextHeight === height && ratio === pixelRatio) return;
     width = nextWidth;
     height = nextHeight;
-    const ratio = Math.min(window.devicePixelRatio, 2);
+    pixelRatio = ratio;
     renderer.setSize(width, height, false);
     target.setSize(Math.round(width * ratio), Math.round(height * ratio));
     backdropUniforms.uRes.value.set(width * ratio, height * ratio);

@@ -69,7 +69,8 @@ describe('ThreeCanvas', () => {
 		const canvas = document.body.querySelector('[data-fake-threlte-canvas]');
 		expect(canvas?.getAttribute('data-color-space')).toBe(LinearSRGBColorSpace);
 		expect(canvas?.getAttribute('data-tone-mapping')).toBe(String(NoToneMapping));
-		expect(canvas?.getAttribute('data-dpr')).toBe('1,2');
+		// [0, 2] gives Math.min(devicePixelRatio, 2), the ratio of the React renderers, also below 1.
+		expect(canvas?.getAttribute('data-dpr')).toBe('0,2');
 		expect(canvas?.getAttribute('data-create-renderer')).toBe('function');
 		unmount(component);
 	});

@@ -38,7 +38,7 @@ All checks ran at 561851e plus the Task 9 files.
 - `npx vitest run --project ssr src/lib/components/three.ssr.test.ts`: 28 tests passed.
 - `npx vitest run --project jsdom src/lib/three.test.ts`: 7 tests passed.
 - The control: with `export const LEAK = 1;` added to `src/lib/three.ts`, the same command printed "1 failed | 6 passed (7)". The failed test was `exports exactly those 8 components as values`. `git checkout` restored the file.
-- `npm test`: 90 files and 1331 tests passed. The count before this task was 89 files and 1301 tests. This task adds 1 file of 28 server tests and 2 export tests.
+- `npm test`: 90 files and 1331 tests passed. The count before this task was 89 files and 1301 tests. This task adds 1 file of 28 server tests and 2 export tests. The fixes of the final review add 1 test, so the branch ends at 90 files and 1332 tests.
 - `npm run check`: 1256 files, 0 errors, 0 warnings. The compiler gives no `css_unused_selector` warning.
 - `npm run build`: it succeeded. `publint` printed "All good!". Vite printed its usual advice about chunks larger than 500 kB.
 - `ls build/dev/three | wc -l` printed 12. The grep count of keys in `src/routes/dev/three/effects.ts` printed 12. The count of `/dev/three/` links in `build/index.html` printed 12. The three counts are equal. So prerender built a page for every key, and the test index links to each one.
@@ -139,6 +139,7 @@ These rulings come from the ledger `.superpowers/sdd/2026-12-18-stage-3e-threlte
 - Helpers skipped parity and the manual browser steps in Tasks 2 to 8. The parity ports are shared. If the ruling is wrong, a visual defect shows only at the parity run.
 - `npm uninstall three128` runs only in the main checkout. Worktree `node_modules` entries are links into the main checkout. If the ruling is wrong, nothing extra breaks.
 - Task 7 fix: the review found that the glass canvas of the dock used `dpr` [1, 2], while the glass field used `min(dpr, 2)`. The controller ruled it a real bug and gave the canvas `dpr={[0, 2]}` in 4cfe14b. If the ruling is wrong, nothing changes at a pixel ratio of 1 or more.
+- Final review fixes: the review found the same mismatch for every scene, because the `ThreeCanvas` default was `dpr` [1, 2]. Below a pixel ratio of 1, the dot matrix and the emerald horizon then drew a different image from React. The default is now [0, 2], which gives `Math.min(devicePixelRatio, 2)` as the React renderers did. The dock no longer passes its own `dpr`. The review also found a second gap. Threlte follows `devicePixelRatio` live, but the glass field sized its render target only on a new box size. If the ratio changes, the field now sizes the target again. At a pixel ratio of 1, neither fix changes a pixel, so the parity numbers stand.
 - Task 8 fix: the review found that the glass and shader toggles lost `speed`, because a revert command of the plan matched their line too. The controller ruled it a plan defect. 104b3c2 restored `speed` and added 4 tests of `skeuomorphicToggleProps`. If the ruling is wrong, a collection passes `speed` to a toggle that React did not pass it to. React lines 66-80 show that React passed it.
 - 561851e corrected a grep count in the plan text of Task 8 Step 9. If the ruling is wrong, only the plan text changes.
 

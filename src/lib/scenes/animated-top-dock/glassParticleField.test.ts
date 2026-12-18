@@ -66,6 +66,22 @@ describe('createGlassParticleField', () => {
 		expect(camera.fov).toBeCloseTo(42 / 0.62, 10);
 	});
 
+	test('sizes the target again when the pixel ratio changes at the same box size', () => {
+		const { renderer, calls } = fakeRenderer();
+		const field = createGlassParticleField(renderer, () => GLASS_PARTICLE_DEFAULTS);
+		field.resize(800, 450);
+		const before = calls.filter((call) => call.name === 'setSize').length;
+
+		// Threlte follows devicePixelRatio live, for example after a page zoom or a move to another
+		// monitor. The render target and uRes must follow it, or the backdrop is scaled wrong.
+		vi.stubGlobal('devicePixelRatio', 0.8);
+		field.resize(800, 450);
+		expect(calls.filter((call) => call.name === 'setSize')).toHaveLength(before + 1);
+		// The same box and ratio again does nothing.
+		field.resize(800, 450);
+		expect(calls.filter((call) => call.name === 'setSize')).toHaveLength(before + 1);
+	});
+
 	test('draws the backdrop into the target, then to the canvas, then the beads without a clear', () => {
 		const { renderer, calls } = fakeRenderer();
 		const field = createGlassParticleField(renderer, () => GLASS_PARTICLE_DEFAULTS);

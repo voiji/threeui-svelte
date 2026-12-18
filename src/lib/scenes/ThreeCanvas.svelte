@@ -33,7 +33,7 @@
 	let {
 		colorSpace = LinearSRGBColorSpace,
 		toneMapping = NoToneMapping,
-		dpr = [1, 2],
+		dpr = [0, 2],
 		createRenderer = createDefaultRenderer,
 		class: className,
 		style,
