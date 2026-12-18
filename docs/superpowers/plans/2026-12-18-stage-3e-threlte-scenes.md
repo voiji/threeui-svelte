@@ -1150,7 +1150,7 @@ Run: `npx vitest run --project jsdom src/lib/scenes/skeuomorphic-toggle/toggleMo
 
 Expected: `Tests  9 passed (9)`.
 
-Run: `git add legacy/src/shaders/skeuomorphic-toggle/toggleMode.ts src/lib/scenes/skeuomorphic-toggle/toggleMode.svelte.ts && git diff --cached -M --summary | grep toggleMode`
+Run: `git add src/lib/scenes/skeuomorphic-toggle/toggleMode.svelte.ts && git diff --cached -M --summary | grep toggleMode`
 
 Expected: `rename legacy/src/shaders/skeuomorphic-toggle/toggleMode.ts => src/lib/scenes/skeuomorphic-toggle/toggleMode.svelte.ts (70%)`.
 
@@ -2227,7 +2227,7 @@ Each change from React, with the reason:
 npx @sveltejs/mcp svelte-autofixer src/lib/scenes/dot-matrix/DotMatrixScene.svelte --svelte-version 5.61.1
 ```
 
-Expected output: `issues: []`. The tool adds 5 suggestions about a function call inside `$effect`. They name the `addEventListener` call. The effect connects a DOM listener, which is an external system, so ignore them.
+Expected output: `issues: []`. The tool adds 4 suggestions about a function call inside `$effect`. The first names the `pointerToTarget` call. The effect connects a DOM listener, which is an external system, so ignore them.
 
 - [ ] **Step 10: Write DotMatrixBackground.svelte**
 
@@ -2483,7 +2483,7 @@ npx @sveltejs/mcp svelte-autofixer src/lib/scenes/structure-flow/StructureFlowSc
 npx @sveltejs/mcp svelte-autofixer src/lib/scenes/structure-flow/StructureFlowBackground.svelte --svelte-version 5.61.1
 ```
 
-Expected output: `issues: []` for both. The scene gets one suggestion about `untrack` inside `$effect`. The effect syncs a Three.js object with the measured size, and it must not track `options`, so keep it.
+Expected output: `issues: []` for both. The scene gets 3 suggestions, which name `untrack` and `advance` inside `$effect`. The effect syncs a Three.js object with the measured size, and it must not track `options`, so keep it.
 
 - [ ] **Step 13: Run the component tests and the shared tests**
 
@@ -2669,7 +2669,7 @@ git commit -m "Port the dot matrix, emerald horizon and structure flow backgroun
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 
-Expected output of the status command: the 13 new files, the two renamed shader modules, and the six modified files of the Files list. No file of `.claude`, `.pi`, `.serena`, `.superpowers` or `.impeccable` appears.
+Expected output of the status command: the 14 new files, the two renamed shader modules, and the six modified files of the Files list. No file of `.claude`, `.pi`, `.serena`, `.superpowers` or `.impeccable` appears.
 
 ---
 
@@ -4618,7 +4618,7 @@ npm run check
 ```
 
 Expected:
-- The first command: `Test Files  6 passed (6)`. Task 4 adds 34 tests. The counts are 12 in `model.test.ts`, 2 in `images.test.ts` and 9 in `GalleryScene.svelte.test.ts`. Then 8 in `Gallery.svelte.test.ts`, 2 in `three.svelte.test.ts` and 1 in `three.test.ts`.
+- The first command: `Test Files  6 passed (6)`. Task 4 adds 33 tests. The counts are 12 in `model.test.ts`, 2 in `images.test.ts` and 9 in `GalleryScene.svelte.test.ts`. Then 8 in `Gallery.svelte.test.ts`, and 2 in `three.svelte.test.ts`.
 - `npm test`: every test passes.
 - `npm run check`: `0 errors` and `0 warnings`. The stack trace about `legacy/vite.config.js` is known noise. The compiler gives no `css_unused_selector` warning.
 
@@ -4884,7 +4884,7 @@ ls src/lib/scenes/skeuomorphic-toggle/toggleMode.svelte.ts "src/routes/dev/three
 grep -n "export function createToggleMode\|export function clamp\|export type ToggleMode" src/lib/scenes/skeuomorphic-toggle/toggleMode.svelte.ts
 ```
 
-Expected output: the three paths, then the three `export` lines. If a path is missing, stop. This task runs after Task 1.
+Expected output: the three paths, then four `export` lines, because the pattern for `ToggleMode` also matches `ToggleModePreference`. If a path is missing, stop. This task runs after Task 1.
 
 - [ ] **Step 2: Write the failing test of ModernToggle**
 
@@ -8337,7 +8337,7 @@ Expected output: `valid`.
 
 - [ ] **Step 13: Run the tests, the type check and the build**
 
-Run: `npx vitest run --project jsdom src/lib/scenes/skeuomorphic-toggle`
+Run: `npx vitest run --project jsdom src/lib/scenes/skeuomorphic-toggle/GlassToggle.svelte.test.ts`
 
 Expected: 8 tests pass.
 
@@ -8428,7 +8428,7 @@ Read these rulings before you start.
   - `src/lib/scenes/animated-top-dock/shaderField.ts`: `createRetroFieldRenderer(canvas, getOptions): FrameRenderer`, `trackFieldPointer(host, pointer): () => void` and the type `FieldPointer`.
   - `src/lib/scenes/animated-top-dock/glassParticleField.ts`: `createGlassParticleField(renderer: WebGLRenderer, getOptions)`, which returns `{ resize, render, setPointer, dispose }`.
   - `src/lib/scenes/animated-top-dock/GlassParticleScene.svelte`: internal, with the props `getOptions`, `pointer` and `paused`.
-  - `src/lib/three.ts`: `AnimatedTopDock`, `ANIMATED_TOP_DOCK_DEFAULTS`, `ANIMATED_TOP_DOCK_VARIANTS`, and the three types.
+  - `src/lib/three.ts`: `AnimatedTopDock` and the three types.
   - Dev effect key `animated-top-dock`.
   - Parity pairs `animated-top-dock`, `animated-top-dock-modern`, `animated-top-dock-retro` and `animated-top-dock-glass`.
 
@@ -10520,16 +10520,14 @@ Expected: `Test Files  3 passed (3)` and `Tests  20 passed (20)`.
 
 - [ ] **Step 14: Add the shared rows**
 
-Add one line at the end of `src/lib/three.ts`, then the type and constant exports:
+Add one line at the end of `src/lib/three.ts`, then the type exports. The `./three` entry exports components and types only, and Task 9 checks this:
 
 ```ts
 export { default as AnimatedTopDock } from './components/AnimatedTopDock.svelte';
-export {
-	ANIMATED_TOP_DOCK_DEFAULTS,
-	ANIMATED_TOP_DOCK_VARIANTS,
-	type AnimatedTopDockOptions,
-	type AnimatedTopDockProps,
-	type AnimatedTopDockVariant
+export type {
+	AnimatedTopDockOptions,
+	AnimatedTopDockProps,
+	AnimatedTopDockVariant
 } from './scenes/animated-top-dock/animatedTopDock.js';
 ```
 
@@ -10574,7 +10572,7 @@ import { AnimatedTopDock } from '#lib/three.js';
 
 Run: `npm test`
 
-Expected: every test file passes. The count is the count after Task 1 plus 22: 6 glass field tests, 4 helper tests, 10 component tests, and 2 rows of the shared test.
+Expected: every test file passes. The count is the count before this task plus 22: 6 glass field tests, 4 helper tests, 10 component tests, and 2 rows of the shared test.
 
 Run: `npm run check`
 
@@ -10776,11 +10774,11 @@ ls src/lib/scenes/structure-flow/StructureFlowBackground.svelte \
   src/lib/components/SkeuomorphicToggle.svelte \
   src/lib/test-utils/ThreeCanvasStub.svelte \
   src/routes/dev/three/effects.ts
-grep -c "speed" src/lib/scenes/skeuomorphic-toggle/ModernToggle.svelte
-grep -c "speed" src/lib/scenes/skeuomorphic-toggle/GlassToggle.svelte src/lib/scenes/skeuomorphic-toggle/ShaderToggle.svelte
+grep -c "speed" src/lib/scenes/skeuomorphic-toggle/modernToggle.ts
+grep -c "speed" src/lib/scenes/skeuomorphic-toggle/glassToggle.ts src/lib/scenes/skeuomorphic-toggle/shaderToggle.ts
 ```
 
-Expected: the branch is `port/stage-3e`, and every `ls` line prints a path with no error. The `speed` count is `0` for `ModernToggle.svelte` and at least `1` for each of the other two. If `ModernToggle` reads `speed`, change the first `if` of `skeuomorphicToggleProps` in Step 7 to pass `speed` as well. Then delete the test "does not reach the modern toggle, which has no speed".
+Expected: the branch is `port/stage-3e`, and every `ls` line prints a path with no error. The `speed` count is `0` for `modernToggle.ts` and `2` for each of the other two. The props modules hold the defaults, so they show which toggle takes a `speed` prop. `ModernToggle.svelte` has a local spring parameter named `speed`, as React does, so do not count that file. If `modernToggle.ts` names `speed`, change the first `if` of `skeuomorphicToggleProps` in Step 7 to pass `speed` as well. Then delete the test "does not reach the modern toggle, which has no speed".
 
 The tests of this task rely on the React markup of the three toggles. Each root has `data-mode` and `data-state`. Each has a `<button role="switch" aria-checked aria-label>` and a caption `<p class="<name>-toggle__caption">` with a `<span>` and a `<b>`. Each sets the CSS variable `--<name>-toggle-hue` on the root (ModernToggle.tsx:93-100 and :129-134, GlassToggle.tsx:121-128 and :145-154, ShaderToggle.tsx:136-143 and :146-155). If a component of Task 5 or 6 differs, fix that component and not this test.
 
@@ -11652,7 +11650,7 @@ The parity tool uses the fixed ports 5173 and 5174. If another task runs its pai
 
 Run: `node tests/parity/run.mjs skeuomorphic-toggle structure-flow`
 
-Expected: `match  skeuomorphic-toggle foreground 0.00%`, and `match  structure-flow` at about 0.01%. The structure flow note says that the random calls differ and the guard is off for this pair. Read `tests/parity/report/results.json` and check that the random calls are equal on both sides (145 and 145 in the dry run). If the pair fails, read its note in `tests/parity/report/` before you change code. A fail of the seed guard or of the mount count points to a Neuform page that rebuilt itself. Run the pair again.
+Expected: `match  skeuomorphic-toggle foreground 0.00%`, and `match  structure-flow` at about 0.01%. The structure flow note says that the random calls differ and the guard is off for this pair. Read `tests/parity/report/results.json` and check that the random calls of the `skeuomorphic-toggle` pair are equal on both sides (145 and 145 in the dry run). If the pair fails, read its note in `tests/parity/report/` before you change code. A fail of the seed guard or of the mount count points to a Neuform page that rebuilt itself. Run the pair again.
 
 - [ ] **Step 14: Commit**
 
@@ -11720,9 +11718,9 @@ grep -rlE "from [\"']three[\"']" legacy/src | sort
 
 Expected:
 - The first command prints nothing. No file of the port imports an alias.
-- The second command prints 6 files: `animated-top-dock/glassParticleField.ts`, `dot-matrix/DotMatrixBackground.tsx`, `emerald-horizon/EmeraldHorizonBackground.tsx`, `orbital-sphere/orbitalSphereRenderer.ts`, `structure-flow/structureFlowRenderer.ts` and `warp-field/warpFieldRenderer.ts`. Stage 2 and Tasks 2, 3 and 7 ported all six scenes. So no unported scene uses `three128`.
+- The second command prints 4 files: `dot-matrix/DotMatrixBackground.tsx`, `emerald-horizon/EmeraldHorizonBackground.tsx`, `orbital-sphere/orbitalSphereRenderer.ts` and `structure-flow/structureFlowRenderer.ts`. Tasks 3 and 7 moved `warpFieldRenderer.ts` and `glassParticleField.ts` out of `legacy/` with `git mv`. Stage 2 and Tasks 2, 3 and 7 ported all six scenes. So no unported scene uses `three128`.
 - The third command prints `bookshelf/bookshelfRenderer.js` and the four vendored files in `bookshelf/three165/`. Plan 3f ports the bookshelf, so `three165` stays.
-- The fourth command prints `gallery/Gallery.tsx`, `skeuomorphic-toggle/glassToggleScene.ts` and `temple-night/templeNightRenderer.js`. The bare `three` is the package that the React app pins, and the port uses `three` ^0.187. The temple night imports no alias. It needs no alias in plan 3f.
+- The fourth command prints `gallery/Gallery.tsx` and `temple-night/templeNightRenderer.js`. Task 6 moved `glassToggleScene.ts` out of `legacy/`. The bare `three` is the package that the React app pins, and the port uses `three` ^0.187. The temple night imports no alias. It needs no alias in plan 3f.
 
 If the first command prints nothing, remove the alias that no scene uses. Do not remove `three165`.
 
