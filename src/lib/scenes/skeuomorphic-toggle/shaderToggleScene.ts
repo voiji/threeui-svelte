@@ -1,25 +1,20 @@
-import { buildShaderToggleFragment, SHADER_TOGGLE_VERTEX } from "./shaderToggleGlsl";
-import type { ToggleMode } from "./toggleMode";
+import type { FrameRenderer } from "../../attachments/renderLoop.js";
+import { buildShaderToggleFragment, SHADER_TOGGLE_VERTEX } from "./shaderToggleGlsl.js";
+import type { ToggleMode } from "./toggleMode.svelte.js";
 
+/* The knobs that React pushed in through setMode, setSpeed, setSize, setOn and setPointer.
+   The renderer reads them on each frame. The component clamps speed and size. */
 export type ShaderToggleSceneOptions = {
-  canvas: HTMLCanvasElement;
   mode: ToggleMode;
   speed: number;
   size: number;
   on: boolean;
+  pointerX: number;
+  pointerY: number;
 };
 
-export type ShaderToggleScene = {
-  setMode: (mode: ToggleMode) => void;
-  setSpeed: (speed: number) => void;
-  setSize: (size: number) => void;
-  setOn: (on: boolean) => void;
-  setPointer: (x: number, y: number) => void;
-  resize: (width: number, height: number) => void;
-  /* CSS-pixel footprint of the drawn capsule, so the DOM control matches it. */
-  measureSwitch: () => { width: number; height: number };
-  dispose: () => void;
-};
+/* CSS-pixel footprint of the drawn capsule, so the DOM control matches it. */
+export type SwitchFootprint = { width: number; height: number };
 
 /* Control-space constants, shared with the fragment shader. */
 const TRACK_HALF_LENGTH = 1.35;
@@ -40,13 +35,12 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
   return shader;
 }
 
-export function createShaderToggleScene({
-  canvas,
-  mode,
-  speed,
-  size,
-  on,
-}: ShaderToggleSceneOptions): ShaderToggleScene {
+export function createShaderToggleRenderer(
+  canvas: HTMLCanvasElement,
+  getOptions: () => ShaderToggleSceneOptions,
+  onFootprint: (footprint: SwitchFootprint) => void,
+): FrameRenderer {
+  const { mode, speed, size, on } = getOptions();
   const context = canvas.getContext("webgl", { antialias: true, alpha: false })
     ?? canvas.getContext("experimental-webgl", { antialias: true, alpha: false });
   if (!context) throw new Error("WebGL is unavailable.");
@@ -108,8 +102,6 @@ export function createShaderToggleScene({
   let smoothY = 0;
   let elapsed = 0;
   let last = typeof performance === "undefined" ? 0 : performance.now();
-  let disposed = false;
-  let handle = 0;
 
   function layout() {
     /* The capsule keeps ~13% of the stage height and never spills past 18% of
@@ -129,6 +121,7 @@ export function createShaderToggleScene({
     canvas.style.height = `${height}px`;
     gl.viewport(0, 0, canvas.width, canvas.height);
     layout();
+    onFootprint(measureSwitch());
   }
 
   function measureSwitch() {
@@ -138,8 +131,19 @@ export function createShaderToggleScene({
     };
   }
 
-  function frame(now: number) {
-    if (disposed) return;
+  function render(now: number) {
+    const next = getOptions();
+    currentMode = next.mode;
+    currentSpeed = next.speed;
+    target = next.on ? 1 : 0;
+    pointerX = next.pointerX;
+    pointerY = next.pointerY;
+    if (next.size !== sizeScale) {
+      sizeScale = next.size;
+      layout();
+      onFootprint(measureSwitch());
+    }
+
     const delta = Math.min(0.05, (now - last) / 1000);
     last = now;
     elapsed += delta * currentSpeed;
@@ -161,39 +165,16 @@ export function createShaderToggleScene({
     gl.uniform1f(uniforms.mode, currentMode === "dark" ? 1 : 0);
     gl.uniform2f(uniforms.pointer, smoothX, smoothY);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-    handle = window.requestAnimationFrame(frame);
   }
 
-  handle = window.requestAnimationFrame(frame);
-
   return {
-    setMode(next) {
-      currentMode = next;
-    },
-    setSpeed(next) {
-      currentSpeed = next;
-    },
-    setSize(next) {
-      sizeScale = next;
-      layout();
-    },
-    setOn(next) {
-      target = next ? 1 : 0;
-    },
-    setPointer(x, y) {
-      pointerX = x;
-      pointerY = y;
-    },
     resize,
-    measureSwitch,
+    render,
     dispose() {
-      disposed = true;
-      window.cancelAnimationFrame(handle);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
-      /* Never force a context loss here: React remounts this effect on the same
-         canvas in StrictMode, and a lost context can never be re-acquired. */
+      /* Never force a context loss here: a lost context can never be re-acquired
+         on the same canvas. */
     },
   };
 }

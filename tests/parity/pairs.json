@@ -1862,5 +1862,23 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "skeuomorphic-toggle-modern",
+		"reference": "/ui-elements/skeuomorphic-toggle/modern",
+		"port": "/dev/three/modern-toggle",
+		"selector": ".modern-toggle",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "skeuomorphic-toggle-shader",
+		"reference": "/ui-elements/skeuomorphic-toggle/shader",
+		"port": "/dev/three/shader-toggle",
+		"selector": ".shader-toggle",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
 	}
 ]

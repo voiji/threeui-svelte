@@ -68,3 +68,8 @@ a {
 svg {
   display: block;
 }
+
+/* legacy/src/styles.css:1474-1476. ModernToggle puts its caption in a <p> and sets no margin. */
+p {
+  margin: 0;
+}
