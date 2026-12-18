@@ -2,3 +2,10 @@
 // The root entry leaves them out, so an app without three can import it.
 export { default as OrbitalSphereBackground } from './components/OrbitalSphereBackground.svelte';
 export type { OrbitalSphereOptions } from './scenes/orbital-sphere/options.js';
+export { default as DotMatrixBackground } from './components/DotMatrixBackground.svelte';
+export type { DotMatrixBackgroundProps, DotMatrixOptions } from './scenes/dot-matrix/options.js';
+export { default as EmeraldHorizonBackground } from './components/EmeraldHorizonBackground.svelte';
+export type {
+	EmeraldHorizonBackgroundProps,
+	EmeraldHorizonOptions
+} from './scenes/emerald-horizon/options.js';

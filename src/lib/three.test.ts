@@ -9,6 +9,7 @@ const INTERNAL_THREE_COMPONENTS = [
 	'ThreeCanvasStub',
 	'ViewportFloor',
 	'OrbitalSphereScene',
+	'StructureFlowBackground',
 ];
 
 describe('three entry', () => {

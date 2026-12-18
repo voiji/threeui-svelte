@@ -6,6 +6,8 @@ import {
 	setDocumentHidden
 } from '../test-utils/observers.js';
 import OrbitalSphereBackground from './OrbitalSphereBackground.svelte';
+import DotMatrixBackground from './DotMatrixBackground.svelte';
+import EmeraldHorizonBackground from './EmeraldHorizonBackground.svelte';
 
 // jsdom has no WebGL, so every Three.js component gets the stub in place of ThreeCanvas.
 // The path is relative to this test file and names the module that the components import.
@@ -18,6 +20,8 @@ vi.mock('../scenes/ThreeCanvas.svelte', async () => ({
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const PUBLIC_THREE_COMPONENTS: [name: string, component: Component<any>, rootSelector: string][] = [
 	['OrbitalSphereBackground', OrbitalSphereBackground, '.threeui-background.orbital-sphere'],
+	['DotMatrixBackground', DotMatrixBackground, '.threeui-background.dot-matrix'],
+	['EmeraldHorizonBackground', EmeraldHorizonBackground, '.threeui-background.emerald-horizon'],
 ];
 
 describe('public Three.js components', () => {

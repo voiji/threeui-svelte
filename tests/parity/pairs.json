@@ -1862,5 +1862,33 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "dot-matrix",
+		"reference": "/three-js/dot-matrix",
+		"port": "/dev/three/dot-matrix",
+		"selector": ".threeui-background.dot-matrix",
+		"frames": 120,
+		"random": 0.37,
+		"tolerance": 0.02
+	},
+	{
+		"name": "emerald-horizon",
+		"reference": "/three-js/emerald-horizon",
+		"port": "/dev/three/emerald-horizon",
+		"selector": ".threeui-background.emerald-horizon",
+		"frames": 120,
+		"random": 0.37,
+		"tolerance": 0.02
+	},
+	{
+		"name": "structure-flow",
+		"reference": "/three-js/structure-flow",
+		"port": "/dev/three/structure-flow-background",
+		"selector": ".threeui-background.structure-flow",
+		"frames": 120,
+		"random": "seeded",
+		"randomGuard": false,
+		"tolerance": 0.02
 	}
 ]

@@ -1,5 +1,6 @@
 import type { Component } from 'svelte';
-import { OrbitalSphereBackground } from '#lib/three.js';
+import { DotMatrixBackground, EmeraldHorizonBackground, OrbitalSphereBackground } from '#lib/three.js';
+import StructureFlowBackground from '#lib/scenes/structure-flow/StructureFlowBackground.svelte';
 
 /**
  * Every Three.js component, by catalog id. Internal components use a kebab-case name.
@@ -8,4 +9,7 @@ import { OrbitalSphereBackground } from '#lib/three.js';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const THREE_DEV_EFFECTS: Record<string, Component<any>> = {
 	'orbital-sphere': OrbitalSphereBackground,
+	'dot-matrix': DotMatrixBackground,
+	'emerald-horizon': EmeraldHorizonBackground,
+	'structure-flow-background': StructureFlowBackground,
 };
