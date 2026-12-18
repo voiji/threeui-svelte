@@ -11521,7 +11521,7 @@ Expected: `Tests  1 failed | 32 passed (33)`. The failed test is `does not reach
 
 ```bash
 perl -pi -e "s/'modern'\) return \{ \.\.\.rest, defaultOn, label, speed, onChange \};/'modern') return { ...rest, defaultOn, label, onChange };/" src/lib/scenes/skeuomorphic-toggle/collection.ts
-grep -c "defaultOn, label, speed, onChange" src/lib/scenes/skeuomorphic-toggle/collection.ts
+grep -cF "return { ...rest, defaultOn, label, speed, onChange }" src/lib/scenes/skeuomorphic-toggle/collection.ts
 npx vitest run --project jsdom src/lib/components/skeuomorphic-toggle-collection.svelte.test.ts
 ```
 
