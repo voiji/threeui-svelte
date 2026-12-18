@@ -11513,14 +11513,15 @@ Expected: `Tests  33 passed (33)`. That is 1 list test, 4 resolve tests, 6 fallb
 A green run proves little until a wrong change turns it red. Give the modern toggle a `speed` for a moment:
 
 ```bash
-perl -pi -e 's/return \{ \.\.\.rest, defaultOn, label, onChange \};/return { ...rest, defaultOn, label, speed, onChange };/' src/lib/scenes/skeuomorphic-toggle/collection.ts
+perl -pi -e "s/'modern'\) return \{ \.\.\.rest, defaultOn, label, onChange \};/'modern') return { ...rest, defaultOn, label, speed, onChange };/" src/lib/scenes/skeuomorphic-toggle/collection.ts
 npx vitest run --project jsdom src/lib/components/skeuomorphic-toggle-collection.svelte.test.ts
 ```
 
-Expected: `Tests  1 failed | 32 passed (33)`. The failed test is `does not reach the modern toggle, which has no speed`. Then put the line back:
+Expected: `Tests  1 failed | 32 passed (33)`. The failed test is `does not reach the modern toggle, which has no speed`. Then put the line back. Both commands match only the line of the modern toggle, because the pattern starts with `'modern')`. A pattern without it also matches the glass and shader line and removes their `speed`. The `grep` must print `1`, the glass and shader line:
 
 ```bash
-perl -pi -e 's/return \{ \.\.\.rest, defaultOn, label, speed, onChange \};/return { ...rest, defaultOn, label, onChange };/' src/lib/scenes/skeuomorphic-toggle/collection.ts
+perl -pi -e "s/'modern'\) return \{ \.\.\.rest, defaultOn, label, speed, onChange \};/'modern') return { ...rest, defaultOn, label, onChange };/" src/lib/scenes/skeuomorphic-toggle/collection.ts
+grep -c "defaultOn, label, speed, onChange" src/lib/scenes/skeuomorphic-toggle/collection.ts
 npx vitest run --project jsdom src/lib/components/skeuomorphic-toggle-collection.svelte.test.ts
 ```
 

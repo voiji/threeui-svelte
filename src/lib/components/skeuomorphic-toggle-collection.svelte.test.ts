@@ -4,7 +4,8 @@ import { EFFECTS } from '../neuform/batch.js';
 import {
 	SKEUOMORPHIC_TOGGLE_COMPONENTS,
 	SKEUOMORPHIC_TOGGLE_VARIANTS,
-	resolveSkeuomorphicToggleVariant
+	resolveSkeuomorphicToggleVariant,
+	skeuomorphicToggleProps
 } from '../scenes/skeuomorphic-toggle/collection.js';
 import { installRecordingContexts } from '../test-utils/contexts.js';
 import { stubFrameWindow } from '../test-utils/frames.js';
@@ -247,5 +248,28 @@ describe('SkeuomorphicToggleCollection variant change', () => {
 		expect(document.body.querySelector('.shader-toggle')).toBeNull();
 		expect(document.body.querySelector('.neuform-frame')).not.toBeNull();
 		unmount(component);
+	});
+});
+
+describe('skeuomorphicToggleProps', () => {
+	const named = { defaultOn: false, label: 'Sync', speed: 2, onChange: () => {} };
+	const rest = { size: 1.5 };
+
+	test.each(['glass', 'shader'] as const)('gives %s the rest, defaultOn, label, speed and onChange', (variant) => {
+		expect(skeuomorphicToggleProps(variant, named, rest)).toEqual({ size: 1.5, ...named });
+	});
+
+	test('gives modern the rest, defaultOn, label and onChange, and no speed', () => {
+		const props = skeuomorphicToggleProps('modern', named, rest);
+
+		expect(props).toEqual({ size: 1.5, defaultOn: false, label: 'Sync', onChange: named.onChange });
+		expect('speed' in props).toBe(false);
+	});
+
+	test('gives the packaged toggle the rest and speed, and no defaultOn, label or onChange', () => {
+		const props = skeuomorphicToggleProps('skeuomorphic-toggle', named, rest);
+
+		expect(props).toEqual({ size: 1.5, speed: 2 });
+		for (const key of ['defaultOn', 'label', 'onChange']) expect(key in props).toBe(false);
 	});
 });

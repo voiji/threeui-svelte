@@ -73,6 +73,6 @@ export function skeuomorphicToggleProps(
 ): Record<PropertyKey, unknown> {
 	const { defaultOn, label, speed, onChange } = named;
 	if (variant === 'modern') return { ...rest, defaultOn, label, onChange };
-	if (variant === 'glass' || variant === 'shader') return { ...rest, defaultOn, label, onChange };
+	if (variant === 'glass' || variant === 'shader') return { ...rest, defaultOn, label, speed, onChange };
 	return { ...rest, speed };
 }
