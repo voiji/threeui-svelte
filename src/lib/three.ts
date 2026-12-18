@@ -14,3 +14,9 @@ export type { WarpFieldBackgroundProps } from './scenes/warp-field/props.js';
 export type { WarpFieldOptions, WarpFieldVariant } from './scenes/warp-field/warpFieldRenderer.js';
 export { default as Gallery } from './components/Gallery.svelte';
 export type { GalleryOptions, GalleryProps } from './scenes/gallery/options.js';
+export { default as AnimatedTopDock } from './components/AnimatedTopDock.svelte';
+export type {
+	AnimatedTopDockOptions,
+	AnimatedTopDockProps,
+	AnimatedTopDockVariant
+} from './scenes/animated-top-dock/animatedTopDock.js';

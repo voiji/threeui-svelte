@@ -1,4 +1,5 @@
-import * as THREE from "three128";
+import * as THREE from "three";
+import { legacyColor } from "../legacyColor.js";
 
 export type GlassParticleOptions = {
   count: number;
@@ -136,10 +137,8 @@ function seeded(seed: number) {
   };
 }
 
-export function createGlassParticleField(canvas: HTMLCanvasElement, getOptions: () => GlassParticleOptions) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setClearColor(0x0a0b0f, 1);
+export function createGlassParticleField(renderer: THREE.WebGLRenderer, getOptions: () => GlassParticleOptions) {
+  renderer.setClearColor(legacyColor(0x0a0b0f), 1);
 
   const backdropScene = new THREE.Scene();
   const backdropCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -314,7 +313,6 @@ export function createGlassParticleField(canvas: HTMLCanvasElement, getOptions: 
     backdropGeometry.dispose();
     backdropMaterial.dispose();
     target.dispose();
-    renderer.dispose();
   };
 
   return { resize, render, setPointer, dispose };

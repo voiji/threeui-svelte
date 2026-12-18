@@ -9,6 +9,8 @@ export const THREE_EXPORTS = [
 	'WarpFieldBackground',
 	// Task 4
 	'Gallery',
+	// Task 7
+	'AnimatedTopDock',
 ] as const;
 
 export type ThreeExport = (typeof THREE_EXPORTS)[number];

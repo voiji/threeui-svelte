@@ -1,5 +1,6 @@
 import type { Component } from 'svelte';
 import {
+	AnimatedTopDock,
 	DotMatrixBackground,
 	EmeraldHorizonBackground,
 	Gallery,
@@ -26,4 +27,5 @@ export const THREE_DEV_EFFECTS: Record<string, Component<any>> = {
 	'modern-toggle': ModernToggle,
 	'shader-toggle': ShaderToggle,
 	'glass-toggle': GlassToggle,
+	'animated-top-dock': AnimatedTopDock,
 };

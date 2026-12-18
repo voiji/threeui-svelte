@@ -1971,5 +1971,66 @@
 		"frames": 2,
 		"random": 0.37,
 		"tolerance": 0.05
+	},
+	{
+		"name": "animated-top-dock",
+		"reference": "/css/animated-top-dock",
+		"port": "/dev/three/animated-top-dock",
+		"selector": ".animated-top-dock-component",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "animated-top-dock-modern",
+		"reference": "/css/animated-top-dock/modern",
+		"port": "/dev/three/animated-top-dock",
+		"selector": ".animated-top-dock-component",
+		"props": {
+			"variant": "modern"
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "animated-top-dock-retro",
+		"reference": "/css/animated-top-dock/retro",
+		"port": "/dev/three/animated-top-dock",
+		"selector": ".animated-top-dock-component",
+		"props": {
+			"variant": "retro",
+			"pixelSize": 4,
+			"levels": 7,
+			"noise": 1,
+			"scanlines": 0.32,
+			"speed": 1,
+			"proximity": 132,
+			"widthGrowth": 54
+		},
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "animated-top-dock-glass",
+		"reference": "/css/animated-top-dock/glass",
+		"port": "/dev/three/animated-top-dock",
+		"selector": ".animated-top-dock-component",
+		"props": {
+			"variant": "glass",
+			"particles": 22,
+			"thickness": 0.115,
+			"dispersion": 0.05,
+			"specular": 0.85,
+			"rim": 0.5,
+			"drift": 1,
+			"proximity": 44,
+			"heightGrowth": 20,
+			"drop": 11
+		},
+		"frames": 120,
+		"random": 0.37,
+		"tolerance": 0.05
 	}
 ]
