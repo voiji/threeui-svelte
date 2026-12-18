@@ -13,6 +13,18 @@ const INTERNAL_THREE_COMPONENTS = [
 	'GlassParticleScene',
 ];
 
+// The public run-time exports of the ./three entry. Plan 3e ends with these 8.
+const PUBLIC_THREE_NAMES = [
+	'OrbitalSphereBackground',
+	'DotMatrixBackground',
+	'EmeraldHorizonBackground',
+	'WarpFieldBackground',
+	'Gallery',
+	'AnimatedTopDock',
+	'StructureFlowCollection',
+	'SkeuomorphicToggleCollection',
+];
+
 describe('three entry', () => {
 	test('exports every Three.js component', () => {
 		const missing = THREE_EXPORTS.filter((name) => !(name in three));
@@ -27,6 +39,17 @@ describe('three entry', () => {
 	test('the root entry exports no Three.js component', () => {
 		const exported = THREE_EXPORTS.filter((name) => name in root);
 		expect(exported).toEqual([]);
+	});
+
+	// The 7 components of plan 3e, and OrbitalSphereBackground from stage 2.
+	test('lists the 7 components of plan 3e and OrbitalSphereBackground', () => {
+		// A task that forgets to add its name to THREE_EXPORTS leaves a shorter list.
+		expect([...THREE_EXPORTS].sort()).toEqual([...PUBLIC_THREE_NAMES].sort());
+	});
+
+	test('exports exactly those 8 components as values', () => {
+		// A type leaves no trace at run time. Any other name is a component or a helper that leaked.
+		expect(Object.keys(three).sort()).toEqual([...PUBLIC_THREE_NAMES].sort());
 	});
 });
 
