@@ -582,14 +582,14 @@ Expected: `git status --short` lists `A  tests/parity/options.mjs`, `A  tests/pa
 
 This task ports one export, `BookshelfScene`. The React folder is `legacy/src/shaders/bookshelf/`. It holds `BookshelfScene.tsx` (114 lines), the generated module `bookshelfRenderer.js` (4,241 lines, 843 KB) and four vendored r165 add-ons in `three165/`. `community.css` lines 196 to 237 hold the rules of this component.
 
-The module keeps its own renderer, scene, camera, size, pixel ratio and frame loop (decision D1). It draws on a plain `<canvas>` that the Svelte wrapper renders. It does not use Threlte or `ThreeCanvas`. The wrapper copies the React lifecycle: one `ResizeObserver` on the host, the two callbacks, the `ready` rejection, and `dispose` on unmount.
+The module keeps its own renderer, scene, camera, size, pixel ratio and frame loop (decision 1). It draws on a plain `<canvas>` that the Svelte wrapper renders. It does not use Threlte or `ThreeCanvas`. The wrapper copies the React lifecycle: one `ResizeObserver` on the host, the two callbacks, the `ready` rejection, and `dispose` on unmount.
 
 The module moves with `git mv`. Step 2 changes it with one script of anchored replacements. Nothing else in the module changes. It has no custom shader code, no point light and no legacy color, so no legacy helper applies (measurement M2).
 
 Line numbers in this task:
 
 - "React line N" is a line of `legacy/src/shaders/bookshelf/bookshelfRenderer.js` at HEAD.
-- "Port line N" is a line of `src/lib/scenes/bookshelf/bookshelfRenderer.js` after Step 2. Step 2 adds 2 lines above React line 9. So port line N is React line N - 2 for every line from React line 9 on.
+- "Port line N" is a line of `src/lib/scenes/bookshelf/bookshelfRenderer.js` after Step 2. Step 2 adds 2 lines above React line 9. So React line N is port line N + 2 for every line from React line 9 on.
 
 **Files:**
 - Move with `git mv`:
@@ -639,7 +639,7 @@ The script in this step makes every change to the two files. Each replacement na
 
 The changes in `bookshelfRenderer.js`:
 
-1. React line 1. The line says that nobody edits the file. That is false after this step (decision D2).
+1. React line 1. The line says that nobody edits the file. That is false after this step (decision 2).
 
 Before:
 
@@ -653,7 +653,7 @@ After:
 /* This file was generated from the exact committed Bookshelf project. The Svelte port changed it in plan 3f Task 2 (docs/superpowers/plans/2026-12-18-stage-3f-large-scenes.md). */
 ```
 
-2. After React line 7, the last SHA-256 line. The SHA lines stay. The new line says what they describe (decision D2).
+2. After React line 7, the last SHA-256 line. The SHA lines stay. The new line says what they describe (decision 2).
 
 Before:
 
@@ -668,7 +668,7 @@ After:
 /* The SHA-256 values above describe the React source, not this file. */
 ```
 
-3. React lines 9 to 13, the imports. The port has one Three.js version, r187 (decision D4). Three add-ons come from `three/addons`. `RoomEnvironment` stays vendored, because the r187 add-on makes the scene visibly brighter (measurement M1). The new first line `// @ts-nocheck` stops the type check of this file. Step 4 gives the reason.
+3. React lines 9 to 13, the imports. The port has one Three.js version, r187 (decision 3). Three add-ons come from `three/addons`. `RoomEnvironment` stays vendored, because the r187 add-on makes the scene visibly brighter (measurement M1). The new first line `// @ts-nocheck` stops the type check of this file. Step 4 gives the reason.
 
 Before:
 
@@ -691,7 +691,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
 ```
 
-4. React line 4116, port line 4118. r187 removed `PCFSoftShadowMap`. It prints a warning and uses `PCFShadowMap` anyway. So the image does not change, and the edit removes the warning (decision D4).
+4. React line 4116, port line 4118. r187 removed `PCFSoftShadowMap`. It prints a warning and uses `PCFShadowMap` anyway. So the image does not change, and the edit removes the warning (decision 5).
 
 Before:
 
@@ -707,7 +707,7 @@ After:
 
 The changes in `RoomEnvironment.js`:
 
-5. Line 1. A new first line says why the port keeps this r165 copy (decision D4).
+5. Line 1. A new first line says why the port keeps this r165 copy (decision 3).
 
 Before:
 
@@ -1416,7 +1416,7 @@ Expected: `Test Files  1 passed (1)` and `Tests  16 passed (16)`.
 
 - [ ] **Step 9: Export the component from the `./three` entry**
 
-The component imports `three` through its module, so it goes in `src/lib/three.ts` and not in `src/lib/index.ts` (decision D9).
+The component imports `three` through its module, so it goes in `src/lib/three.ts` and not in `src/lib/index.ts` (Global Constraints).
 
 Add these lines at the end of `src/lib/three.ts`:
 
@@ -1630,7 +1630,7 @@ Expected: `Tests  29 passed (29)`. The server render also proves that the module
 
 Run: `npm test`
 
-Expected: `Test Files  91 passed (91)` and `Tests  1351 passed (1351)`. The count before this task was 90 files and 1332 tests. This task adds 19 tests: 16 in the component test, 2 from the shared row and 1 from the server row.
+Expected: `Test Files  92 passed (92)` and `Tests  1361 passed (1361)`. The count before this task was 91 files and 1342 tests. This task adds 1 file and 19 tests: 16 in the component test, 2 from the shared row and 1 from the server row.
 
 Run: `npm run check`
 
@@ -1651,7 +1651,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 This task ports one export, `TempleNightScene`. The React folder is `legacy/src/shaders/temple-night/`. It holds `TempleNightScene.tsx` (9 lines, minified) and `templeNightRenderer.js` (2,536 lines, generated). The CSS is `legacy/src/shaders/community.css` lines 162 to 194.
 
-The scene keeps its own renderer, scene, camera, size, pixel ratio and frame loop, on a plain `<canvas>` (decision D1). It does not use Threlte or `ThreeCanvas`. The module moves with `git mv`. Step 4 changes it with one Node script of anchored replacements. Each replacement names its line in the legacy file and its reason.
+The scene keeps its own renderer, scene, camera, size, pixel ratio and frame loop, on a plain `<canvas>` (decision 1). It does not use Threlte or `ThreeCanvas`. The module moves with `git mv`. Step 4 changes it with one Node script of anchored replacements. Each replacement names its line in the legacy file and its reason.
 
 The module was written for three r149. The port runs r187. Three kinds of drift make every lit surface much darker in r187. The measurement (`.superpowers/plan-drafts/3f/measure-temple.md`, M1 and M2) found them:
 
@@ -2538,7 +2538,7 @@ Expected: `Test Files  1 failed (1)` with `Error: Failed to resolve import "./Te
 
 The markup copies React `TempleNightScene.tsx` line 8 element for element. The attachment copies the `useEffect` of line 7, with the same observers, listeners, pause rules and callbacks. It runs inside `untrack`, so it runs once per mount. The style block copies `community.css` lines 162 to 194. No rule matches a class that the module adds, because the module adds none. So no selector needs `:global()`.
 
-The global listeners `blur` and `visibilitychange` stay inside the attachment, as in React. They need the renderer of the attachment, so `<svelte:window>` and `<svelte:document>` do not fit (decision D7: one attachment).
+The global listeners `blur` and `visibilitychange` stay inside the attachment, as in React. They need the renderer of the attachment, so `<svelte:window>` and `<svelte:document>` do not fit (decision 9).
 
 Create `src/lib/components/TempleNightScene.svelte`:
 
@@ -2829,7 +2829,7 @@ The values:
 
 Run: `npm test`
 
-Expected: `Test Files  91 passed (91)` and `Tests  1353 passed (1353)`. This task adds 21 tests: 3 in the falloff test, 15 in the component test, 2 from the shared row, and 1 server test.
+Expected: `Test Files  93 passed (93)` and `Tests  1382 passed (1382)`. The count before this task was 92 files and 1361 tests. This task adds 1 file and 21 tests: 3 in the falloff test, 15 in the component test, 2 from the shared row, and 1 server test.
 
 Run: `npm run check`
 
@@ -2853,8 +2853,6 @@ Expected:
 - `dist/scenes/temple-night/` holds `props.d.ts`, `props.js`, `templeNightRenderer.d.ts` and `templeNightRenderer.js`. Both `r128PointLightFalloff` files exist.
 - `cmp` prints `SAME`. `svelte-package` copies the module byte for byte, with its imports of `../legacyColor.js`, `../legacyLight.js` and `../r128PointLightFalloff.js`, which exist in `dist/scenes/`.
 - `dist/three.js` has 1 match and `dist/three.d.ts` has 2.
-
-The counts in Step 14 assume the 90 files and 1,332 tests at commit 23e92d1, as in the dry run. Add the tests and files of Task 1 and Task 2 to both numbers.
 
 Vite warns that some chunks are larger than 500 kB. Those chunks come from earlier plans, for example the Neuform effects. The warning is expected.
 
@@ -2925,7 +2923,7 @@ This is the last task of plan 3f. It adds no component and changes no scene. It 
 
 **Files:**
 - Create: `docs/superpowers/specs/2026-12-18-stage-3f-results.md`
-- Modify: `src/lib/components/three.ssr.test.ts`, `package.json`, `package-lock.json`
+- Modify: `src/lib/components/three.ssr.test.ts`, `src/lib/three.test.ts`, `package.json`, `package-lock.json`
 - Move with `git mv`: none
 - Delete: `legacy/src/shaders/bookshelf/three165/OrbitControls.js`, `legacy/src/shaders/bookshelf/three165/RoundedBoxGeometry.js`, `legacy/src/shaders/bookshelf/three165/RectAreaLightUniformsLib.js`
 - Test: `src/lib/components/three.ssr.test.ts`, `src/lib/three.test.ts`
@@ -2943,7 +2941,7 @@ This is the last task of plan 3f. It adds no component and changes no scene. It 
   - A `package.json` without `three165`, and a `legacy/` folder without the 3 unused add-ons.
   - The results document.
 
-Both new wrappers render a plain `<canvas>` in their markup, as the React wrappers do (decision D1). The renderer starts in an attachment, so the server renders the canvas but never draws in it. Tasks 2 and 3 add the shared rows of the two test files. This task checks them, and adds only the server checks inside the two new roots.
+Both new wrappers render a plain `<canvas>` in their markup, as the React wrappers do (decision 1). The renderer starts in an attachment, so the server renders the canvas but never draws in it. Tasks 2 and 3 add the shared rows of the two test files. This task checks them, and adds only the server checks inside the two new roots.
 
 - [ ] **Step 1: Check that Tasks 1 to 3 are merged**
 
@@ -2962,11 +2960,11 @@ node -e "const p=JSON.parse(require('fs').readFileSync('tests/parity/pairs.json'
 
 Expected:
 - The branch is `port/stage-3f`.
-- The log count is at least 3, one commit for each of the tasks 1 to 3.
+- The log count is at least 4: the plan commit, and one commit for each of the tasks 1 to 3.
 - Both export counts print `10`. These are the 8 names of plan 3e, plus `BookshelfScene` and `TempleNightScene`.
 - The `PUBLIC_THREE_COMPONENTS` count prints `2`. The `THREE_DEV_EFFECTS` count prints `2`.
 - `ls` lists `bookshelfRenderer.js` and `RoomEnvironment.js` in the first folder, and `templeNightRenderer.js` in the second. Task 2 and Task 3 can add test files there too.
-- If Tasks 2 and 3 wrote declaration files (decision D3), `ls` also lists `bookshelfRenderer.d.ts` and `templeNightRenderer.d.ts`. If they rely on declarations that `svelte-package` writes, only the `dist` check of Step 10 applies.
+- If Tasks 2 and 3 wrote declaration files (decision 6), `ls` also lists `bookshelfRenderer.d.ts` and `templeNightRenderer.d.ts`.
 - The `node` command prints `136`, then the two pairs with a `timeout`:
 
 ```text
@@ -3001,7 +2999,7 @@ If the first or the third command prints a line, stop. Write the file into your 
 
 - [ ] **Step 3: Delete the 3 vendored add-ons that no file imports**
 
-The plan 3e rule keeps React files in `legacy/` until the port deletes that folder. These 3 files are not React files. They are copies of r165 add-ons that only `bookshelfRenderer.js` imported, and the port uses the r187 add-ons instead (decision D4). The two React wrappers stay, because `legacy/src/data/shaders.tsx` imports them. `legacy/vite.config.js` and `legacy/vite.lib.config.js` keep their mention of `three165`. Nothing builds or checks `legacy/`.
+The plan 3e rule keeps React files in `legacy/` until the port deletes that folder. These 3 files are not React files. They are copies of r165 add-ons that only `bookshelfRenderer.js` imported, and the port uses the r187 add-ons instead (decision 3). The two React wrappers stay, because `legacy/src/data/shaders.tsx` imports them. `legacy/vite.config.js` and `legacy/vite.lib.config.js` keep their mention of `three165`. Nothing builds or checks `legacy/`.
 
 ```bash
 git rm legacy/src/shaders/bookshelf/three165/OrbitControls.js legacy/src/shaders/bookshelf/three165/RoundedBoxGeometry.js legacy/src/shaders/bookshelf/three165/RectAreaLightUniformsLib.js
@@ -3057,7 +3055,6 @@ console.log("renamed 3 titles");
 
 Expected: `renamed 3 titles`.
 
-
 ```bash
 grep -nE "^	(BookshelfScene: \['div', 'bookshelf'\]|TempleNightScene: \['div', 'temple-night-scene'\])" src/lib/components/three.ssr.test.ts
 grep -c "lists 10 names" src/lib/components/three.ssr.test.ts
@@ -3072,9 +3069,9 @@ Expected:
 - The third command prints the 2 names in `PUBLIC_THREE_NAMES`. The fourth count is `1`.
 - Both test runs pass with no `×` line. The server test has 30 tests: 1 name-count test, 10 root tests, 14 structure flow tests and 5 skeuomorphic toggle tests. `three.test.ts` has 7 tests.
 
-The root test of plan 3e asserted "no `<canvas`" for every component. Both new wrappers render a plain `<canvas>` in their markup, as the React wrappers do (decision D1). So a passing root test for the two new rows proves that Task 2 or Task 3 changed that check. Read the root test, and write in your notes how it treats the two canvases.
+The root test of plan 3e asserted "no `<canvas`" for every component. Both new wrappers render a plain `<canvas>` in their markup, as the React wrappers do (decision 1). So a passing root test for the two new rows proves that Task 2 or Task 3 changed that check. Read the root test, and write in your notes how it treats the two canvases.
 
-If a row, a name or the canvas change is missing, Task 2 or Task 3 did not finish its shared edit. Add only the missing part. Take it from the end state in the notes for the controller below.
+If a row, a name or the canvas change is missing, Task 2 or Task 3 did not finish its shared edit. Add only the missing part. Take it from Task 2 Steps 9 to 15 and Task 3 Steps 11 and 12.
 
 - [ ] **Step 6: Add the server checks of the two new wrappers**
 
@@ -3225,7 +3222,7 @@ grep -rl "three165" dist build | wc -l
 
 Expected:
 - The build ends with `All good!`. `npx publint` prints `All good!` too. Vite prints its usual advice about chunks larger than 500 kB.
-- The first `ls` prints 4 lines: `RoomEnvironment.d.ts`, `RoomEnvironment.js`, `bookshelfRenderer.d.ts` and `bookshelfRenderer.js`. The second prints 2 lines, and the third prints 2 lines. So the package ships each moved module with its types (decision D3). The third `ls` depends on the move of `r128PointLightFalloff.ts` in Task 3.
+- The first `ls` prints 4 lines: `RoomEnvironment.d.ts`, `RoomEnvironment.js`, `bookshelfRenderer.d.ts` and `bookshelfRenderer.js`. The second prints 2 lines, and the third prints 2 lines. So the package ships each moved module with its types (decision 6). The third `ls` depends on the move of `r128PointLightFalloff.ts` in Task 3.
 - The `grep` of `dist/three.d.ts` prints the two export lines and the type export lines of Tasks 2 and 3.
 - The last count is `0`. No built file names the alias.
 
@@ -3283,7 +3280,7 @@ node "${TMPDIR:-/tmp}/entry-imports.mjs" dist/three.js
 
 Expected:
 - The first run prints `three or threlte imports: 0 ()`.
-- The second run prints `three or threlte imports: 5`. The 5 names are `three`, `@threlte/core`, `three/addons/controls/OrbitControls.js`, `three/addons/geometries/RoundedBoxGeometry.js` and `three/addons/lights/RectAreaLightUniformsLib.js`. Their order in the line depends on the walk. Plan 3e printed 2 names. The 3 add-on paths come from `bookshelfRenderer.js` (decision D4).
+- The second run prints `three or threlte imports: 5`. The 5 names are `three`, `@threlte/core`, `three/addons/controls/OrbitControls.js`, `three/addons/geometries/RoundedBoxGeometry.js` and `three/addons/lights/RectAreaLightUniformsLib.js`. Their order in the line depends on the walk. Plan 3e printed 2 names. The 3 add-on paths come from `bookshelfRenderer.js` (decision 3).
 - The file counts depend on the code. Write both lines into the results.
 
 - [ ] **Step 12: Run the full parity set**
@@ -3332,15 +3329,15 @@ Create `docs/superpowers/specs/2026-12-18-stage-3f-results.md`, with the section
   - Also say whether the component has a CSS animation or transition. Read the copied rules in each `.svelte` file. `community.css` lines 162 to 236 hold the React rules.
 - Wait fields: the `timeout` and `waitFor` of each new pair, and the time of each run. Say that the `temple-night` pair has no `waitFor`, and why.
 - Scene decisions. These come from the notes of Tasks 2 and 3:
-  - D1: each scene keeps its own renderer and frame loop on a plain `<canvas>`, without Threlte. Say that this deviates from the spec section "Threlte scenes".
-  - D2: the changed-line count of each renderer, from the `git diff -M --stat` steps of Tasks 2 and 3.
-  - D3: the declaration files, and the `ls` output of Step 10.
-  - D4: the bookshelf version changes. Give the number with the vendored `RoomEnvironment.js` and the number that the measurement gave with the r187 add-on (0.45%).
-  - D5: the temple night version changes, the number of `legacyColor`, `legacyLightIntensity` and falloff sites, and the chained `onBeforeCompile` hook of the maple leaves.
+  - Decision 1: each scene keeps its own renderer and frame loop on a plain `<canvas>`, without Threlte. Say that this deviates from the spec section "Threlte scenes".
+  - Decision 2: the changed-line count of each renderer, from the `git diff -M --stat` steps of Tasks 2 and 3.
+  - Decision 6: the declaration files, and the `ls` output of Step 10.
+  - Decision 3: the bookshelf version changes. Give the number with the vendored `RoomEnvironment.js` and the number that the measurement gave with the r187 add-on (0.45%).
+  - Decision 4: the temple night version changes, the number of `legacyColor`, `legacyLightIntensity` and falloff sites, and the chained `onBeforeCompile` hook of the maple leaves.
 - Controller rulings: each ruling from the ledger of this plan, with the condition that makes it wrong. If the ledger does not exist, ask the controller for the rulings.
 - Regressions: each older pair whose verdict changed since the stage 3e results. For each, give both numbers and a reading.
 - Decisions: for each decision of this plan, the test or the measurement that shows its effect. If parity does not show a decision, name the unit test. Cover the alias with the output of Steps 2 and 4. Cover the exports with the two lines of the root entry check and the test `exports exactly those 10 components as values`.
-- Differences from React: each difference that a task accepted in its notes, with the test that covers each. These include the known React behaviors of decision D6 that the port keeps on purpose:
+- Differences from React: each difference that a task accepted in its notes, with the test that covers each. These include the known React behaviors of decision 7 that the port keeps on purpose:
   - Temple night reads the query keys `q`, `post`, `shadow`, `dpr`, `adapt` and `nogl`.
   - The temple night canvas never resizes after mount.
   - Temple night has no `webglcontextlost` listener.
@@ -3365,6 +3362,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 Expected: `git status --short` lists these, and the untracked local folders:
 - `M  package-lock.json` and `M  package.json`
 - `M  src/lib/components/three.ssr.test.ts`
+- `M  src/lib/three.test.ts`
 - `D` for the 3 add-ons in `legacy/src/shaders/bookshelf/three165/`
 - `A  docs/superpowers/specs/2026-12-18-stage-3f-results.md`
 
