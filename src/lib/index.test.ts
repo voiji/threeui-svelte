@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { NEUFORM_EXPORTS } from './test-utils/neuformExports.js';
 import { IFRAME_EXPORTS } from './test-utils/iframeExports.js';
 import { CANVAS_EXPORTS } from './test-utils/canvasExports.js';
+import { DOM_EXPORTS } from './test-utils/domExports.js';
 import * as lib from './index.js';
 
 describe('package root', () => {
@@ -20,6 +21,11 @@ describe('package root', () => {
 		expect(missing).toEqual([]);
 	});
 
+	test('exports every DOM component of plan 3d', () => {
+		const missing = DOM_EXPORTS.filter((name) => !(name in lib));
+		expect(missing).toEqual([]);
+	});
+
 	test('exports no internal effect', () => {
 		for (const name of [
 			'StarPortal',
@@ -29,7 +35,10 @@ describe('package root', () => {
 			'OverrideGrid',
 			'NeuformWovenCloth',
 			'NeuformConstellationField',
-			'CompanionCloth'
+			'CompanionCloth',
+			'DarkGlassButton',
+			'ArticleHeadings',
+			'SelectedPageButton'
 		]) {
 			expect(name in lib).toBe(false);
 		}

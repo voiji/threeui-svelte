@@ -2,6 +2,7 @@
 	import { NEUFORM_DEV_EFFECTS } from './dev/neuform/effects.js';
 	import { IFRAME_DEV_EFFECTS } from './dev/iframe/effects.js';
 	import { CANVAS_DEV_EFFECTS } from './dev/canvas/effects.js';
+	import { DOM_DEV_EFFECTS } from './dev/dom/effects.js';
 </script>
 
 <h1>threeui-svelte test pages</h1>
@@ -31,6 +32,14 @@
 		<ul>
 			{#each Object.keys(CANVAS_DEV_EFFECTS) as name (name)}
 				<li><a href="/dev/canvas/{name}">{name}</a></li>
+			{/each}
+		</ul>
+	</li>
+	<li>
+		DOM and CSS components
+		<ul>
+			{#each Object.keys(DOM_DEV_EFFECTS) as name (name)}
+				<li><a href="/dev/dom/{name}">{name}</a></li>
 			{/each}
 		</ul>
 	</li>
