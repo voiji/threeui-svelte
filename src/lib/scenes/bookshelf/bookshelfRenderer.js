@@ -1,16 +1,18 @@
-/* This file is generated from the exact committed Bookshelf project. Do not edit by hand. */
+/* This file was generated from the exact committed Bookshelf project. The Svelte port changed it in plan 3f Task 2 (docs/superpowers/plans/2026-12-18-stage-3f-large-scenes.md). */
 /* Canonical source: complete-shelf/index.html */
 /* Canonical source SHA-256: 76e1a30d67826487423a0e9c3975f16567cba262ac7378062f7a81c54a7ac86b */
 /* Canonical module SHA-256: 754513d1a5e86558eb9ba6f898d6f8d7dad2a440ccd041660f2a96872981fbd1 */
 /* Exact Codex book record SHA-256: 975f12082f537aa825eecd92deb3ac59b3ea191fe427d4c4d2ae5e08978f8ceb */
 /* Exact seven-volume collection SHA-256: b10d5f25370780ea02d819006717d8b6db75b5a53c8ce833341d32a6db12590d */
 /* Exact seven-cover crop table SHA-256: 8a5051436eedea06d09d0bca5571762b644af3bce09127c37c6754f7a4abb87f */
+/* The SHA-256 values above describe the React source, not this file. */
 /* Complete authored collection: Codex, Claude Code, Cursor, Antigravity, Figma, Framer, and Xcode. The exact renderer, room, shelf, books, covers, pages, lighting, pointer, drag, orbit, and disposal lifecycle remain present. */
-import * as THREE from "three165";
-import { OrbitControls } from "./three165/OrbitControls.js";
-import { RoomEnvironment } from "./three165/RoomEnvironment.js";
-import { RoundedBoxGeometry } from "./three165/RoundedBoxGeometry.js";
-import { RectAreaLightUniformsLib } from "./three165/RectAreaLightUniformsLib.js";
+// @ts-nocheck
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "./RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
 
 export function createBookshelfRenderer(host, canvas, callbacks = {}) {
   let destroyed = false;
@@ -4113,7 +4115,7 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.9;
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.setClearColor(0x000000, 0);
 
       scene = new THREE.Scene();

@@ -1,5 +1,7 @@
+/* The port keeps this r165 copy: the r187 RoomEnvironment moves the room and makes the Bookshelf scene visibly brighter (plan 3f Task 2). */
 /* Exact Three.js 0.165.0 addon; the package alias, declaration export, and upstream mixed indentation are adapted. */
 /* Canonical examples/jsm/environments/RoomEnvironment.js SHA-256: e1b92c4dd2d89752293546790bfda9828a630a79700c66f5b736fad7a88cb7e4 */
+// @ts-nocheck
 /**
  * https://github.com/google/model-viewer/blob/master/packages/model-viewer/src/three-components/EnvironmentScene.ts
  */
@@ -12,7 +14,7 @@ import {
 	MeshStandardMaterial,
 	PointLight,
 	Scene,
-} from "three165";
+} from "three";
 
 class RoomEnvironment extends Scene {
 

@@ -28,8 +28,16 @@ const SERVER_ROOTS: Record<ThreeExport, [tag: string, rootClass: string]> = {
 	// StructureFlowCollection.tsx:142-143 and StructureFlowBackground.tsx:19
 	StructureFlowCollection: ['div', 'structure-flow'],
 	// SkeuomorphicToggleCollection.tsx:82-86. The packaged toggle is a Neuform frame.
-	SkeuomorphicToggleCollection: ['div', 'neuform-frame']
+	SkeuomorphicToggleCollection: ['div', 'neuform-frame'],
+	// BookshelfScene.tsx:62-67. The canvas is plain markup, as in React.
+	BookshelfScene: ['div', 'bookshelf'],
 };
+
+// These components render a plain <canvas> in their markup, as React did. The module that
+// draws on it runs only in the browser.
+const SERVER_CANVAS: readonly ThreeExport[] = [
+	'BookshelfScene',
+];
 
 // The root class of each variant, from the React source of the variant.
 const STRUCTURE_FLOW_ROOTS: Record<StructureFlowVariant, string> = {
@@ -66,8 +74,8 @@ function rootPattern(tag: string, rootClass: string) {
 }
 
 describe('Three.js components on the server', () => {
-	test('lists 8 names', () => {
-		expect(new Set(THREE_EXPORTS).size).toBe(8);
+	test('lists 9 names', () => {
+		expect(new Set(THREE_EXPORTS).size).toBe(9);
 	});
 
 	test.each(THREE_EXPORTS)('%s renders its root element without a window', (name) => {
@@ -75,8 +83,8 @@ describe('Three.js components on the server', () => {
 		const [tag, rootClass] = SERVER_ROOTS[name];
 
 		expect(markup).toMatch(rootPattern(tag, rootClass));
-		// The canvas and the iframe exist only in the browser.
-		expect(markup).not.toContain('<canvas');
+		// The canvas and the iframe exist only in the browser, except a plain canvas.
+		expect(markup.includes('<canvas')).toBe(SERVER_CANVAS.includes(name));
 		expect(markup).not.toContain('<iframe');
 	});
 });

@@ -2043,5 +2043,17 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
+	},
+	{
+		"name": "bookshelf",
+		"reference": "/three-js/bookshelf",
+		"port": "/dev/three/bookshelf",
+		"selector": ".bookshelf",
+		"frames": 120,
+		"random": "seeded",
+		"randomGuard": false,
+		"tolerance": 0.02,
+		"timeout": 600000,
+		"waitFor": "[data-state=\"ready\"]"
 	}
 ]

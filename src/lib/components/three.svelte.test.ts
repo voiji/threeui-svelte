@@ -13,11 +13,18 @@ import WarpFieldBackground from './WarpFieldBackground.svelte';
 import AnimatedTopDock from './AnimatedTopDock.svelte';
 import SkeuomorphicToggleCollection from './SkeuomorphicToggleCollection.svelte';
 import StructureFlowCollection from './StructureFlowCollection.svelte';
+import BookshelfScene from './BookshelfScene.svelte';
 
 // jsdom has no WebGL, so every Three.js component gets the stub in place of ThreeCanvas.
 // The path is relative to this test file and names the module that the components import.
 vi.mock('../scenes/ThreeCanvas.svelte', async () => ({
 	default: (await import('../test-utils/ThreeCanvasStub.svelte')).default
+}));
+
+// The bookshelf runs its own renderer on a plain canvas, not ThreeCanvas. jsdom has no WebGL,
+// so a fake factory stands in for the module. Its ready promise never settles.
+vi.mock('../scenes/bookshelf/bookshelfRenderer.js', () => ({
+	createBookshelfRenderer: () => ({ ready: new Promise(() => {}), resize: () => {}, dispose: () => {} })
 }));
 
 // Every public Three.js component, with a CSS selector for the root element that it renders
@@ -32,6 +39,7 @@ const PUBLIC_THREE_COMPONENTS: [name: string, component: Component<any>, rootSel
 	['AnimatedTopDock', AnimatedTopDock, '.animated-top-dock-component'],
 	['StructureFlowCollection', StructureFlowCollection, '.threeui-background.structure-flow'],
 	['SkeuomorphicToggleCollection', SkeuomorphicToggleCollection, '.neuform-frame'],
+	['BookshelfScene', BookshelfScene, '.bookshelf'],
 ];
 
 describe('public Three.js components', () => {

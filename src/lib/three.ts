@@ -28,3 +28,5 @@ export type {
 	SkeuomorphicToggleCollectionProps,
 	SkeuomorphicToggleVariant
 } from './scenes/skeuomorphic-toggle/collection.js';
+export { default as BookshelfScene } from './components/BookshelfScene.svelte';
+export type { BookshelfSceneProps } from './scenes/bookshelf/props.js';

@@ -23,6 +23,7 @@ const PUBLIC_THREE_NAMES = [
 	'AnimatedTopDock',
 	'StructureFlowCollection',
 	'SkeuomorphicToggleCollection',
+	'BookshelfScene',
 ];
 
 describe('three entry', () => {

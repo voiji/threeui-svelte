@@ -14,6 +14,8 @@ export const THREE_EXPORTS = [
 	// Task 8
 	'StructureFlowCollection',
 	'SkeuomorphicToggleCollection',
+	// Plan 3f Task 2
+	'BookshelfScene',
 ] as const;
 
 export type ThreeExport = (typeof THREE_EXPORTS)[number];
