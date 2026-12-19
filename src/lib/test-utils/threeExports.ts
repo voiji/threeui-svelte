@@ -16,7 +16,7 @@ export const THREE_EXPORTS = [
 	'SkeuomorphicToggleCollection',
 	// Plan 3f Task 2
 	'BookshelfScene',
-	// Plan 3f, Task 3
+	// Plan 3f Task 3
 	'TempleNightScene',
 ] as const;
 

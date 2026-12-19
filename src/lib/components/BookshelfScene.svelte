@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments';
+	import { untrack } from 'svelte';
 	import { createBookshelfRenderer, type BookshelfRenderer } from '../scenes/bookshelf/bookshelfRenderer.js';
 	import type { BookshelfSceneProps } from '../scenes/bookshelf/props.js';
 
@@ -10,46 +11,47 @@
 	let errorMessage = $state('');
 
 	// React BookshelfScene.tsx lines 20-59: one effect that runs once, after the first render.
-	// The attachment reads no reactive state, so it never runs again.
-	const mountRenderer: Attachment<HTMLDivElement> = (host) => {
-		const canvas = host.querySelector<HTMLCanvasElement>(':scope > canvas.bookshelf__canvas');
-		if (!canvas) return;
+	// untrack keeps the attachment free of reactive reads, so it never runs again.
+	const mountRenderer: Attachment<HTMLDivElement> = (host) =>
+		untrack(() => {
+			const canvas = host.querySelector<HTMLCanvasElement>(':scope > canvas.bookshelf__canvas');
+			if (!canvas) return;
 
-		let disposed = false;
-		let renderer: BookshelfRenderer;
-		try {
-			renderer = createBookshelfRenderer(host, canvas, {
-				onReady: () => {
-					if (!disposed) sceneState = 'ready';
-				},
-				onError: (message: string) => {
+			let disposed = false;
+			let renderer: BookshelfRenderer;
+			try {
+				renderer = createBookshelfRenderer(host, canvas, {
+					onReady: () => {
+						if (!disposed) sceneState = 'ready';
+					},
+					onError: (message: string) => {
+						if (!disposed) {
+							errorMessage = message;
+							sceneState = 'unavailable';
+						}
+					}
+				});
+				void renderer.ready.catch((error: unknown) => {
 					if (!disposed) {
-						errorMessage = message;
+						errorMessage = error instanceof Error ? error.message : 'Unknown renderer error';
 						sceneState = 'unavailable';
 					}
-				}
-			});
-			void renderer.ready.catch((error: unknown) => {
-				if (!disposed) {
-					errorMessage = error instanceof Error ? error.message : 'Unknown renderer error';
-					sceneState = 'unavailable';
-				}
-			});
-		} catch (error) {
-			errorMessage = error instanceof Error ? error.message : 'Unknown renderer error';
-			sceneState = 'unavailable';
-			return;
-		}
+				});
+			} catch (error) {
+				errorMessage = error instanceof Error ? error.message : 'Unknown renderer error';
+				sceneState = 'unavailable';
+				return;
+			}
 
-		const resizeObserver = new ResizeObserver(() => renderer.resize());
-		resizeObserver.observe(host);
+			const resizeObserver = new ResizeObserver(() => renderer.resize());
+			resizeObserver.observe(host);
 
-		return () => {
-			disposed = true;
-			resizeObserver.disconnect();
-			renderer.dispose();
-		};
-	};
+			return () => {
+				disposed = true;
+				resizeObserver.disconnect();
+				renderer.dispose();
+			};
+		});
 </script>
 
 <!-- React BookshelfScene.tsx lines 62-112. React made the root focusable for the keyboard controls of the module. -->

@@ -23,8 +23,9 @@ const PUBLIC_THREE_NAMES = [
 	'AnimatedTopDock',
 	'StructureFlowCollection',
 	'SkeuomorphicToggleCollection',
+	// Plan 3f Task 2
 	'BookshelfScene',
-	// Plan 3f, Task 3
+	// Plan 3f Task 3
 	'TempleNightScene',
 ];
 
