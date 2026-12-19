@@ -44,13 +44,13 @@ describe('three entry', () => {
 		expect(exported).toEqual([]);
 	});
 
-	// The 7 components of plan 3e, and OrbitalSphereBackground from stage 2.
-	test('lists the 7 components of plan 3e and OrbitalSphereBackground', () => {
+	// The 7 components of plan 3e, the 2 of plan 3f, and OrbitalSphereBackground from stage 2.
+	test('lists the components of plans 3e and 3f and OrbitalSphereBackground', () => {
 		// A task that forgets to add its name to THREE_EXPORTS leaves a shorter list.
 		expect([...THREE_EXPORTS].sort()).toEqual([...PUBLIC_THREE_NAMES].sort());
 	});
 
-	test('exports exactly those 8 components as values', () => {
+	test('exports exactly those 10 components as values', () => {
 		// A type leaves no trace at run time. Any other name is a component or a helper that leaked.
 		expect(Object.keys(three).sort()).toEqual([...PUBLIC_THREE_NAMES].sort());
 	});

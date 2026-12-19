@@ -76,6 +76,11 @@ function rootPattern(tag: string, rootClass: string) {
 	return new RegExp(`^<${tag}\\s[^>]*class="(?:[^"]*\\s)?${rootClass}(?:\\s[^"]*)?"`);
 }
 
+// An element anywhere in the markup with this class among its classes. Svelte adds a scoped hash class.
+function elementPattern(tag: string, className: string) {
+	return new RegExp(`<${tag}\\s[^>]*class="(?:[^"]*\\s)?${className}(?:\\s[^"]*)?"`);
+}
+
 describe('Three.js components on the server', () => {
 	test('lists 10 names', () => {
 		expect(new Set(THREE_EXPORTS).size).toBe(10);
@@ -89,6 +94,38 @@ describe('Three.js components on the server', () => {
 		// The canvas and the iframe exist only in the browser, except a plain canvas.
 		expect(markup.includes('<canvas')).toBe(SERVER_CANVAS.includes(name));
 		expect(markup).not.toContain('<iframe');
+	});
+});
+
+describe('BookshelfScene on the server', () => {
+	const markup = () => markupOf(three.BookshelfScene as unknown as Component<never>);
+
+	// BookshelfScene.tsx:17 and 62-72: the first state is loading, so the canvas has no is-ready class.
+	test('renders the loading state with a hidden canvas', () => {
+		expect(markup()).toMatch(/^<div\s[^>]*data-state="loading"/);
+		expect(markup()).toMatch(/^<div\s[^>]*tabindex="0"/);
+		expect(markup()).toMatch(elementPattern('canvas', 'bookshelf__canvas'));
+		expect(markup()).toMatch(/<canvas\s[^>]*aria-label="Interactive Bookshelf collection"/);
+		expect(markup()).not.toContain('is-ready');
+		expect(markup()).not.toContain('bookshelf__unavailable');
+	});
+
+	// BookshelfScene.tsx:74-104: the renderer finds 30 elements by id inside the host.
+	test('renders the 30 elements that the renderer looks up by id', () => {
+		expect(markup().match(/\sid="/g)).toHaveLength(30);
+	});
+});
+
+describe('TempleNightScene on the server', () => {
+	const markup = () => markupOf(three.TempleNightScene as unknown as Component<never>);
+
+	// TempleNightScene.tsx:79: the first state is loading, so the canvas has no is-ready class.
+	test('renders the loading state with a hidden canvas', () => {
+		expect(markup()).toMatch(/^<div\s[^>]*data-state="loading"/);
+		expect(markup()).toMatch(elementPattern('canvas', 'temple-night-canvas'));
+		expect(markup()).toMatch(/<canvas\s[^>]*aria-label="Interactive Kage mountain temple world after dark"/);
+		expect(markup()).not.toContain('is-ready');
+		expect(markup()).not.toContain('temple-night-unavailable');
 	});
 });
 
