@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classify, seedGuard } from './classify.mjs';
 import { compareImages, isBlank } from './images.mjs';
+import { pairOptions, readySelector } from './options.mjs';
 import { PORT_URL, REFERENCE_URL, startServers } from './servers.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -22,6 +23,8 @@ const pairs = JSON.parse(await readFile(join(here, 'pairs.json'), 'utf8'));
 const clockScript = await readFile(join(here, 'frame-clock.js'), 'utf8');
 const selected = process.argv.slice(2);
 const runPairs = selected.length ? pairs.filter((pair) => selected.includes(pair.name)) : pairs;
+// Check the wait fields of every selected pair before the servers start. A wrong value throws here.
+for (const pair of runPairs) pairOptions(pair);
 
 // Hide the FPS meter and tool buttons on top of the reference preview,
 // and give both apps the same black backdrop behind transparent components.
@@ -40,10 +43,12 @@ const browser = await chromium.launch({
 	args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 });
 
-async function openPage(url, random) {
+async function openPage(url, pair) {
 	const context = await browser.newContext({ viewport, deviceScaleFactor: 1, colorScheme: 'dark' });
+	// The pair timeout limits every Playwright call with a timeout: navigation, waits, clicks and screenshots.
+	context.setDefaultTimeout(pairOptions(pair).timeout);
 	await context.addInitScript({
-		content: `window.__parityRandom = ${JSON.stringify(random)};\n${clockScript}`
+		content: `window.__parityRandom = ${JSON.stringify(pair.random)};\n${clockScript}`
 	});
 	// The reference shell asks GitHub for a star count. Answer locally, so that a rate limit
 	// does not put an error in every note. The count is not part of any captured component.
@@ -86,10 +91,15 @@ async function watchMounts(page, selector) {
 	}, selector);
 }
 
-async function stepAndShoot(page, selector, frames, settleMs) {
+async function stepAndShoot(page, selector, pair) {
+	const { waitFor } = pairOptions(pair);
 	const element = page.locator(selector).first();
-	await element.waitFor({ state: 'visible', timeout: 30_000 });
-	await settle(page, settleMs);
+	await element.waitFor({ state: 'visible' });
+	if (waitFor) {
+		// The frame clock holds requestAnimationFrame until the step, so the state must not need a frame.
+		await page.locator(readySelector(selector, waitFor)).first().waitFor({ state: 'visible' });
+	}
+	await settle(page, pair.settle);
 	const subFrames = page.frames().filter((frame) => frame !== page.mainFrame());
 	let randomCalls = await page.evaluate(() => window.__parity.randomCalls);
 	// Some components draw in an iframe, so its calls count too. An iframe counts from its
@@ -99,11 +109,11 @@ async function stepAndShoot(page, selector, frames, settleMs) {
 	}
 	const watch = await page.evaluate(() => window.__parityWatch);
 	// The main page must have the clock. If it does not, this throws and the pair fails.
-	await page.evaluate((count) => window.__parity.step(count), frames);
+	await page.evaluate((count) => window.__parity.step(count), pair.frames);
 	// A sub-frame without the clock, such as a cross-origin page, is skipped and counted.
 	let skippedFrames = 0;
 	for (const frame of subFrames) {
-		await frame.evaluate((count) => window.__parity.step(count), frames).catch(() => {
+		await frame.evaluate((count) => window.__parity.step(count), pair.frames).catch(() => {
 			skippedFrames += 1;
 		});
 	}
@@ -118,15 +128,15 @@ async function stepAndShoot(page, selector, frames, settleMs) {
 }
 
 async function captureReference(pair) {
-	const { context, page, errors } = await openPage(REFERENCE_URL + pair.reference, pair.random);
+	const { context, page, errors } = await openPage(REFERENCE_URL + pair.reference, pair);
 	await page.addStyleTag({ content: REFERENCE_CSS });
-	await page.locator(`.shader-preview ${pair.selector}`).first().waitFor({ state: 'visible', timeout: 30_000 });
+	await page.locator(`.shader-preview ${pair.selector}`).first().waitFor({ state: 'visible' });
 	await settle(page, pair.settle);
 	// Mount the component again after the reseed, so that shell code does not shift the sequence.
 	await watchMounts(page, pair.selector);
 	await page.evaluate(() => window.__parity.reseed());
 	await page.locator('.shader-preview button[aria-label="Restart animation"]').click();
-	const result = await stepAndShoot(page, `.shader-preview ${pair.selector}`, pair.frames, pair.settle);
+	const result = await stepAndShoot(page, `.shader-preview ${pair.selector}`, pair);
 	await context.close();
 	return { ...result, errors };
 }
@@ -143,18 +153,18 @@ async function capturePort(pair, size) {
 	url.searchParams.set('parity', '1');
 	// The React detail page renders its preview with the catalog control defaults.
 	if (pair.props) url.searchParams.set('props', JSON.stringify(pair.props));
-	const { context, page, errors } = await openPage(url.href, pair.random);
-	await page.locator('.dev-stage').waitFor({ state: 'attached', timeout: 30_000 });
+	const { context, page, errors } = await openPage(url.href, pair);
+	await page.locator('.dev-stage').waitFor({ state: 'attached' });
 	await settle(page, pair.settle);
 	// The reference iframe loads twice: first at page load, then after the Restart click, when the
 	// CDN scripts are cached. The number of Tailwind CDN rebuilds inside an iframe depends on that,
 	// and each rebuild takes random calls. So load the port iframe a first time, then reload the page.
 	if (pair.selector === 'iframe') {
 		await page.evaluate(() => window.dispatchEvent(new Event('parity:mount')));
-		await page.locator(selector).first().waitFor({ state: 'visible', timeout: 30_000 });
+		await page.locator(selector).first().waitFor({ state: 'visible' });
 		await settle(page, pair.settle);
 		await page.reload({ waitUntil: 'load' });
-		await page.locator('.dev-stage').waitFor({ state: 'attached', timeout: 30_000 });
+		await page.locator('.dev-stage').waitFor({ state: 'attached' });
 		await settle(page, pair.settle);
 	}
 	await watchMounts(page, selector);
@@ -162,7 +172,7 @@ async function capturePort(pair, size) {
 		window.__parity.reseed();
 		window.dispatchEvent(new Event('parity:mount'));
 	});
-	const result = await stepAndShoot(page, selector, pair.frames, pair.settle);
+	const result = await stepAndShoot(page, selector, pair);
 	await context.close();
 	return { ...result, errors };
 }
