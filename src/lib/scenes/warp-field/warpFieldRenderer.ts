@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { legacyColor } from "../legacyColor.js";
 import { legacyLightIntensity } from "../legacyLight.js";
 import { R128_ADDITIVE_BLENDING } from "../r128Blending.js";
-import { applyR128PointLightFalloff } from "./r128PointLightFalloff.js";
+import { applyR128PointLightFalloff } from "../r128PointLightFalloff.js";
 
 export const WARP_FIELD_VARIANTS = ["streaks", "letters", "keycaps", "hyperspace"] as const;
 export type WarpFieldVariant = (typeof WARP_FIELD_VARIANTS)[number];

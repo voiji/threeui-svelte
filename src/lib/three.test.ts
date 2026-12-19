@@ -24,6 +24,8 @@ const PUBLIC_THREE_NAMES = [
 	'StructureFlowCollection',
 	'SkeuomorphicToggleCollection',
 	'BookshelfScene',
+	// Plan 3f, Task 3
+	'TempleNightScene',
 ];
 
 describe('three entry', () => {

@@ -1,9 +1,14 @@
-/* This file is generated from the exact committed Kage Three.js world. Do not edit by hand. */
+// @ts-nocheck: svelte-check would check this generated module as JavaScript. Its types are in templeNightRenderer.d.ts.
+/* The Svelte port changed this generated file for three r187: docs/superpowers/plans/2026-12-18-stage-3f-large-scenes.md, Task 3. */
 /* Canonical source: kage-github/index.html */
 /* Canonical source SHA-256: c8e06b90397ac246baf0ab6f32f5f6b570acc6fe03c7009f711b579fb72d9f49 */
 /* Exact included world sections SHA-256: b95f0f2d7824af6890e4f4a779376aa3ad75d7fdf01a70c742f3241c9970160d */
+/* The two SHA-256 values above describe the React source, not this file. */
 /* Deliberately excluded: HTML page UI, chapter card viewports, cloth cards, generated page images, and the subset-font wordmark. */
 import * as THREE from "three";
+import { legacyColor } from "../legacyColor.js";
+import { legacyLightIntensity } from "../legacyLight.js";
+import { applyR128PointLightFalloff } from "../r128PointLightFalloff.js";
 
 export function createTempleNightRenderer(canvas) {
 /* ------------------------------------------------------------ 0 · basics */
@@ -1077,11 +1082,11 @@ function initGL() {
      phone. Writing the CSS size in pixels pins the element to the layout
      viewport the buffer was built for. */
   renderer.setSize(vpW(), vpH(), true);
-  renderer.outputEncoding = WANT_POST ? THREE.LinearEncoding : THREE.sRGBEncoding;
+  renderer.outputColorSpace = WANT_POST ? THREE.LinearSRGBColorSpace : THREE.SRGBColorSpace;
   renderer.toneMapping = WANT_POST ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
-  renderer.setClearColor(0x05070a, 1);
-  if (WANT_SHADOW) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
+  renderer.setClearColor(legacyColor(0x05070a), 1);
+  if (WANT_SHADOW) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; }
   maxAniso = renderer.capabilities.getMaxAnisotropy();
   scene = new THREE.Scene();
     /* Density puts the hall back in the air; the colour is what decides how
@@ -1090,8 +1095,8 @@ function initGL() {
      moved the hall by 0.18 of a luminance unit, the fog colour moves it
      properly. And it reaches by distance, so the foreground does not
      follow it down. */
-  scene.fog = new THREE.FogExp2(0x050a0e, 0.0168);
-  scene.background = new THREE.Color(0x060a0d);
+  scene.fog = new THREE.FogExp2(legacyColor(0x050a0e), 0.0168);
+  scene.background = legacyColor(0x060a0d);
   camera = new THREE.PerspectiveCamera(36, vpW() / vpH(), .35, 220);
   scene.add(camera);
 }
@@ -1102,7 +1107,7 @@ function tx(canvasEl, o) {
   t.wrapS = t.wrapT = o.wrap || THREE.ClampToEdgeWrapping;
   if (o.repeat) t.repeat.set(o.repeat[0], o.repeat[1]);
   t.anisotropy = Math.min(o.aniso || 8, maxAniso);
-  if (o.srgb !== false) t.encoding = THREE.sRGBEncoding;
+  if (o.srgb !== false) t.colorSpace = THREE.SRGBColorSpace;
   t.needsUpdate = true;
   return t;
 }
@@ -1123,11 +1128,12 @@ function surface(t, rep, o) {
     normalMap: tx(t.normal, { wrap: wrap, repeat: rep, srgb: false, aniso: aniso }),
     normalScale: new THREE.Vector2(o.normal === undefined ? .8 : o.normal,
                                    o.normal === undefined ? .8 : o.normal),
-    color: o.color === undefined ? 0xffffff : o.color,
+    color: o.color === undefined ? legacyColor(0xffffff) : o.color,
     roughness: o.roughness === undefined ? 1 : o.roughness,
     metalness: o.metalness === undefined ? .02 : o.metalness
   });
   if (t.rough) m.roughnessMap = tx(t.rough, { wrap: wrap, repeat: rep, srgb: false });
+  applyR128PointLightFalloff(m);
   return m;
 }
 /* The board and block libraries are generated once and shared. buildLantern
@@ -1286,8 +1292,9 @@ function buildShell() {
   const wallNrm = tx(wallT.normal, { wrap: THREE.RepeatWrapping, repeat: [4, 1.4], srgb: false });
   const wallMat = new THREE.MeshStandardMaterial({
     map: wallMap, normalMap: wallNrm, normalScale: new THREE.Vector2(.85, .85),
-    roughness: .78, metalness: .05, color: 0x525c60
+    roughness: .78, metalness: .05, color: legacyColor(0x525c60)
   });
+  applyR128PointLightFalloff(wallMat);
   /* The court used to be a roofless box. It is now an open mountain approach:
      nothing encloses the frame but the night, the ridge and the fog. */
 
@@ -1308,7 +1315,7 @@ function buildShell() {
       /* fog off: at a hundred metres it would lift a black silhouette to 80%
          of the fog colour, and the treeline came back as a *pale* band */
       new THREE.MeshBasicMaterial({ map: i ? tx(texRidge()) : ridgeMap, transparent: true,
-        color: i ? 0x0a1015 : 0x06090d, depthWrite: false, fog: false }));
+        color: i ? legacyColor(0x0a1015) : legacyColor(0x06090d), depthWrite: false, fog: false }));
     m.position.set(r[4], r[1], r[0]); m.renderOrder = 1; scene.add(m);
   });
 
@@ -1324,8 +1331,9 @@ function buildShell() {
        gone those numbers only made the paving read as sheet metal, so it goes
        back to being wet stone: rough, barely metallic, and lit rather than
        reflecting. */
-    roughness: .74, metalness: .06, color: 0x69757a
+    roughness: .74, metalness: .06, color: legacyColor(0x69757a)
   });
+  applyR128PointLightFalloff(floorMat);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(150, 150), floorMat);
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -18); floor.receiveShadow = true;
   scene.add(floor);
@@ -1338,8 +1346,9 @@ function buildShell() {
   const platMat = new THREE.MeshStandardMaterial({
     map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [3, 1.2], aniso: 16 }),
     normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [3, 1.2], srgb: false, aniso: 16 }),
-    normalScale: new THREE.Vector2(.18, .18), roughness: .93, metalness: .02, color: 0x58636a
+    normalScale: new THREE.Vector2(.18, .18), roughness: .93, metalness: .02, color: legacyColor(0x58636a)
   });
+  applyR128PointLightFalloff(platMat);
   /* the podium the hall stands on */
   const plat = new THREE.Mesh(new THREE.BoxGeometry(42, PODIUM, 24), platMat);
   plat.position.set(0, PODIUM / 2, -45); plat.receiveShadow = true; plat.castShadow = true;
@@ -1373,14 +1382,14 @@ function buildTemple() {
   const g = new THREE.Group();
   /* One board library, sampled at two scales: the hall's flanks want the grain
      long and lying down, the columns want it running their own length. */
-  const timber = surface(wallWood(), [4, 1.6], { color: 0x565150, normal: 1.5 });
-  const post   = surface(postWood(), [1.1, 1.0], { color: 0x8a746d, normal: 1.05, metalness: .03 });
-  const gold   = new THREE.MeshStandardMaterial({ color: 0x8f6f2e, roughness: .38, metalness: .78 });
+  const timber = surface(wallWood(), [4, 1.6], { color: legacyColor(0x565150), normal: 1.5 });
+  const post   = surface(postWood(), [1.1, 1.0], { color: legacyColor(0x8a746d), normal: 1.05, metalness: .03 });
+  const gold   = applyR128PointLightFalloff(new THREE.MeshStandardMaterial({ color: legacyColor(0x8f6f2e), roughness: .38, metalness: .78 }));
   const rf = lib('roof', () => texRoof());
   /* Nearly a silhouette: the roof carries almost no colour of its own, and
      what reads on it is relief rather than tone — so the normal goes up as
      the albedo comes down. */
-  const tileMat = surface(rf, [1, 1], { color: 0x2b343a, roughness: .74, metalness: .10, normal: 1.4 });
+  const tileMat = surface(rf, [1, 1], { color: legacyColor(0x2b343a), roughness: .74, metalness: .10, normal: 1.4 });
   /* the paper the lamps burn through — the only thing in the hall that is
      allowed to be bright, and even then only just above white */
   const paper = new THREE.MeshBasicMaterial({ color: hdr(1.06, .48, .18), fog: true, toneMapped: false });
@@ -1536,7 +1545,7 @@ function buildTorii() {
      or the vermilion comes out of the grade as brick */
   const lac = surface(lib('lacquer', () => texLacquer()), [2, 2],
     { color: hdr(1.72, 1.02, .94), roughness: .92, metalness: .05, normal: .75 });
-  const gold = new THREE.MeshStandardMaterial({ color: 0x7a5d2a, roughness: .50, metalness: .60 });
+  const gold = applyR128PointLightFalloff(new THREE.MeshStandardMaterial({ color: legacyColor(0x7a5d2a), roughness: .50, metalness: .60 }));
   const g = new THREE.Group();
   const BASE = .78, H = 8.2, SPAN = 3.55;
 
@@ -1588,7 +1597,7 @@ function buildTorii() {
   /* a black lacquer cap along the top of the kasagi */
   const cap = new THREE.Mesh(sweepPoly(beamPath(5.95, .62, 2.4),
     [[-.48, .22], [.48, .22], [.48, .34], [-.48, .34]]),
-    new THREE.MeshStandardMaterial({ color: 0x120c0c, roughness: .42, metalness: .14 }));
+    applyR128PointLightFalloff(new THREE.MeshStandardMaterial({ color: legacyColor(0x120c0c), roughness: .42, metalness: .14 })));
   cap.position.set(0, BASE + H + .96, 0); g.add(cap);
 
   /* the gate stands at the foot of the flight, not over the court — small
@@ -1603,9 +1612,9 @@ function buildTorii() {
 
 function buildLantern(x, z, s, y) {
   const stone = lib('lanternStone', () => surface(lib('granite', () => texStone(17)), [1.5, 1.5],
-    { color: 0x9aa5a5, metalness: 0, normal: 1.45 }));
+    { color: legacyColor(0x9aa5a5), metalness: 0, normal: 1.45 }));
   const dark  = lib('lanternDark', () => surface(postWood(), [.9, .9],
-    { color: 0xd8c2b6, metalness: .1, normal: .7 }));
+    { color: legacyColor(0xd8c2b6), metalness: .1, normal: .7 }));
   const g = new THREE.Group();
   const base = new THREE.Mesh(new THREE.CylinderGeometry(.44, .52, .26, 20), stone);
   base.position.y = .13; base.castShadow = true; g.add(base);
@@ -1638,7 +1647,7 @@ function buildLantern(x, z, s, y) {
   glow.position.y = 1.66; glow.renderOrder = 2; g.add(glow);
   glow.userData.billboard = true;
 
-  const lt = new THREE.PointLight(0xff5a24, 2.6, 9, 2);
+  const lt = new THREE.PointLight(legacyColor(0xff5a24), legacyLightIntensity(2.6), 9, 2);
   lt.position.set(0, 1.66, 0); g.add(lt);
   WORLD.lanternLights = WORLD.lanternLights || [];
   WORLD.lanternLights.push(lt); WORLD.lanternGlows = WORLD.lanternGlows || []; WORLD.lanternGlows.push(glow);
@@ -1684,13 +1693,13 @@ function buildMaple(seed, x, z, scale) {
     branch(new THREE.Vector3(0, 1.5, 0), new THREE.Vector3(Math.cos(a) * .8, .8, Math.sin(a) * .8).normalize(), 1.45, .155, 0);
   }
   const trunk = new THREE.Mesh(mergeGeos(parts),
-    new THREE.MeshStandardMaterial({ color: 0x171413, roughness: .94, metalness: .0, side: THREE.DoubleSide }));
+    applyR128PointLightFalloff(new THREE.MeshStandardMaterial({ color: legacyColor(0x171413), roughness: .94, metalness: .0, side: THREE.DoubleSide })));
   trunk.castShadow = true;
 
   const leafGeo = new THREE.PlaneGeometry(.36, .36);
   const leafMat = new THREE.MeshStandardMaterial({
-    map: tx(texLeaf()), color: 0x2b0406, alphaTest: .42, side: THREE.DoubleSide,
-    roughness: .86, metalness: 0, emissive: 0x080000, emissiveIntensity: .12
+    map: tx(texLeaf()), color: legacyColor(0x2b0406), alphaTest: .42, side: THREE.DoubleSide,
+    roughness: .86, metalness: 0, emissive: legacyColor(0x080000), emissiveIntensity: .12
   });
   const per = LOW ? 5 : 9;
   const inst = new THREE.InstancedMesh(leafGeo, leafMat, tips.length * per);
@@ -1724,11 +1733,12 @@ function buildMaple(seed, x, z, scale) {
       'transformed.x += sin(uT*1.35 + ph)*0.055;\n' +
       'transformed.z += cos(uT*1.05 + ph*1.3)*0.045;\n');
   };
+  applyR128PointLightFalloff(leafMat);
   return g;
 }
 
 function buildRocks() {
-  const mat = new THREE.MeshStandardMaterial({ color: 0x141a1c, roughness: .46, metalness: .10 });
+  const mat = applyR128PointLightFalloff(new THREE.MeshStandardMaterial({ color: legacyColor(0x141a1c), roughness: .46, metalness: .10 }));
   const rnd = mulberry32(404), n = noise2D(88);
   const spots = [[-6.2, -5.4, .95], [-7.4, -2.1, .7], [6.6, -7.2, .8], [8.0, -4.0, 1.05],
                  [-9.0, -8.4, 1.15], [9.6, -9.2, .9], [3.4, -7.8, .55], [-3.2, -8.6, .6]];
@@ -1753,7 +1763,7 @@ function buildRocks() {
 function cutoutMaterial(canvasEl, sway) {
   const mat = new THREE.MeshBasicMaterial({
     map: tx(canvasEl, { aniso: 16 }), transparent: true, depthWrite: true,
-    alphaTest: .012, side: THREE.DoubleSide, fog: true, color: 0xffffff
+    alphaTest: .012, side: THREE.DoubleSide, fog: true, color: legacyColor(0xffffff)
   });
   mat.onBeforeCompile = sh => {
     sh.uniforms.uT = WORLD.uT;
@@ -1772,8 +1782,8 @@ function cutoutMaterial(canvasEl, sway) {
        it. Sides get the widest margin because that is where a bank of grass
        is read as ending; the crest needs none, the blades already taper. */
     sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>',
-      'float feX = smoothstep(0.0, 0.11, vUv.x) * (1.0 - smoothstep(0.89, 1.0, vUv.x));\n' +
-      'float feY = smoothstep(0.0, 0.07, vUv.y);\n' +
+      'float feX = smoothstep(0.0, 0.11, vMapUv.x) * (1.0 - smoothstep(0.89, 1.0, vMapUv.x));\n' +
+      'float feY = smoothstep(0.0, 0.07, vMapUv.y);\n' +
       'diffuseColor.a *= feX * feY;\n' +
       '#include <alphatest_fragment>');
   };
@@ -1928,11 +1938,12 @@ function buildLeafFall() {
   const N = LOW ? 110 : 260;
   const mat = new THREE.MeshStandardMaterial({
     map: tx(texLeaf()), alphaTest: .42, side: THREE.DoubleSide,
-    color: 0x40080a, roughness: .84, metalness: 0,
+    color: legacyColor(0x40080a), roughness: .84, metalness: 0,
     /* green and blue driven to nothing: the composite tone-maps at the end,
        and an emissive red with any green in it comes back out of that pink */
-    emissive: 0x780200, emissiveIntensity: .72
+    emissive: legacyColor(0x780200), emissiveIntensity: .72
   });
+  applyR128PointLightFalloff(mat);
   const inst = new THREE.InstancedMesh(new THREE.PlaneGeometry(.40, .40), mat, N);
   inst.frustumCulled = false; inst.renderOrder = 5;
   inst.castShadow = inst.receiveShadow = false;
@@ -2119,9 +2130,9 @@ function updateWisps(dt) {
 }
 
 function buildLights() {
-  scene.add(new THREE.HemisphereLight(0x53838f, 0x060a08, .13));
+  scene.add(new THREE.HemisphereLight(legacyColor(0x53838f), legacyColor(0x060a08), legacyLightIntensity(.13)));
 
-  const key = new THREE.DirectionalLight(0xb6dbe4, 1.22);
+  const key = new THREE.DirectionalLight(legacyColor(0xb6dbe4), legacyLightIntensity(1.22));
   key.position.set(2.6, 21, 2.5);
   key.target.position.set(0, 2.2, -12.5); scene.add(key.target);
   if (WANT_SHADOW) {
@@ -2136,7 +2147,7 @@ function buildLights() {
 
   /* moonlight: no shadow, no fill, purely a rim down the right-hand slope of
      every roof — without it the hall is a flat black cut-out against the sky */
-  const moonKey = new THREE.DirectionalLight(0xff6a42, .52);
+  const moonKey = new THREE.DirectionalLight(legacyColor(0xff6a42), legacyLightIntensity(.52));
   moonKey.position.set(26, 30, -60);
   moonKey.target.position.set(0, 8, -40); scene.add(moonKey.target);
   scene.add(moonKey);
@@ -2144,24 +2155,24 @@ function buildLights() {
   /* The hall's own lamps. They light the podium and the top of the flight and
      nothing else — a range that reaches the roof turns the whole building into
      a paper lantern and the silhouette disappears. */
-  const hallL = new THREE.PointLight(0xff8a26, 2.3, 15, 2);
+  const hallL = new THREE.PointLight(legacyColor(0xff8a26), legacyLightIntensity(2.3), 15, 2);
   hallL.position.set(0, PODIUM + 1.2, TEMPLE_Z + 8.6); scene.add(hallL); WORLD.hallLight = hallL;
   [-1, 1].forEach(s => {
-    const w = new THREE.PointLight(0xff8420, 2.2, 11, 2);
+    const w = new THREE.PointLight(legacyColor(0xff8420), legacyLightIntensity(2.2), 11, 2);
     w.position.set(s * 11.4, PODIUM + 1.2, TEMPLE_Z + 5.6); scene.add(w);
   });
 
   /* the moon throws almost nothing, but a trace of red high on the right
      keeps it attached to the scene instead of floating on top of it */
-  const moonL = new THREE.PointLight(0xff3a1c, 3.0, 46, 2);
+  const moonL = new THREE.PointLight(legacyColor(0xff3a1c), legacyLightIntensity(3.0), 46, 2);
   moonL.position.set(11.0, 17.0, -24.0); scene.add(moonL); WORLD.moonLight = moonL;
 
-  const fill = new THREE.PointLight(0x86c6d2, 0.95, 30, 2);
+  const fill = new THREE.PointLight(legacyColor(0x86c6d2), legacyLightIntensity(0.95), 30, 2);
   fill.position.set(-1, 13.5, -16.0); scene.add(fill);
 
   /* the flight is the spine of the composition — without a lamp of its own it
      falls into the same black as the ground and the eye has nothing to climb */
-  const stairL = new THREE.PointLight(0xffa049, 4.2, 17, 2);
+  const stairL = new THREE.PointLight(legacyColor(0xffa049), legacyLightIntensity(4.2), 17, 2);
   stairL.position.set(0, 7.6, -26.0); scene.add(stairL);
 }
 /* ====================================================== 6 · planar mirror */
@@ -2362,11 +2373,11 @@ function updateWorld(dt) {
   const pulse = Math.sin(clock * 1.9) * .5 + .5;
   const f = RIG.focusAmt;
   if (WORLD.hallHalo) WORLD.hallHalo.material.opacity = .30 + f * .14 + Math.sin(clock * .6) * .035;
-  if (WORLD.hallLight) WORLD.hallLight.intensity = 3.4 * (1 + f * .30) * (1 + Math.sin(clock * .43) * .045);
+  if (WORLD.hallLight) WORLD.hallLight.intensity = legacyLightIntensity(3.4 * (1 + f * .30) * (1 + Math.sin(clock * .43) * .045));
   /* the moon only breathes — the haze in front of it is what actually moves */
   if (WORLD.moonHalo) WORLD.moonHalo.material.opacity = .44 + f * .10 + Math.sin(clock * .34) * .05;
   if (WORLD.lanternLights) WORLD.lanternLights.forEach((l, i) => {
-    l.intensity = 2.6 * (1 + f * .55) * (.86 + .22 * Math.sin(clock * (2.3 + i * .7) + i * 2.1) + .1 * pulse);
+    l.intensity = legacyLightIntensity(2.6 * (1 + f * .55) * (.86 + .22 * Math.sin(clock * (2.3 + i * .7) + i * 2.1) + .1 * pulse));
   });
   if (WORLD.lanternGlows) WORLD.lanternGlows.forEach(g => { g.quaternion.copy(camera.quaternion); });
 

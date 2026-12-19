@@ -31,12 +31,15 @@ const SERVER_ROOTS: Record<ThreeExport, [tag: string, rootClass: string]> = {
 	SkeuomorphicToggleCollection: ['div', 'neuform-frame'],
 	// BookshelfScene.tsx:62-67. The canvas is plain markup, as in React.
 	BookshelfScene: ['div', 'bookshelf'],
+	// TempleNightScene.tsx line 8
+	TempleNightScene: ['div', 'temple-night-scene'],
 };
 
 // These components render a plain <canvas> in their markup, as React did. The module that
 // draws on it runs only in the browser.
 const SERVER_CANVAS: readonly ThreeExport[] = [
 	'BookshelfScene',
+	'TempleNightScene',
 ];
 
 // The root class of each variant, from the React source of the variant.
@@ -74,8 +77,8 @@ function rootPattern(tag: string, rootClass: string) {
 }
 
 describe('Three.js components on the server', () => {
-	test('lists 9 names', () => {
-		expect(new Set(THREE_EXPORTS).size).toBe(9);
+	test('lists 10 names', () => {
+		expect(new Set(THREE_EXPORTS).size).toBe(10);
 	});
 
 	test.each(THREE_EXPORTS)('%s renders its root element without a window', (name) => {

@@ -30,3 +30,5 @@ export type {
 } from './scenes/skeuomorphic-toggle/collection.js';
 export { default as BookshelfScene } from './components/BookshelfScene.svelte';
 export type { BookshelfSceneProps } from './scenes/bookshelf/props.js';
+export { default as TempleNightScene } from './components/TempleNightScene.svelte';
+export type { TempleNightSceneProps, TempleNightVariant } from './scenes/temple-night/props.js';

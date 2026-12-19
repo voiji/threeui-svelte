@@ -22,15 +22,24 @@ export function r128LightsParsBegin(): string {
 }
 
 /**
- * Gives a lit material the point light falloff of r128. Three.js r155 dropped the legacy
- * light mode, and no `decay` and `distance` pair gives the r128 straight-line falloff.
- * Use it with the r128 `decay`, which was 1 by default.
+ * Gives a lit material the point light falloff of r128 and r149. Three.js r155 dropped the
+ * legacy light mode, and no `decay` and `distance` pair gives the old straight-line falloff.
+ * Use it with the old `decay`: 1 by default, or the value that the scene passed.
+ * If the material already has an `onBeforeCompile` hook, that hook runs first.
+ * Returns the material.
  */
-export function applyR128PointLightFalloff(material: Material): void {
-	material.onBeforeCompile = (shader) => {
+export function applyR128PointLightFalloff<M extends Material>(material: M): M {
+	const hasOwnHook = Object.hasOwn(material, 'onBeforeCompile');
+	const previousHook = material.onBeforeCompile;
+	// The default key of a material with a hook is the source text of the hook.
+	const previousKey = hasOwnHook ? `:${material.customProgramCacheKey()}` : '';
+	material.onBeforeCompile = (shader, renderer) => {
+		if (hasOwnHook) previousHook.call(material, shader, renderer);
 		shader.fragmentShader = shader.fragmentShader.replace('#include <lights_pars_begin>', r128LightsParsBegin());
 	};
 	// Three.js shares one program between materials with the same key. A patched material
-	// must not share a program with a material that has the r187 falloff.
-	material.customProgramCacheKey = () => 'r128-point-light-falloff';
+	// must not share a program with a material that has the r187 falloff, or with a patched
+	// material that has a different hook of its own.
+	material.customProgramCacheKey = () => `r128-point-light-falloff${previousKey}`;
+	return material;
 }

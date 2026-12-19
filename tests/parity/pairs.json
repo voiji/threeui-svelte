@@ -2055,5 +2055,15 @@
 		"tolerance": 0.02,
 		"timeout": 600000,
 		"waitFor": "[data-state=\"ready\"]"
+	},
+	{
+		"name": "temple-night",
+		"reference": "/three-js/temple-night",
+		"port": "/dev/three/temple-night",
+		"selector": ".temple-night-scene",
+		"frames": 120,
+		"random": 0.37,
+		"tolerance": 0.02,
+		"timeout": 600000
 	}
 ]

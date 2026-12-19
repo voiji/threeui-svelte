@@ -14,6 +14,7 @@ import AnimatedTopDock from './AnimatedTopDock.svelte';
 import SkeuomorphicToggleCollection from './SkeuomorphicToggleCollection.svelte';
 import StructureFlowCollection from './StructureFlowCollection.svelte';
 import BookshelfScene from './BookshelfScene.svelte';
+import TempleNightScene from './TempleNightScene.svelte';
 
 // jsdom has no WebGL, so every Three.js component gets the stub in place of ThreeCanvas.
 // The path is relative to this test file and names the module that the components import.
@@ -25,6 +26,18 @@ vi.mock('../scenes/ThreeCanvas.svelte', async () => ({
 // so a fake factory stands in for the module. Its ready promise never settles.
 vi.mock('../scenes/bookshelf/bookshelfRenderer.js', () => ({
 	createBookshelfRenderer: () => ({ ready: new Promise(() => {}), resize: () => {}, dispose: () => {} })
+}));
+
+// TempleNightScene does not use ThreeCanvas. It builds its own WebGL renderer, so a fake factory
+// takes the place of its scene module.
+vi.mock('../scenes/temple-night/templeNightRenderer.js', () => ({
+	createTempleNightRenderer: () => ({
+		render() {},
+		resize() {},
+		reducedMotion: false,
+		setPointer() {},
+		dispose() {}
+	})
 }));
 
 // Every public Three.js component, with a CSS selector for the root element that it renders
@@ -40,6 +53,7 @@ const PUBLIC_THREE_COMPONENTS: [name: string, component: Component<any>, rootSel
 	['StructureFlowCollection', StructureFlowCollection, '.threeui-background.structure-flow'],
 	['SkeuomorphicToggleCollection', SkeuomorphicToggleCollection, '.neuform-frame'],
 	['BookshelfScene', BookshelfScene, '.bookshelf'],
+	['TempleNightScene', TempleNightScene, '.temple-night-scene'],
 ];
 
 describe('public Three.js components', () => {
