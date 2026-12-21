@@ -1,6 +1,6 @@
 # Svelte 5 and Threlte port of ThreeUI Community
 
-Date: 2026-12-17. Status: the owner approved revision 1 and revision 2. Revision 2 corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity check, after research for the implementation plan. Revision 3 records the owner's grey decision for r128 scenes, corrects the component inventory after a full count, and splits stage 3 into six plans. The owner approved revision 3 on 2026-12-17. Revision 4 corrects the route count after a full measurement of the React shell. It also records the owner's stage 4 decisions of 2026-12-21 and splits stage 4 into three plans. The measurement is in `docs/superpowers/specs/2026-12-21-stage-4-inventory.md`.
+Date: 2026-12-17. Status: the owner approved revision 1 and revision 2. Revision 2 corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity check, after research for the implementation plan. Revision 3 records the owner's grey decision for r128 scenes, corrects the component inventory after a full count, and splits stage 3 into six plans. The owner approved revision 3 on 2026-12-17. Revision 4 corrects the route count after a full measurement of the React shell. It also records the owner's stage 4 decisions of 2026-12-21 and splits stage 4 into three plans. The measurement is in `docs/superpowers/specs/2026-12-21-stage-4-inventory.md`. The owner approved revision 4 on 2026-12-21.
 
 ## Goal
 
