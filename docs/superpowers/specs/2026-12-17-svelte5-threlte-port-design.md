@@ -1,6 +1,6 @@
 # Svelte 5 and Threlte port of ThreeUI Community
 
-Date: 2026-12-17. Status: the owner approved revision 1 and revision 2. Revision 2 corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity check, after research for the implementation plan. Revision 3 records the owner's grey decision for r128 scenes, corrects the component inventory after a full count, and splits stage 3 into six plans. The owner approved revision 3 on 2026-12-17.
+Date: 2026-12-17. Status: the owner approved revision 1 and revision 2. Revision 2 corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity check, after research for the implementation plan. Revision 3 records the owner's grey decision for r128 scenes, corrects the component inventory after a full count, and splits stage 3 into six plans. The owner approved revision 3 on 2026-12-17. Revision 4 corrects the route count after a full measurement of the React shell. It also records the owner's stage 4 decisions of 2026-12-21 and splits stage 4 into three plans. The measurement is in `docs/superpowers/specs/2026-12-21-stage-4-inventory.md`.
 
 ## Goal
 
@@ -11,7 +11,7 @@ Port this fork of ThreeUI Community from React to Svelte 5. The port delivers tw
 
 The fork is independent. It does not sync with the upstream ThreeUI project. If a new upstream component is wanted, someone ports it by hand.
 
-Success means three things. Each of the 111 routes looks and behaves the same as the React version, inside the tolerances in "Testing". The package installs and works in a new SvelteKit app. The build prerenders every route.
+Success means three things. Each prerendered route looks and behaves the same as the React version, inside the tolerances in "Testing". The package installs and works in a new SvelteKit app. The build prerenders every route.
 
 ## Starting point
 
@@ -125,9 +125,22 @@ The routes are file-based. All current URLs stay the same.
 
 The prerender crawler finds pages only through links. Each dynamic route therefore exports an `entries` function that lists every category, slug, variant, tag, and legacy path from the catalog.
 
+The React site serves these URLs. The counts come from the stage 4 inventory, and they replace the 111 of revision 3:
+
+| Kind | Pages | Svelte site |
+| --- | --- | --- |
+| Browse, `/` and `/browse` | 2 | Prerendered. |
+| Installation | 1 | Prerendered. |
+| Category | 9 | Prerendered. |
+| Detail | 43 | Prerendered, one for each visible catalog entry. |
+| Variant | 163 | Prerendered. |
+| Tag | 583 in React | Prerendered only for a tag that lists at least one visible component, about 475 pages. Only the 22 tags in `INDEXABLE_BROWSE_TAGS` get `index` in robots, as in React. Any other tag URL gives 404. The owner chose this on 2026-12-21. |
+| Legacy path | 119 | A prerendered page that redirects in the browser. |
+| Removed | 9 | 404. In React, 6 of them showed the first detail page. |
+
 Reading `url.searchParams` during prerender is forbidden. The browse filters and sort read the search parameters only in the browser.
 
-The legacy redirects in `RENAMED_SHADER_IDS`, `RENAMED_SHADER_VARIANTS`, and `LEGACY_SHADER_CATEGORY_SEGMENTS` stay, so old links still work. A prerendered site cannot send HTTP redirects. Each legacy path becomes a prerendered page that redirects in the browser. That page has a canonical link to the new URL.
+The legacy redirects in `RENAMED_SHADER_IDS`, `RENAMED_SHADER_VARIANTS`, and `LEGACY_SHADER_CATEGORY_SEGMENTS` stay, so old links still work. A prerendered site cannot send HTTP redirects. Each legacy path becomes a prerendered page that redirects in the browser. That page has a canonical link to the new URL. The legacy query URLs `?page=`, `?shader=` and `?variant=` on `/` and `/browse` redirect in the browser, from those two pages.
 
 ### Removed
 
@@ -138,6 +151,9 @@ The legacy redirects in `RENAMED_SHADER_IDS`, `RENAMED_SHADER_VARIANTS`, and `LE
 - The `/mcp` page. It documents `https://threeui.com/api/mcp`, which needs a Pro login. Condition to bring it back: this project runs its own MCP server for the catalog.
 - `RightRailPromos`, `UpgradeLink`, the Pro and Beta lock icons, "Get Pro" links, and the sponsorship text in the README.
 - `public/source-code.json` and `public/community-sync-report.json`.
+- The Skill.md tab and the Copy SKILL.md action, with the 43 texts in `buildSkillMarkdown.js`. The texts describe the React source. The owner chose this on 2026-12-21. Condition to bring them back: someone writes texts for the Svelte package.
+- The Google Analytics tag in `index.html`. It sends visits to the upstream ThreeUI account. The owner chose this on 2026-12-21.
+- The capture mode `?capture=preview`. Upstream used it to make thumbnails, and the port keeps the upstream thumbnails.
 
 ### Kept
 
@@ -258,9 +274,11 @@ Because the data does not reference components, `+page.ts` can import it during 
 | --- | --- |
 | `App.tsx` route state and `resolveAppRoute` | `+layout.svelte` with sidebar, header, and search, plus route files. `+page.ts` loads by slug and calls `error(404)` for an unknown slug. |
 | `seo.js` `applyRouteSeo` | `<svelte:head>` in each page, with the same `buildRouteSeo` logic. The prerendered HTML contains the metadata. |
-| `theme.ts` with light, dark, and system modes saved in `localStorage` | A theme class with `$state`, shared with `createContext`. An inline script in `app.html` sets `data-theme` before the first paint, so the page does not show the wrong theme first. |
-| `BrowsePage`, `Sidebar`, `SearchDialog`, `ShaderTags` | Direct rewrites. Filters and sort stay in URL search parameters. |
-| Controls: 76 `choice`, 20 `checkpoint`, 5 `color`, 2 `text` | One `Control.svelte` that switches on `kind`. Values live in one `$state` object per detail page and go to the component as `{...values}`. A variant change replaces the object. |
+| `theme.ts` with light, dark, and system modes and 5 palettes for each scheme, saved in `localStorage` | A theme class with `$state`, shared with `createContext`. Before the first paint, an inline script in `app.html` sets `data-theme`, `data-scheme` and `data-palette`, as `legacy/index.html` does. So the page does not show the wrong theme first. A click on the active light or dark button moves to the next palette, as in React. |
+| `BrowsePage`, `Sidebar`, `SearchDialog`, `ShaderTags` | Direct rewrites. Category and tag are path routes. The search query and the sort stay in component state, as in React. Revision 3 said that they were URL search parameters, but React never put them there. |
+| Controls: 661 sliders without a `kind`, 76 `choice`, 20 `checkpoint`, 5 `color`, 2 `text` | One `Control.svelte` that switches on `kind`, with the slider as the default. Values live in one `$state` object per variant and go to the component as `{...values}`. As in React, the page keeps the values of each variant while it stays open, so a return to a variant shows its last values. |
+| `App.tsx` keyboard and scroll code | Cmd or Ctrl and K opens search, and Escape closes search and the sidebar. The page scrolls inside `.pane-scroll`, not the window, so the layout scrolls that element to the top after each navigation. |
+| `shaderMetrics.ts` view and copy counts in `localStorage` | Kept, with the same storage key. |
 | `PreviewFpsMeter`, `SyntaxHighlightedCode`, `CheckpointSliderControl`, `InstallationSteps` | Direct rewrites. |
 | `GitHubStars` | Points at `voiji/threeui-svelte`. |
 
@@ -268,7 +286,7 @@ Live previews render only in the browser. The prerendered HTML shows the thumbna
 
 ### Code tab
 
-The Code tab reads the Svelte source with `import.meta.glob('#lib/**/*', { query: '?raw' })` at build time. Each catalog entry lists its source files. The "copy as prompt" bundle in `buildCopyBundles.js` reads the same files, and its install text describes the Svelte package.
+The Code tab reads the Svelte source with `import.meta.glob('#lib/**/*', { query: '?raw' })` at build time. The pages in `static/` that URL-loaded components use are outside `#lib`, so a second glob reads them. Each catalog entry lists its source files. The "copy as prompt" bundle in `buildCopyBundles.js` reads the same files, and its install text describes the Svelte package. The site does not download a source registry at run time: React fetched a 31 MB `source-code.json` on each detail page. The Usage tab shows a Svelte import from `@voiji/threeui-svelte`. The syntax highlighter gets `svelte` and `html` languages.
 
 ### Installation page
 
@@ -280,7 +298,7 @@ The page shows `npm install @voiji/threeui-svelte` and Svelte usage examples.
 
 Before the first change, tag the current commit as `react-reference`.
 
-A Playwright script runs both apps: the React app from a git worktree of the tag, and the Svelte app. For each of the 111 routes, it does these steps:
+A Playwright script runs both apps: the React app from a git worktree of the tag, and the Svelte app. For each route in its list, it does these steps:
 
 1. Opens the route in both apps.
 2. Freezes the clock, replaces `Math.random` with the same seeded generator, and moves both apps forward by the same number of frames.
@@ -327,7 +345,11 @@ Each stage is one branch that ends with a passing build.
    - 3d. DOM and CSS components, and their collections.
    - 3e. Small Threlte scenes, the r128 additive blend shim, a shared Threlte wrapper, and the collections with Three.js variants.
    - 3f. Bookshelf and temple night.
-4. Site shell: layout, browse, search, theme, detail page, controls, and the Code tab.
+4. Site shell: layout, browse, search, theme, detail page, controls, and the Code tab. Stage 4 has three plans, and each plan starts after the previous one passes. The owner chose this split on 2026-12-21.
+   - 4a. The catalog split into `data.ts` and `loaders.ts`, with the catalog contract test. The logic modules with unit tests: `routes.js`, `seo.js`, `browseTaxonomy.js`, `catalogPresentation.js`, `mediaUrls.js`, `shaderMetrics.ts` and the data half of `theme.ts`. No UI.
+   - 4b. The global shell: styles, theme, sidebar, top bar, footer, search, keyboard and scroll. Every route file with its `entries`, the legacy redirect pages, SEO and the 404 page. The browse pages for browse, category and tag.
+   - 4c. The detail page (preview, variant picker, controls, FPS meter, contract table, pager, table of contents), the Code tab, the copy bundles, and the installation page.
+   - The parity pairs keep their `/dev/` test pages during stage 4. Stage 5 moves them to site routes, adds page-level pairs, and deletes `src/routes/dev/`.
 5. Parity sweep and release. Run the full screenshot comparison and fix the differences. Write the README for `@voiji/threeui-svelte`. Add a release workflow that publishes with provenance. The port does not publish. The owner runs the first release.
 
 When all stages pass, delete `legacy/` and every other file that the port does not use, such as React-only files in `static/`. The `react-reference` tag keeps them available for comparison.
