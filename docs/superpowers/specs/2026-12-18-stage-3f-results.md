@@ -150,7 +150,7 @@ The older pairs `uplink-loader`, `koi-studies` and `bestsellers-book-showcase` s
 Pairs with an unchanged verdict:
 
 - `sketchbook` fails on the font guard on both sides. The reference and the port both print a CORS error for `newsreader.woff2`. The pixels differ by 0.00% in both reruns. This is the same cause as in stage 3e.
-- The five unverified pairs timed out in the batch and in both reruns, at a load between 14 and 38: `japanese-tower`, `landscape`, `complete-shelf-landing-page`, `sylva-hero` and `sylva-living-world`. `landscape` and `kage-landing-page` also timed out on `page.goto` in the batch.
+- The five unverified pairs timed out in the batch and in both reruns, at a load between 14 and 38: `japanese-tower`, `landscape`, `complete-shelf-landing-page`, `sylva-hero` and `sylva-living-world`. In the batch, `landscape`, `kage-landing-page`, `sketchbook` and `elements` timed out on `page.goto`.
 
 ## Decisions
 
@@ -201,7 +201,7 @@ These are the behaviors that the port keeps on purpose (decision 7), and other d
 - The flaky pairs void-field, matrix-field, fluid-field, data-field, engraved-certificate, flow-field, woven-cloth-iridescent, defense-lines, logic-core and connectivity-graph. If a run with equal random-call counts still fails, debug the pair as a port bug.
 - The `bestsellers-book-showcase` pair, with tolerance 0.02. It gave 0.84% in this run. If a run gives more than 2%, compare it on an idle machine.
 - The aster-glass pairs at 0.49% and 0.59%. If a later run shows a larger difference, find the cause.
-- The full parity run took about 60 minutes for the 5 batches on a loaded machine. If a later run needs to be faster, run it on a machine with a low load.
+- The full parity run took about 65 minutes for the 5 batches on a loaded machine. If a later run needs to be faster, run it on a machine with a low load.
 - Decision 9 cost of plan 3e: a collection adds all its variant code to the bundle of an app that uses one variant. If a consumer app finds a collection too large, load the variants lazily.
 - Decision 13 limit of plan 3e: an app without Vite cannot use the packaged gallery. If stage 5 supports such apps, move the webp files to the `./assets/*` export.
 - No pair reaches the pointer tilt of the toggles, the hover and focus states of the dock, or the off state of a toggle. No pair reaches the pointer, drag, detail view or page turn of the bookshelf. If the parity tool learns to move the pointer, add pairs for them.
