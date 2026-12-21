@@ -2598,11 +2598,19 @@ cmp src/site/routes.ts "${TMPDIR:-/tmp}/routes.ts.before" && echo "routes.ts res
 
 Expected: the output holds the line `× sends ?page= of a removed page to browse`, with a time after it. It also holds `Failed Tests 1` and `Tests  1 failed | 32 passed (33)`. The last line is `routes.ts restored`.
 
-- [ ] **Step 8: Check the types**
+- [ ] **Step 8: Check the types, the whole test set and the format**
 
-Run: `npm run check`
+Run:
 
-Expected: `0 ERRORS 0 WARNINGS`. The known stack trace about `legacy/vite.config.js` and `@vitejs/plugin-react` comes first. Ignore it. After Tasks 1 and 2 the check reads 1281 files. This task adds 6: `routes.ts`, `browseTaxonomy.ts`, `routeEntries.ts` and the 3 tests. So the line reads `COMPLETED 1287 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS`.
+```bash
+npm run check 2>&1 | tail -1
+npm test 2>&1 | grep -E 'Test Files|Tests '
+npx prettier --use-tabs --single-quote --trailing-comma none --print-width 120 --check src/site/routeEntries.ts src/site/routes.test.ts src/site/routeEntries.test.ts src/site/browseTaxonomy.test.ts
+```
+
+Expected for `npm test`: `Test Files  99 passed (99)` and `Tests  1458 passed (1458)`. Expected for Prettier: `All matched files use Prettier code style!`.
+
+Expected for the check: `0 ERRORS 0 WARNINGS`. After Tasks 1 and 2 the check reads 1281 files. This task adds 6: `routes.ts`, `browseTaxonomy.ts`, `routeEntries.ts` and the 3 tests. So the line reads `COMPLETED 1287 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS`.
 
 - [ ] **Step 9: Show that git still sees the renames**
 
@@ -2726,9 +2734,9 @@ Run: `git diff --cached -M --summary`
 
 Expected: `rename legacy/src/mediaUrls.js => src/site/mediaUrls.ts (99%)`, the same 99% for `seo.ts` and `shaderMetrics.ts`, and 100% for `theme.ts`.
 
-Run: `npm run check`
+Run: `npm run check 2>&1 | tail -1`
 
-Expected: `0 ERRORS 0 WARNINGS`, after the known stack trace about `legacy/vite.config.js`. After Task 3 the check reads 1287 files. The 4 moved files make it `COMPLETED 1291 FILES`.
+Expected: `0 ERRORS 0 WARNINGS`. After Task 3 the check reads 1287 files. The 4 moved files make it `COMPLETED 1291 FILES`.
 
 - [ ] **Step 2: Commit the move**
 
@@ -3995,13 +4003,20 @@ rm src/site/planted.ts
 npx vitest run --project ssr src/site 2>&1 | grep -E "Test Files|Tests "
 ```
 
-Expected: the first run prints `FAIL  |ssr| src/site/siteModules.ssr.test.ts > site modules in Node > imports ./planted.ts without reading a browser global`, then `ReferenceError: window is not defined` and `Tests  1 failed | 17 passed (18)`. After the `rm`, the second run prints `Test Files  1 passed (1)` and `Tests  17 passed (17)`. The dry run without Task 2 gave `1 failed | 15 passed (16)` and `15 passed (15)`.
+Expected: the first run prints `FAIL  |ssr| src/site/siteModules.ssr.test.ts > site modules in Node > imports ./planted.ts without reading a browser global`, then the line `Caused by: ReferenceError: window is not defined` and `Tests  1 failed | 17 passed (18)`. After the `rm`, the second run prints `Test Files  1 passed (1)` and `Tests  17 passed (17)`. The dry run without Task 2 gave `1 failed | 15 passed (16)` and `15 passed (15)`.
 
 - [ ] **Step 8: Check the types**
 
-Run: `npm run check`
+Run:
 
-Expected: `0 ERRORS 0 WARNINGS`, after the known stack trace. The 5 test files make it `COMPLETED 1296 FILES`. The dry run without Task 2 printed `COMPLETED 1292 FILES`.
+```bash
+npm run check 2>&1 | tail -1
+npm test 2>&1 | grep -E 'Test Files|Tests '
+```
+
+Expected for `npm test`: `Test Files  104 passed (104)` and `Tests  1507 passed (1507)`.
+
+Expected for the check: `0 ERRORS 0 WARNINGS`. The 5 test files make it `COMPLETED 1296 FILES`. The dry run without Task 2 printed `COMPLETED 1292 FILES`.
 
 - [ ] **Step 9: Show the changes of the edit commit**
 
@@ -4061,9 +4076,9 @@ This task changes no code. It runs the full checks of plan 4a and shows that the
 
 - [ ] **Step 1: Run the full test set**
 
-Run: `npm test`
+Run: `npm test 2>&1 | grep -E 'Test Files|Tests '`
 
-Expected: all tests pass in both projects. The last lines read:
+Expected: all tests pass in both projects. The two lines read:
 
 ```
  Test Files  104 passed (104)
@@ -4080,9 +4095,9 @@ Write the two lines `Test Files` and `Tests` of this run into the results.
 
 - [ ] **Step 2: Check the types**
 
-Run: `npm run check`
+Run: `npm run check 2>&1 | tail -1`
 
-Expected: `0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS`. The known stack trace about `legacy/vite.config.js` and `@vitejs/plugin-react` comes first. Ignore it. The line reads `COMPLETED 1296 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS`. Before plan 4a the check read 1270 files. After Tasks 1 and 2 it read 1281. Task 3 adds 6 files and Task 4 adds 9. Write the line `COMPLETED` into the results.
+Expected: `0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS`. The line reads `COMPLETED 1296 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS`. Before plan 4a the check read 1270 files. After Tasks 1 and 2 it read 1281. Task 3 adds 6 files and Task 4 adds 9. Write the line `COMPLETED` into the results.
 
 This check also runs the catalog contract of Task 2, because `contract.generated.ts` is in `src`.
 
@@ -4095,7 +4110,7 @@ npm run build 2>&1 | tail -3
 npx publint
 ```
 
-Expected: the build ends with `All good!` from `publint`, and `npx publint` prints `All good!` too. Vite prints its usual advice about chunks larger than 500 kB. The dry run build took 15 seconds.
+Expected: the build ends with `All good!` from `publint`, and `npx publint` prints `All good!` too. Vite prints its usual advice about chunks larger than 500 kB. The dry run build took 15 to 25 seconds.
 
 - [ ] **Step 4: Show that the package does not ship `src/site`**
 
@@ -4217,7 +4232,7 @@ Create `docs/superpowers/specs/2026-12-21-stage-4a-results.md`, in the form of `
 - The catalog split, from Task 1. The counts that the split script asserted: 102 renderer constants, 104 openers, 104 tails and 429 media URLs. The 104 entries and 43 visible entries. The 43 loaders. The line and byte counts of `data.ts`.
 - The counts of the route lists, from Task 3. A table of the seven kinds with 2, 1, 9, 43, 163, 475 and 119 paths, 812 in all. Say that the 4 legacy candidates `/sections/editorial-intro`, `/sections/newsletter-footer`, `/text-animation/neon-sign` and `/text-animation/neon-sign/article-headings` resolve to no page, so they are not in the list. Say that `/sections` lists 0 visible items, as in React.
 - The removed routes. The nine paths give `not-found` in `resolveAppRoute`. `?page=mcp`, `?page=pricing` and `?page=sponsorship` give the browse page with `legacy: true`.
-- The contract result, from Task 2. The 176 page states, the number of objects that need the `Exclude` form (32 in the measurement), and the output of the planted-key step. The result of `npm run check` with the contract file.
+- The contract result, from Task 2. The 176 page states. The number of objects that need the `Exclude` form: 33, one more than the 32 of the measurement (see Task 2 Step 4). Also the output of the planted-key step. The result of `npm run check` with the contract file.
 - The 14 kept keys. A table of the 3 entries and their keys from `UNUSED_CONTROL_KEYS`: `sylva-hero` (`variant`), `meng-to-sketchbook-landing-page` (8 typography keys) and `spark-badge` (`speed`, `particleAmount`, `rainAmount`, `turbulence`, `spread`). Say that React ignores them too. Give the condition to remove each entry: the component gains the prop. Give the owner's choice between keeping them and deleting the 14 controls from `data.ts`.
 - Media. The data holds paths that start with `/thumbnails/` or `/previews/`. `VITE_MEDIA_BASE_URL` is the one setting, with the default `https://threeui.com`. React had no default and returned the local path. Say that the dry run did not fetch `https://threeui.com/thumbnails/threeui-intro.jpg`, the default SEO image.
 - Other checks: the two `npm test` lines of Step 1 and the `COMPLETED` line of Step 2. The `publint` result of Step 3, the outputs of Step 4, and the output of Step 5. Give the test counts before plan 4a (93 files, 1385 tests) and after.
