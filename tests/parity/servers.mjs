@@ -2,8 +2,11 @@ import { spawn } from 'node:child_process';
 import { connect } from 'node:net';
 import { resolve } from 'node:path';
 
-export const REFERENCE_URL = 'http://localhost:5174';
-export const PORT_URL = 'http://localhost:5173';
+// Another project can hold the default ports. Set PARITY_REFERENCE_PORT or PARITY_PORT to use others.
+const REFERENCE_PORT = Number(process.env.PARITY_REFERENCE_PORT ?? 5174);
+const SVELTE_PORT = Number(process.env.PARITY_PORT ?? 5173);
+export const REFERENCE_URL = `http://localhost:${REFERENCE_PORT}`;
+export const PORT_URL = `http://localhost:${SVELTE_PORT}`;
 const REFERENCE_DIR =
 	process.env.PARITY_REFERENCE_DIR ?? resolve(process.cwd(), '../threeui-svelte-react-reference');
 
@@ -52,19 +55,20 @@ async function start(name, url, port, cwd) {
  */
 export async function startServers() {
 	const used = [];
-	for (const port of [5174, 5173]) {
+	for (const port of [REFERENCE_PORT, SVELTE_PORT]) {
 		if (await portInUse(port)) used.push(port);
 	}
 	if (used.length) {
 		throw new Error(
 			`Port ${used.join(' and ')} is already in use. Stop the process on it ` +
-				'(for example a running "npm run dev" or "vite preview") and run the parity tool again.'
+				'(for example a running "npm run dev" or "vite preview") and run the parity tool again, ' +
+				'or set PARITY_PORT and PARITY_REFERENCE_PORT to free ports.'
 		);
 	}
-	const reference = await start('reference', REFERENCE_URL, 5174, REFERENCE_DIR);
+	const reference = await start('reference', REFERENCE_URL, REFERENCE_PORT, REFERENCE_DIR);
 	let port;
 	try {
-		port = await start('port', PORT_URL, 5173, process.cwd());
+		port = await start('port', PORT_URL, SVELTE_PORT, process.cwd());
 	} catch (error) {
 		reference.kill();
 		throw error;
