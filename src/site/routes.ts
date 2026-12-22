@@ -1,25 +1,20 @@
 import { catalogSlug } from "./catalogPresentation.js";
+import type { ReadyShader, ReadyShaderCategory } from "./catalog/data.js";
+
+export type AppRoute =
+  | { page: "browse"; canonicalPath: string; browseCategory?: ReadyShaderCategory; browseTag?: string; legacy?: boolean }
+  | { page: "installation"; canonicalPath: string; legacy?: boolean }
+  | { page: "shader"; shader: ReadyShader; variantId: string | undefined; canonicalPath: string; legacy?: boolean }
+  | { page: "not-found"; canonicalPath: string };
 
 export const STATIC_ROUTE_PATHS = {
   browse: "/browse",
-  designcodeClaim: "/claim/designcode",
   installation: "/installation",
-  mcp: "/mcp",
-  pricing: "/pricing",
-  purchaseSuccess: "/purchase/success",
-  sponsorship: "/sponsorship",
 };
 
-export const LEGAL_ROUTE_PATHS = {
-  privacy: "/privacy",
-  terms: "/terms",
-};
-
-export const OAUTH_CONSENT_PATH = "/oauth/consent";
-export const AFFILIATES_ROUTE_PATH = "/affiliates";
 export const TAG_ROUTE_PREFIX = "/browse/tag";
 
-export function categoryRouteSegment(category) {
+export function categoryRouteSegment(category: string): string {
   return category
     .toLowerCase()
     .replace(/\.js\b/g, "-js")
@@ -27,7 +22,7 @@ export function categoryRouteSegment(category) {
     .replace(/^-+|-+$/g, "");
 }
 
-export function tagRouteSegment(tag) {
+export function tagRouteSegment(tag: string): string {
   return tag
     .toLowerCase()
     .replace(/\.js\b/g, "-js")
@@ -35,15 +30,15 @@ export function tagRouteSegment(tag) {
     .replace(/^-+|-+$/g, "");
 }
 
-export function browseCategoryRoutePath(category) {
+export function browseCategoryRoutePath(category: string): string {
   return `/${categoryRouteSegment(category)}`;
 }
 
-export function browseTagRoutePath(tag) {
+export function browseTagRoutePath(tag: string): string {
   return `${TAG_ROUTE_PREFIX}/${tagRouteSegment(tag)}`;
 }
 
-export function shaderRoutePath(shader, variantId) {
+export function shaderRoutePath(shader: ReadyShader, variantId?: string): string {
   const category = categoryRouteSegment(shader.category);
   const slug = catalogSlug(shader);
   return variantId
@@ -51,7 +46,7 @@ export function shaderRoutePath(shader, variantId) {
     : `/${category}/${encodeURIComponent(slug)}`;
 }
 
-function decodePathSegment(segment) {
+function decodePathSegment(segment: string): string {
   try {
     return decodeURIComponent(segment);
   } catch {
@@ -59,20 +54,20 @@ function decodePathSegment(segment) {
   }
 }
 
-function normalizedPathname(pathname) {
+function normalizedPathname(pathname: string): string {
   const withLeadingSlash = pathname.startsWith("/") ? pathname : `/${pathname}`;
   return withLeadingSlash.length > 1 ? withLeadingSlash.replace(/\/+$/, "") : withLeadingSlash;
 }
 
 /* ids that shipped publicly before a rename: the old URL still resolves, and the
    canonical path the app replaces it with carries the current id */
-export const RENAMED_SHADER_IDS = {
+export const RENAMED_SHADER_IDS: Readonly<Record<string, string>> = {
   "uploading-button": "thinking-button",
   "isometric-charging-dock": "isometric-illustration",
   "gradient-collection": "gallery-heading",
 };
 
-export const RENAMED_SHADER_VARIANTS = {
+export const RENAMED_SHADER_VARIANTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "isometric-illustration": {
     dock: "search",
   },
@@ -80,7 +75,7 @@ export const RENAMED_SHADER_VARIANTS = {
 
 /* Catalog records can move without making their previously published detail URLs
    disappear. The current category always remains canonical. */
-export const LEGACY_SHADER_CATEGORY_SEGMENTS = {
+export const LEGACY_SHADER_CATEGORY_SEGMENTS: Readonly<Record<string, string>> = {
   "volta-atelier-hero": "sections",
   "ascii-page-transition-hero": "hero",
   "orrery-hero": "hero",
@@ -99,20 +94,24 @@ export const LEGACY_SHADER_CATEGORY_SEGMENTS = {
   "emberline-hero": "hero",
 };
 
-function findShader(catalog, id) {
+function findShader(catalog: readonly ReadyShader[], id: string): ReadyShader | undefined {
   const currentId = RENAMED_SHADER_IDS[id] ?? id;
   return catalog.find((shader) => shader.id === currentId)
     ?? catalog.find((shader) => catalogSlug(shader) === currentId);
 }
 
-function resolveShaderSelection(catalog, requestedShader, requestedVariantId) {
+function resolveShaderSelection(
+  catalog: readonly ReadyShader[],
+  requestedShader: ReadyShader,
+  requestedVariantId: string | undefined,
+): Extract<AppRoute, { page: "shader" }> | null {
   const shader = requestedShader.variantOf
     ? findShader(catalog, requestedShader.variantOf)
     : requestedShader;
   if (!shader || shader.variantOf) return null;
 
-  const requestedVariant = RENAMED_SHADER_VARIANTS[shader.id]?.[requestedVariantId]
-    ?? RENAMED_SHADER_IDS[requestedVariantId]
+  const requestedVariant = RENAMED_SHADER_VARIANTS[shader.id]?.[requestedVariantId ?? ""]
+    ?? RENAMED_SHADER_IDS[requestedVariantId ?? ""]
     ?? requestedVariantId;
   const variantId = requestedShader.variantOf
     ? requestedShader.variantAliases?.[requestedVariant] ?? requestedShader.id
@@ -127,13 +126,13 @@ function resolveShaderSelection(catalog, requestedShader, requestedVariantId) {
   };
 }
 
-function staticRoute(page) {
-  return { page, canonicalPath: STATIC_ROUTE_PATHS[page] ?? LEGAL_ROUTE_PATHS[page] };
+function staticRoute(page: keyof typeof STATIC_ROUTE_PATHS): Extract<AppRoute, { page: "browse" | "installation" }> {
+  return { page, canonicalPath: STATIC_ROUTE_PATHS[page] };
 }
 
-function resolveLegacyRoute(searchParams, catalog) {
+function resolveLegacyRoute(searchParams: URLSearchParams, catalog: readonly ReadyShader[]): Extract<AppRoute, { page: "browse" | "installation" | "shader" }> | null {
   const page = searchParams.get("page");
-  if (page === "browse" || page === "installation" || page === "mcp" || page === "pricing" || page === "sponsorship") {
+  if (page === "browse" || page === "installation") {
     return staticRoute(page);
   }
 
@@ -144,7 +143,7 @@ function resolveLegacyRoute(searchParams, catalog) {
   return resolveShaderSelection(catalog, requestedShader, searchParams.get("variant") ?? undefined);
 }
 
-export function resolveAppRoute(locationLike, catalog) {
+export function resolveAppRoute(locationLike: { pathname?: string; search?: string }, catalog: readonly ReadyShader[]): AppRoute {
   const pathname = normalizedPathname(locationLike.pathname || "/");
   const searchParams = new URLSearchParams(locationLike.search || "");
   const hasLegacyRoute = searchParams.has("page") || searchParams.has("shader") || searchParams.has("variant");
@@ -158,17 +157,6 @@ export function resolveAppRoute(locationLike, catalog) {
     return { ...staticRoute("browse"), legacy: pathname === "/" };
   }
   if (pathname === STATIC_ROUTE_PATHS.installation) return staticRoute("installation");
-  if (pathname === STATIC_ROUTE_PATHS.mcp) return staticRoute("mcp");
-  if (pathname === STATIC_ROUTE_PATHS.pricing) return staticRoute("pricing");
-  if (pathname === STATIC_ROUTE_PATHS.purchaseSuccess) return staticRoute("purchaseSuccess");
-  if (pathname === STATIC_ROUTE_PATHS.designcodeClaim) {
-    return { page: "designcode-claim", canonicalPath: STATIC_ROUTE_PATHS.designcodeClaim };
-  }
-  if (pathname === STATIC_ROUTE_PATHS.sponsorship) return staticRoute("sponsorship");
-  if (pathname === LEGAL_ROUTE_PATHS.privacy) return staticRoute("privacy");
-  if (pathname === LEGAL_ROUTE_PATHS.terms) return staticRoute("terms");
-  if (pathname === AFFILIATES_ROUTE_PATH) return { page: "affiliates", canonicalPath: AFFILIATES_ROUTE_PATH };
-  if (pathname === OAUTH_CONSENT_PATH) return { page: "oauth-consent", canonicalPath: OAUTH_CONSENT_PATH };
 
   const segments = pathname.slice(1).split("/").map(decodePathSegment);
   if (segments.length === 1) {
@@ -229,14 +217,4 @@ export function resolveAppRoute(locationLike, catalog) {
   return usesLegacyCategory || usesLegacyVariantOrder || usesGroupedVariantAlias || usesLegacyShaderSlug || usesRenamedVariant
     ? { ...selection, legacy: true }
     : selection;
-}
-
-export function navigationUrl(path, locationLike = window.location) {
-  const url = new URL(locationLike.href);
-  url.pathname = path;
-  url.searchParams.delete("page");
-  url.searchParams.delete("shader");
-  url.searchParams.delete("variant");
-  url.hash = "";
-  return url;
 }

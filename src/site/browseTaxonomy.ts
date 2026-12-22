@@ -1,10 +1,14 @@
-const DEFAULT_BROWSE_CONTENT = Object.freeze({
+export type BrowseContent = { title: string; heading: string; description: string };
+export type BrowseFaq = { question: string; answer: string };
+export type BrowseRouteFilter = { browseCategory?: string; browseTag?: string };
+
+const DEFAULT_BROWSE_CONTENT: BrowseContent = Object.freeze({
   title: "Three.js Components, Templates & Interactive Shaders",
   heading: "Three.js components, templates and interactive shaders",
   description: "Browse copy-ready Three.js components, complete website templates, WebGL backgrounds, hero sections, UI effects, and source-backed variants.",
 });
 
-const CATEGORY_CONTENT = Object.freeze({
+const CATEGORY_CONTENT: Readonly<Record<string, BrowseContent>> = Object.freeze({
   "Landing Pages": Object.freeze({
     title: "Three.js Landing Page Templates",
     heading: "Three.js landing page templates",
@@ -52,7 +56,7 @@ const CATEGORY_CONTENT = Object.freeze({
   }),
 });
 
-const CATEGORY_FAQS = Object.freeze({
+const CATEGORY_FAQS: Readonly<Record<string, readonly BrowseFaq[]>> = Object.freeze({
   "Landing Pages": Object.freeze([
     Object.freeze({
       question: "What is included in a Three.js landing page template?",
@@ -95,8 +99,8 @@ const CATEGORY_FAQS = Object.freeze({
       answer: "A Three.js component is a reusable 3D scene, interaction, or visual effect packaged so it can be adapted and added to a website without rebuilding the idea from scratch.",
     }),
     Object.freeze({
-      question: "Do ThreeUI components require React?",
-      answer: "Each item identifies its runtime and implementation source. Many can be adapted for React, Next.js, or vanilla JavaScript rather than locking the visual idea to one stack.",
+      question: "Do ThreeUI components require Svelte?",
+      answer: "The components ship as the Svelte 5 package @voiji/threeui-svelte. Each item identifies its runtime and implementation source, so the visual idea can also be adapted to another stack.",
     }),
     Object.freeze({
       question: "Can I customize the Three.js source code?",
@@ -104,7 +108,7 @@ const CATEGORY_FAQS = Object.freeze({
     }),
     Object.freeze({
       question: "Which Three.js components are free?",
-      answer: "Community components can be explored without Pro access. Premium items are marked Pro in the gallery so the access level is clear before you open one.",
+      answer: "Every component in this collection is free. The @voiji/threeui-svelte package is open source under the MIT license.",
     }),
   ]),
   Backgrounds: Object.freeze([
@@ -139,8 +143,8 @@ const CATEGORY_FAQS = Object.freeze({
       answer: "Yes. Keep real HTML semantics, keyboard focus, readable labels, and reduced-motion behavior, then use Three.js or WebGL as a progressive visual enhancement.",
     }),
     Object.freeze({
-      question: "Can I use these UI components in React or Next.js?",
-      answer: "Check each item’s runtime and source. The interaction and visual treatment can usually be integrated into a React or Next.js interface with project-specific adaptation.",
+      question: "Can I use these UI components in SvelteKit?",
+      answer: "Yes. Install @voiji/threeui-svelte and import a component into any Svelte 5 or SvelteKit page. Check each item’s runtime and source before you adapt it to another framework.",
     }),
   ]),
 });
@@ -181,7 +185,7 @@ export const INDEXABLE_BROWSE_TAGS = Object.freeze([
 
 const INDEXABLE_BROWSE_TAG_SET = new Set(INDEXABLE_BROWSE_TAGS);
 
-const TOKEN_LABELS = Object.freeze({
+const TOKEN_LABELS: Readonly<Record<string, string>> = Object.freeze({
   "2d": "2D",
   "3d": "3D",
   ai: "AI",
@@ -207,16 +211,16 @@ const TOKEN_LABELS = Object.freeze({
 
 export const BROWSE_CATEGORIES = Object.freeze(Object.keys(CATEGORY_CONTENT));
 
-export function browseCategoryContent(category) {
+export function browseCategoryContent(category: string): BrowseContent {
   return CATEGORY_CONTENT[category] ?? DEFAULT_BROWSE_CONTENT;
 }
 
-export function browseRouteFaqs(route) {
+export function browseRouteFaqs(route: BrowseRouteFilter): readonly BrowseFaq[] {
   if (!route.browseCategory || route.browseTag) return [];
   return CATEGORY_FAQS[route.browseCategory] ?? [];
 }
 
-export function browseTagLabel(tag) {
+export function browseTagLabel(tag: string): string {
   return tag
     .trim()
     .split(/\s+/)
@@ -224,11 +228,11 @@ export function browseTagLabel(tag) {
     .join(" ");
 }
 
-export function isIndexableBrowseTag(tag) {
+export function isIndexableBrowseTag(tag: unknown): boolean {
   return typeof tag === "string" && INDEXABLE_BROWSE_TAG_SET.has(tag.trim().toLowerCase());
 }
 
-export function browseTagContent(tag, resultCount = 0) {
+export function browseTagContent(tag: string, resultCount = 0): BrowseContent {
   const label = browseTagLabel(tag);
   const countText = resultCount > 0 ? `${resultCount} ` : "";
   return {
@@ -238,7 +242,7 @@ export function browseTagContent(tag, resultCount = 0) {
   };
 }
 
-export function browseRouteContent(route, resultCount = 0) {
+export function browseRouteContent(route: BrowseRouteFilter, resultCount = 0): BrowseContent {
   if (route.browseTag) return browseTagContent(route.browseTag, resultCount);
   if (route.browseCategory) return browseCategoryContent(route.browseCategory);
   return DEFAULT_BROWSE_CONTENT;
