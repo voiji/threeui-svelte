@@ -134,7 +134,7 @@ The React site serves these URLs. The counts come from the stage 4 inventory, an
 | Category | 9 | Prerendered. |
 | Detail | 43 | Prerendered, one for each visible catalog entry. |
 | Variant | 163 | Prerendered. |
-| Tag | 583 in React | Prerendered only for a tag that lists at least one visible component, about 475 pages. Only the 22 tags in `INDEXABLE_BROWSE_TAGS` get `index` in robots, as in React. Any other tag URL gives 404. The owner chose this on 2026-12-21. |
+| Tag | 583 in React | Prerendered only for a tag that lists at least one visible component: 475 pages. 20 of these tags are in `INDEXABLE_BROWSE_TAGS`, and only those 20 pages get `index` in robots, as in React. The other 7 tags of that list are on no visible entry, so they get no page. Any other tag URL gives 404. The owner chose this on 2026-12-21. Plan 4a measured the 475 and the 20. |
 | Legacy path | 119 | A prerendered page that redirects in the browser. |
 | Removed | 9 | 404. In React, 6 of them showed the first detail page. |
 
