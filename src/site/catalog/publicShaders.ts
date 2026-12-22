@@ -1,6 +1,6 @@
 import { catalogLabel } from "../catalogPresentation.js";
-import type { ReadyShader } from "./shaders";
-import { READY_SHADERS as INTERNAL_READY_SHADERS } from "./shaders";
+import type { ReadyShader } from "./data.js";
+import { READY_SHADERS as INTERNAL_READY_SHADERS } from "./data.js";
 
 export const READY_SHADERS: readonly ReadyShader[] = INTERNAL_READY_SHADERS.map((shader) => ({
   ...shader,

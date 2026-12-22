@@ -1,4 +1,4 @@
-// Updated by scripts/sync-community-from-main.mjs.
+// The newest entries, in the order of the React site. The sync script that updated this list is removed.
 export const COMMUNITY_NEWEST_SHADER_IDS = [
   "meng-to-sketchbook-landing-page",
   "koi-studies",

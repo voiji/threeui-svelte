@@ -1,5 +1,5 @@
-import type { ReadyShader, ShaderVariant } from "./shaders";
-import { VISIBLE_READY_SHADERS } from "./publicShaders";
+import type { ReadyShader, ShaderVariant } from "./data.js";
+import { VISIBLE_READY_SHADERS } from "./publicShaders.js";
 
 export type CatalogResult = {
   shader: ReadyShader;
