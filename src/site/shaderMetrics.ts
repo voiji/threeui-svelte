@@ -1,5 +1,4 @@
-// @ts-nocheck
-import type { ReadyShader } from "./data/shaders";
+import type { ReadyShader } from "./catalog/data.js";
 
 export const THREEUI_METRICS_STORAGE_KEY = "threeui-metrics-v1";
 

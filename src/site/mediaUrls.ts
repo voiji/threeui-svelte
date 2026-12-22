@@ -1,19 +1,42 @@
-// @ts-nocheck
 const PUBLIC_MEDIA_PATH = /^\/(?:previews|thumbnails)\//;
 
-function runtimeEnv(name) {
+/** The host of the upstream thumbnails and previews. VITE_MEDIA_BASE_URL replaces it. */
+export const DEFAULT_MEDIA_BASE_URL = "https://threeui.com";
+
+export type MediaOptions = { baseUrl?: string; cacheNonce?: string | null };
+
+type TimerHandle = ReturnType<typeof globalThis.setTimeout> | number;
+
+export type ResilientPlaybackOptions = {
+  document?: Pick<Document, "visibilityState" | "addEventListener" | "removeEventListener">;
+  setTimeout?: (callback: () => void, ms: number) => TimerHandle;
+  clearTimeout?: (timer: TimerHandle) => void;
+  startupWatchdogMs?: number;
+  playbackRetryMs?: number;
+  maxPlaybackRetries?: number;
+  maxLocalReloadAttempts?: number;
+};
+
+type FallbackMediaElement = HTMLElement & {
+  src: string;
+  autoplay?: boolean;
+  load?: () => void;
+  play?: () => Promise<void>;
+};
+
+function runtimeEnv(name: string): string {
   const value = import.meta.env?.[name];
   return typeof value === "string" ? value.trim() : "";
 }
 
-function normalizedBaseUrl(value) {
+function normalizedBaseUrl(value: unknown): string {
   return typeof value === "string" ? value.trim().replace(/\/+$/, "") : "";
 }
 
-function mediaOptions(options = {}) {
+function mediaOptions(options: MediaOptions = {}) {
   return {
     baseUrl: normalizedBaseUrl(
-      Object.hasOwn(options, "baseUrl") ? options.baseUrl : runtimeEnv("VITE_MEDIA_BASE_URL"),
+      Object.hasOwn(options, "baseUrl") ? options.baseUrl : runtimeEnv("VITE_MEDIA_BASE_URL") || DEFAULT_MEDIA_BASE_URL,
     ),
     cacheNonce: String(
       Object.hasOwn(options, "cacheNonce") ? options.cacheNonce ?? "" : runtimeEnv("VITE_MEDIA_CACHE_NONCE"),
@@ -21,11 +44,11 @@ function mediaOptions(options = {}) {
   };
 }
 
-export function isPublicMediaPath(value) {
+export function isPublicMediaPath(value: unknown): boolean {
   return typeof value === "string" && PUBLIC_MEDIA_PATH.test(value);
 }
 
-export function resolvePublicMediaUrl(localPath, options) {
+export function resolvePublicMediaUrl(localPath: string, options?: MediaOptions): string {
   if (!isPublicMediaPath(localPath)) return localPath;
   const { baseUrl, cacheNonce } = mediaOptions(options);
   if (!baseUrl) return localPath;
@@ -35,7 +58,7 @@ export function resolvePublicMediaUrl(localPath, options) {
   return url.href;
 }
 
-export function localPublicMediaPath(value, options) {
+export function localPublicMediaPath(value: string, options?: MediaOptions): string {
   if (isPublicMediaPath(value)) return value;
   const { baseUrl } = mediaOptions(options);
   if (!baseUrl || typeof value !== "string" || !value.startsWith(`${baseUrl}/`)) return value;
@@ -44,7 +67,7 @@ export function localPublicMediaPath(value, options) {
   return `/${url.pathname.slice(new URL(`${baseUrl}/`).pathname.length).replace(/^\/+/, "")}`;
 }
 
-export function fallbackToLocalMedia(element, localPath) {
+export function fallbackToLocalMedia(element: FallbackMediaElement | null | undefined, localPath: string): boolean {
   if (!element || !isPublicMediaPath(localPath) || element.dataset.mediaFallback === "local") return false;
   element.dataset.mediaFallback = "local";
   element.src = localPath;
@@ -57,7 +80,11 @@ export function fallbackToLocalMedia(element, localPath) {
   return true;
 }
 
-export function startResilientVideoPlayback(element, localPath, options = {}) {
+export function startResilientVideoPlayback(
+  element: HTMLVideoElement | null | undefined,
+  localPath: string,
+  options: ResilientPlaybackOptions = {},
+): () => void {
   if (!element) return () => undefined;
 
   const documentRef = options.document ?? globalThis.document;
@@ -70,10 +97,10 @@ export function startResilientVideoPlayback(element, localPath, options = {}) {
   let cancelled = false;
   let playbackRequest = 0;
   let playbackRetryCount = 0;
-  let playbackRetryTimer;
-  let startupTimer;
+  let playbackRetryTimer: TimerHandle | undefined;
+  let startupTimer: TimerHandle | undefined;
   let localReloadAttempts = 0;
-  const mediaErrorTimers = new Set();
+  const mediaErrorTimers = new Set<TimerHandle>();
 
   const isHidden = () => documentRef?.visibilityState === "hidden";
   const clearStartupWatchdog = () => {

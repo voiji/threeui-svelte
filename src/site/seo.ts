@@ -1,12 +1,24 @@
-// @ts-nocheck
-import { shaderRoutePath, STATIC_ROUTE_PATHS } from "./routes.js";
-import { browseRouteContent, browseRouteFaqs, isIndexableBrowseTag } from "./browseTaxonomy.js";
-import { resolvePublicMediaUrl } from "./mediaUrls.js";
+import { shaderRoutePath, STATIC_ROUTE_PATHS, type AppRoute } from "./routes.js";
+import { browseRouteContent, browseRouteFaqs, isIndexableBrowseTag, type BrowseFaq } from "./browseTaxonomy.js";
+import { resolvePublicMediaUrl, type MediaOptions } from "./mediaUrls.js";
+import type { ReadyShader, ShaderVariant } from "./catalog/data.js";
+
+/** A resolved route. A shader page also carries the variant object that its variantId names. */
+export type SeoRoute = AppRoute & { variant?: ShaderVariant };
+
+export type RouteSeo = {
+  title: string;
+  description: string;
+  canonical: string;
+  image: string;
+  robots: string;
+  structuredData: Record<string, unknown> | undefined;
+};
 
 export const SITE_TITLE = "Three.js Components & Interactive Shaders";
 export const SITE_DESCRIPTION = "Browse high-quality Three.js hero components, 3D shaders, prompts, and templates with customizable variants. Framework-agnostic. Copy, paste, and ship.";
 
-const CATEGORY_DESCRIPTORS = {
+const CATEGORY_DESCRIPTORS: Readonly<Record<string, string>> = {
   "Landing Pages": "Landing Page",
   Hero: "Three.js Template",
   "Three.js": "Three.js Component",
@@ -19,7 +31,7 @@ const CATEGORY_DESCRIPTORS = {
   CSS: "CSS Effect",
 };
 
-function compactText(value, maxLength) {
+function compactText(value: string, maxLength: number): string {
   const text = value.replace(/\s+/g, " ").trim();
   if (text.length <= maxLength) return text;
   const clipped = text.slice(0, maxLength - 1);
@@ -28,20 +40,20 @@ function compactText(value, maxLength) {
   return `${clipped.slice(0, end).trim()}…`;
 }
 
-function brandedTitle(primary) {
+function brandedTitle(primary: string): string {
   const suffix = " | ThreeUI";
   return `${compactText(primary, 62 - suffix.length)}${suffix}`;
 }
 
-function absoluteUrl(origin, path) {
+function absoluteUrl(origin: string, path: string): string {
   return new URL(path, `${origin}/`).href;
 }
 
-function absoluteMediaUrl(origin, path, mediaOptions) {
+function absoluteMediaUrl(origin: string, path: string, mediaOptions: MediaOptions | undefined): string {
   return absoluteUrl(origin, resolvePublicMediaUrl(path, mediaOptions));
 }
 
-function catalogItems(catalog, origin) {
+function catalogItems(catalog: readonly ReadyShader[], origin: string) {
   return catalog.flatMap((shader) => {
     const variants = shader.variants?.length ? shader.variants : [undefined];
     return variants.map((variant) => ({
@@ -53,7 +65,7 @@ function catalogItems(catalog, origin) {
   }).map((item, index) => ({ ...item, position: index + 1 }));
 }
 
-function faqPage(faqs, name, url) {
+function faqPage(faqs: readonly BrowseFaq[], name: string, url: string) {
   return {
     "@type": "FAQPage",
     "@id": `${url}#faq`,
@@ -69,110 +81,36 @@ function faqPage(faqs, name, url) {
   };
 }
 
-export function buildRouteSeo(route, origin, catalog = [], mediaOptions) {
+export function buildRouteSeo(
+  route: SeoRoute,
+  origin: string,
+  catalog: readonly ReadyShader[] = [],
+  mediaOptions?: MediaOptions,
+): RouteSeo {
   const defaultImage = absoluteMediaUrl(origin, "/thumbnails/threeui-intro.jpg", mediaOptions);
   const nonIndexableBrowseTag = route.page === "browse"
     && Boolean(route.browseTag)
     && !isIndexableBrowseTag(route.browseTag);
   const indexable = route.page !== "not-found"
-    && route.page !== "capture"
-    && route.page !== "designcode-claim"
-    && route.page !== "oauth-consent"
-    && route.page !== "purchaseSuccess"
     && !nonIndexableBrowseTag;
   let title = brandedTitle(SITE_TITLE);
   let description = SITE_DESCRIPTION;
   let canonicalPath = route.canonicalPath ?? STATIC_ROUTE_PATHS.browse;
   let image = defaultImage;
-  let structuredData;
+  let structuredData: Record<string, unknown> | undefined;
 
   if (route.page === "installation") {
-    title = brandedTitle("Install ThreeUI for React");
-    description = "Install @designcodeio/threeui, add the shared styles, check peer requirements, and verify your first interactive Three.js component.";
+    title = brandedTitle("Install ThreeUI for Svelte");
+    description = "Install @voiji/threeui-svelte, check peer requirements, and verify your first interactive Three.js component.";
     structuredData = {
       "@context": "https://schema.org",
       "@type": "TechArticle",
-      headline: "Install ThreeUI for React",
+      headline: "Install ThreeUI for Svelte",
       description,
       url: absoluteUrl(origin, canonicalPath),
-      about: { "@type": "SoftwareApplication", name: "ThreeUI for React", applicationCategory: "DeveloperApplication" },
+      about: { "@type": "SoftwareApplication", name: "ThreeUI for Svelte", applicationCategory: "DeveloperApplication" },
     };
-  } else if (route.page === "mcp") {
-    title = brandedTitle("ThreeUI MCP for Pro");
-    description = "Connect the authenticated ThreeUI MCP to access every template, component, prompt, and source file with a verified Pro membership.";
-    structuredData = {
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      headline: "ThreeUI MCP for Pro",
-      description,
-      url: absoluteUrl(origin, canonicalPath),
-      about: { "@type": "SoftwareApplication", name: "ThreeUI MCP", applicationCategory: "DeveloperApplication" },
-    };
-  } else if (route.page === "pricing") {
-    title = brandedTitle("ThreeUI Pro Pricing");
-    description = "Compare ThreeUI Community, yearly Pro, and lifetime access for production-ready Three.js and WebGL components.";
-    structuredData = {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      name: "ThreeUI Pro Pricing",
-      description,
-      url: absoluteUrl(origin, canonicalPath),
-    };
-  } else if (route.page === "purchaseSuccess") {
-    title = brandedTitle("ThreeUI purchase status");
-    description = "Verify a recent ThreeUI Pro purchase and activate access for the signed-in account.";
-  } else if (route.page === "designcode-claim") {
-    title = brandedTitle("Activate DesignCode Product Pass");
-    description = "Activate a verified complimentary year of ThreeUI Pro from DesignCode Product Pass.";
-  } else if (route.page === "sponsorship") {
-    title = brandedTitle("Sponsor ThreeUI Community");
-    description = "Support open-source ThreeUI with a linked GitHub README banner, website documentation placement, or a scoped integration partnership.";
-    structuredData = {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      name: "Sponsor ThreeUI Community",
-      description,
-      url: absoluteUrl(origin, canonicalPath),
-    };
-  } else if (route.page === "affiliates") {
-    title = brandedTitle("Affiliate Program — Earn 50%");
-    description = "Join the ThreeUI affiliate program and earn 50% of eligible referred revenue for up to 12 months with a 60-day attribution window.";
-    structuredData = {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      name: "ThreeUI Affiliate Program",
-      description,
-      url: absoluteUrl(origin, canonicalPath),
-      about: {
-        "@type": "Organization",
-        name: "ThreeUI",
-        url: absoluteUrl(origin, "/"),
-      },
-    };
-  } else if (route.page === "privacy") {
-    title = brandedTitle("Privacy Policy");
-    description = "Learn how ThreeUI handles account, checkout, analytics, and component usage data.";
-    structuredData = {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      name: "ThreeUI Privacy Policy",
-      description,
-      url: absoluteUrl(origin, canonicalPath),
-    };
-  } else if (route.page === "terms") {
-    title = brandedTitle("Terms of Use");
-    description = "Review the ThreeUI terms for Community and Pro access, purchases, commercial use, and source distribution.";
-    structuredData = {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      name: "ThreeUI Terms of Use",
-      description,
-      url: absoluteUrl(origin, canonicalPath),
-    };
-  } else if (route.page === "oauth-consent") {
-    title = brandedTitle("Authorize MCP access");
-    description = "Review and approve an MCP client's request to access your ThreeUI Pro catalog.";
-  } else if ((route.page === "shader" || route.page === "capture") && route.shader) {
+  } else if (route.page === "shader") {
     const { shader, variant } = route;
     const descriptor = CATEGORY_DESCRIPTORS[shader.category] ?? "Interactive Component";
     const primary = variant
@@ -182,14 +120,14 @@ export function buildRouteSeo(route, origin, catalog = [], mediaOptions) {
     description = compactText(variant?.description ?? shader.description, 160);
     canonicalPath = shaderRoutePath(shader, variant?.id);
     image = absoluteMediaUrl(origin, variant?.thumbnail ?? shader.thumbnail, mediaOptions);
-    structuredData = route.page === "capture" ? undefined : {
+    structuredData = {
       "@context": "https://schema.org",
       "@type": "SoftwareSourceCode",
       name: variant ? `${shader.label} — ${variant.label}` : shader.label,
       description,
       url: absoluteUrl(origin, canonicalPath),
       image,
-      codeRepository: "https://github.com/MengTo/threeui",
+      codeRepository: "https://github.com/voiji/threeui-svelte",
       programmingLanguage: ["TypeScript", "JavaScript", "GLSL"],
       runtimePlatform: shader.runtime,
       isPartOf: {
@@ -206,7 +144,7 @@ export function buildRouteSeo(route, origin, catalog = [], mediaOptions) {
     const browseCatalog = route.browseCategory
       ? catalog.filter((shader) => shader.category === route.browseCategory)
       : route.browseTag
-        ? catalog.filter((shader) => shader.tags?.includes(route.browseTag))
+        ? catalog.filter((shader) => shader.tags?.includes(route.browseTag ?? ""))
         : catalog;
     const items = catalogItems(browseCatalog, origin);
     const browseContent = browseRouteContent(route, items.length);
@@ -222,9 +160,6 @@ export function buildRouteSeo(route, origin, catalog = [], mediaOptions) {
       url: browseUrl,
       hasPart: [
         { "@type": "TechArticle", name: "Installation", url: absoluteUrl(origin, STATIC_ROUTE_PATHS.installation) },
-        { "@type": "TechArticle", name: "MCP", url: absoluteUrl(origin, STATIC_ROUTE_PATHS.mcp) },
-        { "@type": "WebPage", name: "Pricing", url: absoluteUrl(origin, STATIC_ROUTE_PATHS.pricing) },
-        { "@type": "WebPage", name: "Sponsorship", url: absoluteUrl(origin, STATIC_ROUTE_PATHS.sponsorship) },
         ...(browseFaqs.length > 0
           ? [faqPage(browseFaqs, `Frequently asked questions about ${browseContent.heading}`, browseUrl)]
           : []),
@@ -249,51 +184,4 @@ export function buildRouteSeo(route, origin, catalog = [], mediaOptions) {
         : "noindex, nofollow",
     structuredData,
   };
-}
-
-function upsertMeta(selector, attributes) {
-  let element = document.head.querySelector(selector);
-  if (!element) {
-    element = document.createElement("meta");
-    document.head.append(element);
-  }
-  Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
-}
-
-export function applyRouteSeo(route, catalog = []) {
-  const seo = buildRouteSeo(route, window.location.origin, catalog);
-  document.title = seo.title;
-  upsertMeta('meta[name="description"]', { name: "description", content: seo.description });
-  upsertMeta('meta[name="robots"]', { name: "robots", content: seo.robots });
-  upsertMeta('meta[property="og:type"]', { property: "og:type", content: "website" });
-  upsertMeta('meta[property="og:site_name"]', { property: "og:site_name", content: "ThreeUI" });
-  upsertMeta('meta[property="og:title"]', { property: "og:title", content: seo.title });
-  upsertMeta('meta[property="og:description"]', { property: "og:description", content: seo.description });
-  upsertMeta('meta[property="og:url"]', { property: "og:url", content: seo.canonical });
-  upsertMeta('meta[property="og:image"]', { property: "og:image", content: seo.image });
-  upsertMeta('meta[name="twitter:card"]', { name: "twitter:card", content: "summary_large_image" });
-  upsertMeta('meta[name="twitter:title"]', { name: "twitter:title", content: seo.title });
-  upsertMeta('meta[name="twitter:description"]', { name: "twitter:description", content: seo.description });
-  upsertMeta('meta[name="twitter:image"]', { name: "twitter:image", content: seo.image });
-
-  let canonical = document.head.querySelector('link[rel="canonical"]');
-  if (!canonical) {
-    canonical = document.createElement("link");
-    canonical.setAttribute("rel", "canonical");
-    document.head.append(canonical);
-  }
-  canonical.setAttribute("href", seo.canonical);
-
-  let structuredData = document.head.querySelector("#threeui-structured-data");
-  if (seo.structuredData) {
-    if (!structuredData) {
-      structuredData = document.createElement("script");
-      structuredData.id = "threeui-structured-data";
-      structuredData.setAttribute("type", "application/ld+json");
-      document.head.append(structuredData);
-    }
-    structuredData.textContent = JSON.stringify(seo.structuredData);
-  } else {
-    structuredData?.remove();
-  }
 }
