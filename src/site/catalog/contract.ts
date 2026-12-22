@@ -87,6 +87,8 @@ export function renderCatalogContract(shaders: readonly ReadyShader[]): string {
 		'// `npm run check` checks each object against the props of the component that the detail page renders.',
 		"import type { ComponentProps } from 'svelte';",
 		...components.map((component) => `import type ${component} from '#lib/components/${component}.svelte';`),
+		'',
+		'type AllKeys<T> = T extends unknown ? keyof T : never;',
 		''
 	];
 	states.forEach((state, index) => {
@@ -100,16 +102,16 @@ export function renderCatalogContract(shaders: readonly ReadyShader[]): string {
 	});
 	lines.push(
 		'',
-		'// UNUSED_CONTROL_KEYS. Each line fails when its key becomes a prop. Then remove the key from the list.'
+		'// UNUSED_CONTROL_KEYS. Each line fails when its key becomes a prop of any variant. Then remove the key from the list.'
 	);
 	let unusedIndex = 0;
-	for (const [id, { keys }] of Object.entries(UNUSED_CONTROL_KEYS)) {
+	for (const [id, { keys, removeWhen }] of Object.entries(UNUSED_CONTROL_KEYS)) {
 		const state = states.find((item) => item.id === id && keys.some((key) => key in item.props));
 		if (!state) throw new Error(`UNUSED_CONTROL_KEYS: no page state of ${id} has its keys`);
+		lines.push(`// ${id}: remove when ${removeWhen}`);
 		for (const key of keys) {
-			lines.push(`// @ts-expect-error -- ${key} is not a prop of ${state.component}`);
 			lines.push(
-				`export const u${unusedIndex++} = ${JSON.stringify({ [key]: state.props[key] })} as const satisfies Partial<ComponentProps<typeof ${state.component}>>; // ${id}`
+				`export const u${unusedIndex++}: '${key}' extends AllKeys<ComponentProps<typeof ${state.component}>> ? never : true = true; // ${id}`
 			);
 		}
 	}

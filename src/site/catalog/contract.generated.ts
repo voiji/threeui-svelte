@@ -45,6 +45,8 @@ import type LaserCollection from '#lib/components/LaserCollection.svelte';
 import type WireframeForms from '#lib/components/WireframeForms.svelte';
 import type BrandOrbs from '#lib/components/BrandOrbs.svelte';
 
+type AllKeys<T> = T extends unknown ? keyof T : never;
+
 export const p0 = {"headingFont":"onest","bodyFont":"onest","headingWeight":"400","bodyWeight":"300","primaryColor":"#e0231c","headingSize":46,"bodySize":17,"headingLetterSpacing":-0.012} as const satisfies Exclude<ComponentProps<typeof KageLandingPage>, { variant: string }>; // kage-landing-page
 export const p1 = {"headingFont":"iowan-old-style","bodyFont":"inter","headingWeight":"400","bodyWeight":"400","primaryColor":"#c87046","headingSize":60,"bodySize":12,"headingLetterSpacing":-0.055} as const satisfies Exclude<ComponentProps<typeof CompleteShelfLandingPage>, { variant: string }>; // complete-shelf-landing-page
 export const p2 = {"headingFont":"iowan-old-style","bodyFont":"iowan-old-style","headingWeight":"500","bodyWeight":"400","primaryColor":"#c3a47b","headingSize":325,"bodySize":17,"headingLetterSpacing":-0.085} as const satisfies Exclude<ComponentProps<typeof BestsellersBookShowcase>, { variant: string }>; // bestsellers-book-showcase
@@ -222,32 +224,21 @@ export const p173 = {"variant":"threads","size":"medium","mode":"dark","speed":1
 export const p174 = {"variant":"linkedin","size":"medium","mode":"dark","speed":1} as const satisfies ComponentProps<typeof BrandOrbs>; // brand-orbs / linkedin
 export const p175 = {"variant":"email","size":"medium","mode":"dark","speed":1} as const satisfies ComponentProps<typeof BrandOrbs>; // brand-orbs / email
 
-// UNUSED_CONTROL_KEYS. Each line fails when its key becomes a prop. Then remove the key from the list.
-// @ts-expect-error -- variant is not a prop of SylvaHero
-export const u0 = {"variant":"living-green"} as const satisfies Partial<ComponentProps<typeof SylvaHero>>; // sylva-hero
-// @ts-expect-error -- headingFont is not a prop of MengToSketchbookLandingPage
-export const u1 = {"headingFont":"instrument-serif"} as const satisfies Partial<ComponentProps<typeof MengToSketchbookLandingPage>>; // meng-to-sketchbook-landing-page
-// @ts-expect-error -- bodyFont is not a prop of MengToSketchbookLandingPage
-export const u2 = {"bodyFont":"newsreader"} as const satisfies Partial<ComponentProps<typeof MengToSketchbookLandingPage>>; // meng-to-sketchbook-landing-page
-// @ts-expect-error -- headingWeight is not a prop of MengToSketchbookLandingPage
-export const u3 = {"headingWeight":"400"} as const satisfies Partial<ComponentProps<typeof MengToSketchbookLandingPage>>; // meng-to-sketchbook-landing-page
-// @ts-expect-error -- bodyWeight is not a prop of MengToSketchbookLandingPage
-export const u4 = {"bodyWeight":"400"} as const satisfies Partial<ComponentProps<typeof MengToSketchbookLandingPage>>; // meng-to-sketchbook-landing-page
-// @ts-expect-error -- primaryColor is not a prop of MengToSketchbookLandingPage
-export const u5 = {"primaryColor":"#2b2721"} as const satisfies Partial<ComponentProps<typeof MengToSketchbookLandingPage>>; // meng-to-sketchbook-landing-page
-// @ts-expect-error -- headingSize is not a prop of MengToSketchbookLandingPage
-export const u6 = {"headingSize":30} as const satisfies Partial<ComponentProps<typeof MengToSketchbookLandingPage>>; // meng-to-sketchbook-landing-page
-// @ts-expect-error -- bodySize is not a prop of MengToSketchbookLandingPage
-export const u7 = {"bodySize":20} as const satisfies Partial<ComponentProps<typeof MengToSketchbookLandingPage>>; // meng-to-sketchbook-landing-page
-// @ts-expect-error -- headingLetterSpacing is not a prop of MengToSketchbookLandingPage
-export const u8 = {"headingLetterSpacing":0.01} as const satisfies Partial<ComponentProps<typeof MengToSketchbookLandingPage>>; // meng-to-sketchbook-landing-page
-// @ts-expect-error -- speed is not a prop of SparkBadge
-export const u9 = {"speed":1} as const satisfies Partial<ComponentProps<typeof SparkBadge>>; // spark-badge
-// @ts-expect-error -- particleAmount is not a prop of SparkBadge
-export const u10 = {"particleAmount":1} as const satisfies Partial<ComponentProps<typeof SparkBadge>>; // spark-badge
-// @ts-expect-error -- rainAmount is not a prop of SparkBadge
-export const u11 = {"rainAmount":1} as const satisfies Partial<ComponentProps<typeof SparkBadge>>; // spark-badge
-// @ts-expect-error -- turbulence is not a prop of SparkBadge
-export const u12 = {"turbulence":1} as const satisfies Partial<ComponentProps<typeof SparkBadge>>; // spark-badge
-// @ts-expect-error -- spread is not a prop of SparkBadge
-export const u13 = {"spread":1} as const satisfies Partial<ComponentProps<typeof SparkBadge>>; // spark-badge
+// UNUSED_CONTROL_KEYS. Each line fails when its key becomes a prop of any variant. Then remove the key from the list.
+// sylva-hero: remove when SylvaHero gains a variant prop, or the data drops the variant prop of living-green.
+export const u0: 'variant' extends AllKeys<ComponentProps<typeof SylvaHero>> ? never : true = true; // sylva-hero
+// meng-to-sketchbook-landing-page: remove when MengToSketchbookLandingPage gains the typography props, or the data drops these controls.
+export const u1: 'headingFont' extends AllKeys<ComponentProps<typeof MengToSketchbookLandingPage>> ? never : true = true; // meng-to-sketchbook-landing-page
+export const u2: 'bodyFont' extends AllKeys<ComponentProps<typeof MengToSketchbookLandingPage>> ? never : true = true; // meng-to-sketchbook-landing-page
+export const u3: 'headingWeight' extends AllKeys<ComponentProps<typeof MengToSketchbookLandingPage>> ? never : true = true; // meng-to-sketchbook-landing-page
+export const u4: 'bodyWeight' extends AllKeys<ComponentProps<typeof MengToSketchbookLandingPage>> ? never : true = true; // meng-to-sketchbook-landing-page
+export const u5: 'primaryColor' extends AllKeys<ComponentProps<typeof MengToSketchbookLandingPage>> ? never : true = true; // meng-to-sketchbook-landing-page
+export const u6: 'headingSize' extends AllKeys<ComponentProps<typeof MengToSketchbookLandingPage>> ? never : true = true; // meng-to-sketchbook-landing-page
+export const u7: 'bodySize' extends AllKeys<ComponentProps<typeof MengToSketchbookLandingPage>> ? never : true = true; // meng-to-sketchbook-landing-page
+export const u8: 'headingLetterSpacing' extends AllKeys<ComponentProps<typeof MengToSketchbookLandingPage>> ? never : true = true; // meng-to-sketchbook-landing-page
+// spark-badge: remove when SparkBadge gains these props, or the data drops these controls.
+export const u9: 'speed' extends AllKeys<ComponentProps<typeof SparkBadge>> ? never : true = true; // spark-badge
+export const u10: 'particleAmount' extends AllKeys<ComponentProps<typeof SparkBadge>> ? never : true = true; // spark-badge
+export const u11: 'rainAmount' extends AllKeys<ComponentProps<typeof SparkBadge>> ? never : true = true; // spark-badge
+export const u12: 'turbulence' extends AllKeys<ComponentProps<typeof SparkBadge>> ? never : true = true; // spark-badge
+export const u13: 'spread' extends AllKeys<ComponentProps<typeof SparkBadge>> ? never : true = true; // spark-badge
