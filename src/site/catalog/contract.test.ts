@@ -3,7 +3,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { pageStates, renderCatalogContract, UNUSED_CONTROL_KEYS } from './contract.js';
-import { READY_SHADERS, VISIBLE_READY_SHADERS } from './data.js';
+import { READY_SHADERS } from './data.js';
+import { VISIBLE_READY_SHADERS } from './publicShaders.js';
 import { COMPONENT_LOADERS } from './loaders.js';
 
 const catalogFolder = dirname(fileURLToPath(import.meta.url));

@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import * as data from './data.js';
-import { READY_SHADER_COLLECTION_COUNT, READY_SHADERS, VISIBLE_READY_SHADERS, getReadyShader } from './data.js';
+import { READY_SHADERS } from './data.js';
 import * as publicShaders from './publicShaders.js';
+import { READY_SHADER_COLLECTION_COUNT, VISIBLE_READY_SHADERS, getReadyShader } from './publicShaders.js';
 import { CATALOG_RESULTS, catalogResultId } from './catalogResults.js';
 import { COMMUNITY_NEWEST_SHADER_IDS } from './communityOrder.js';
 
@@ -36,7 +37,7 @@ describe('catalog data', () => {
 
 	test('getReadyShader finds an entry by id, and falls back to the first entry as React did', () => {
 		expect(getReadyShader('crt').importName).toBe('CrtBackground');
-		expect(getReadyShader('no-such-id')).toBe(READY_SHADERS[0]);
+		expect(getReadyShader('no-such-id')).toBe(publicShaders.READY_SHADERS[0]);
 	});
 
 	test('the #site alias resolves to the same module', async () => {
