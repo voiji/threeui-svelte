@@ -57,6 +57,11 @@ describe('buildRouteSeo', () => {
 		expect(seo('/browse/tag/japanese').robots).toBe('noindex, follow');
 	});
 
+	it('indexes 20 of the prerendered tag pages', () => {
+		const indexed = prerenderRoutes().tag.filter((path) => seo(path).robots.startsWith('index'));
+		expect(indexed).toHaveLength(20);
+	});
+
 	it('builds a detail page and a variant page', () => {
 		const detail = seo('/landing-pages/kage-landing-page');
 		expect(detail.title).toBe('Kage Landing Page | ThreeUI');
