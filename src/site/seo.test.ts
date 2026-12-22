@@ -2,19 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { READY_SHADERS, VISIBLE_READY_SHADERS } from './catalog/publicShaders.js';
 import { prerenderRoutes } from './routeEntries.js';
 import { resolveAppRoute } from './routes.js';
-import { buildRouteSeo, SITE_DESCRIPTION, SITE_TITLE, type SeoRoute } from './seo.js';
+import { buildRouteSeo, SITE_DESCRIPTION, SITE_TITLE } from './seo.js';
 
 const ORIGIN = 'https://site.example';
 
-// The shell adds the variant object to a shader route, as App.tsx:142 does.
-function seoRoute(pathname: string): SeoRoute {
-	const route = resolveAppRoute({ pathname }, READY_SHADERS);
-	if (route.page !== 'shader') return route;
-	return { ...route, variant: route.shader.variants?.find((variant) => variant.id === route.variantId) };
-}
-
 function seo(pathname: string, mediaOptions?: { baseUrl?: string }) {
-	return buildRouteSeo(seoRoute(pathname), ORIGIN, VISIBLE_READY_SHADERS, mediaOptions);
+	return buildRouteSeo(resolveAppRoute({ pathname }, READY_SHADERS), ORIGIN, VISIBLE_READY_SHADERS, mediaOptions);
 }
 
 // A local .env file must not change these results.
@@ -80,6 +73,17 @@ describe('buildRouteSeo', () => {
 		);
 		expect(variant.image).toBe('https://threeui.com/thumbnails/bell-field.jpg');
 		expect(variant.structuredData).toMatchObject({ isBasedOn: `${ORIGIN}/backgrounds/portal-field` });
+	});
+
+	it('takes the variant and the canonical path from the resolved route alone', () => {
+		const route = resolveAppRoute({ pathname: '/backgrounds/portal-field/bell-field' }, READY_SHADERS);
+		const label = READY_SHADERS.find((shader) => shader.id === 'portal-field')?.variants?.find(
+			(variant) => variant.id === 'bell-field'
+		)?.label;
+		expect(label).toBeTruthy();
+		const result = buildRouteSeo(route, ORIGIN, VISIBLE_READY_SHADERS);
+		expect(result.canonical.endsWith('/backgrounds/portal-field/bell-field')).toBe(true);
+		expect(result.title).toContain(label);
 	});
 
 	it('points a legacy path at the canonical page', () => {

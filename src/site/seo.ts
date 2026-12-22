@@ -1,10 +1,7 @@
 import { shaderRoutePath, STATIC_ROUTE_PATHS, type AppRoute } from "./routes.js";
 import { browseRouteContent, browseRouteFaqs, isIndexableBrowseTag, type BrowseFaq } from "./browseTaxonomy.js";
 import { resolvePublicMediaUrl, type MediaOptions } from "./mediaUrls.js";
-import type { ReadyShader, ShaderVariant } from "./catalog/data.js";
-
-/** A resolved route. A shader page also carries the variant object that its variantId names. */
-export type SeoRoute = AppRoute & { variant?: ShaderVariant };
+import type { ReadyShader, ReadyShaderCategory } from "./catalog/data.js";
 
 export type RouteSeo = {
   title: string;
@@ -18,7 +15,7 @@ export type RouteSeo = {
 export const SITE_TITLE = "Three.js Components & Interactive Shaders";
 export const SITE_DESCRIPTION = "Browse high-quality Three.js hero components, 3D shaders, prompts, and templates with customizable variants. Framework-agnostic. Copy, paste, and ship.";
 
-const CATEGORY_DESCRIPTORS: Readonly<Record<string, string>> = {
+const CATEGORY_DESCRIPTORS: Readonly<Partial<Record<ReadyShaderCategory, string>>> = {
   "Landing Pages": "Landing Page",
   Hero: "Three.js Template",
   "Three.js": "Three.js Component",
@@ -82,7 +79,7 @@ function faqPage(faqs: readonly BrowseFaq[], name: string, url: string) {
 }
 
 export function buildRouteSeo(
-  route: SeoRoute,
+  route: AppRoute,
   origin: string,
   catalog: readonly ReadyShader[] = [],
   mediaOptions?: MediaOptions,
@@ -95,7 +92,7 @@ export function buildRouteSeo(
     && !nonIndexableBrowseTag;
   let title = brandedTitle(SITE_TITLE);
   let description = SITE_DESCRIPTION;
-  let canonicalPath = route.canonicalPath ?? STATIC_ROUTE_PATHS.browse;
+  let canonicalPath = route.canonicalPath;
   let image = defaultImage;
   let structuredData: Record<string, unknown> | undefined;
 
@@ -111,14 +108,14 @@ export function buildRouteSeo(
       about: { "@type": "SoftwareApplication", name: "ThreeUI for Svelte", applicationCategory: "DeveloperApplication" },
     };
   } else if (route.page === "shader") {
-    const { shader, variant } = route;
+    const { shader } = route;
+    const variant = shader.variants?.find((item) => item.id === route.variantId);
     const descriptor = CATEGORY_DESCRIPTORS[shader.category] ?? "Interactive Component";
     const primary = variant
       ? `${variant.label} ${descriptor} — ${shader.label}`
       : `${shader.label} ${descriptor}`;
     title = brandedTitle(primary);
     description = compactText(variant?.description ?? shader.description, 160);
-    canonicalPath = shaderRoutePath(shader, variant?.id);
     image = absoluteMediaUrl(origin, variant?.thumbnail ?? shader.thumbnail, mediaOptions);
     structuredData = {
       "@context": "https://schema.org",
