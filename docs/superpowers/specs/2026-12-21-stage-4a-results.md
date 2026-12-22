@@ -1,6 +1,6 @@
 # Stage 4a results
 
-Stage 4a builds the non-visual base of the site under `src/site/`. This file records the final checks on branch `port/stage-4a`. Plan 4a adds no route file and no UI. Task 1 is commit e490f06 and Task 2 is 7a68a7e. A review fix of Task 2 is 189a2f8. Task 3 is 308d7b4. Task 4 has two commits. The first is 9457374, which moves the files. The second is 27f8abd, which edits them. A controller test is commit 6bf762b. This file is the only change after that commit. If the controller rewrites the commit trailers, these hashes will change.
+Stage 4a builds the non-visual base of the site under `src/site/`. This file records the final checks on branch `port/stage-4a`. Plan 4a adds no route file and no UI. Task 1 is commit e490f06 and Task 2 is 7a68a7e. A review fix of Task 2 is 189a2f8. Task 3 is 308d7b4. Task 4 has two commits. The first is 9457374, which moves the files. The second is 27f8abd, which edits them. A controller test is commit 6bf762b. The final review adds the commits listed in the section "The final review". Those commits change some figures below, and each figure names the commit that it comes from. If the controller rewrites the commit trailers, these hashes will change.
 
 ## What moved
 
@@ -22,19 +22,19 @@ All moves use `git mv`, so `git log --follow` shows the history of each file.
 
 Task 4 commits the move first because the edit leaves `seo.ts` at 42% similarity. With the move alone, Git still sees a rename.
 
-The command `git log --follow --oneline` lists 8 commits for `src/site/seo.ts` and 6 for `src/site/routes.ts`, at commit 6bf762b.
+The command `git log --follow --oneline <file> | wc -l` lists 9 commits for `src/site/seo.ts` and 7 for `src/site/routes.ts`, at commit 9c68ddf. At commit 6bf762b the counts were 8 and 6.
 
 These files stay in `legacy/`: `legacy/src/data/mainCatalogSummary.ts`, `legacy/src/detailPreviews.ts` and the React importers of the moved modules.
 
 ## The catalog split
 
-Task 1 (commit e490f06) splits the old `shaders.tsx` into data and loaders. The split script asserted these counts:
+Task 1 (commit e490f06) splits the old `shaders.tsx` into data and loaders. The split script of Task 1 asserts these counts and stops on a mismatch. The script assertion is the source of the figures:
 
 - 102 renderer constants, 104 openers, 104 tails and 429 media URLs.
 - 104 entries, of which 43 are visible.
 - 43 loaders in `loaders.ts`.
 
-The file `src/site/catalog/data.ts` has 17173 lines and 430912 bytes, at commit 6bf762b.
+The file `src/site/catalog/data.ts` has 17170 lines and 430548 bytes, at commit 9c68ddf. The three derived exports at its end moved out in that commit. They live in `publicShaders.ts` only.
 
 ## Route lists
 
@@ -64,8 +64,8 @@ The nine paths of removed pages give `not-found` in `resolveAppRoute`. The value
 Task 2 (commit 7a68a7e) adds `npm run catalog:contract`. It writes `src/site/catalog/contract.generated.ts`, and `npm run check` type-checks that file.
 
 - The generator wrote 176 page states.
-- 33 objects need the `Exclude` form. That is one more than the 32 of the measurement, because of a difference that Task 2 Step 4 explains.
-- The generated file has 253 lines, 176 objects, 14 unused-key lines and 43 type imports.
+- 33 objects need the `Exclude` form. That is one more than the 32 of the measurement. The 33rd is `sylva-hero / living-green`, which has no `variant` key once the unused-key list removes it (Task 2 brief, Step 4).
+- The generated file has 244 lines, 176 objects, 14 unused-key lines and 43 type imports, at commit 9c68ddf. The file is byte-identical before and after the final review.
 - At the first version, `npm run check` found 2 errors with planted faults. After the restore, it found 0 errors.
 
 Commit 189a2f8 changes the 14 unused-key lines. Before, each line was a `@ts-expect-error` pair. That pair passes on any error, so a listed key that became a prop of a different type stays hidden. Now each line is a type-level assertion: `export const uN: '<key>' extends AllKeys<ComponentProps<typeof X>> ? never : true = true;`. Each entry prints its `removeWhen` text as a comment.
@@ -90,25 +90,35 @@ The data holds paths that start with `/thumbnails/` or `/previews/`. The one set
 
 ## Other checks
 
-All checks ran at commit 6bf762b, with the working tree clean except for the two spec files of this task.
+The checks below ran at commit 9c68ddf, with the working tree clean except for the untracked tool folders.
 
-- Step 1, `npm test`: `Test Files  104 passed (104)` and `Tests  1508 passed (1508)`. Before plan 4a, at commit 23db992, there were 93 files and 1385 tests. The 1508 count is 1 more than the 1507 of Task 4, because commit 6bf762b adds a test in `seo.test.ts`. That test pins the indexable prerendered tag pages at 20.
-- Step 2, `npm run check`: `COMPLETED 1296 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS`. Before plan 4a the check read 1270 files.
+- Step 1, `npm test`: `Test Files  104 passed (104)` and `Tests  1512 passed (1512)`. Before plan 4a, at commit 23db992, there were 93 files and 1385 tests, as the plan 3f results record (`docs/superpowers/specs/2026-12-18-stage-3f-results.md`). At commit 6bf762b the count was 1508. The final review adds 4 tests: 3 for fix A and 1 for fix B.
+- Step 2, `npm run check`: `COMPLETED 1296 FILES 0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS`. Before plan 4a the check read 1270 files. The source is the dry run of plan 4a, which the Task 1 brief cites as the baseline.
 - Step 3, `npm run build` and `npx publint`: both ended with `All good!`.
 - Step 4, the package does not ship `src/site`. The folder `dist` holds the 18 entries of `src/lib`, from `attachments` to `three.test.js`, with no `site` and no `catalog` folder. The count of `site` paths in `dist` is 0. The count of `dist` files with a site export name is 0. The command `npm pack --dry-run` lists 620 files, and 0 of them start with `src/`.
 - Step 5, the tag count. The output was `indexable 27, on a visible entry 20`, then `without a page: gsap, isometric, physics, point cloud, postprocessing, scrolltrigger, tailwind`. The tags `isometric` and `physics` are only on hidden entries. The other 5 are on no entry.
 
 The tag row of the spec "Routes" table in `docs/superpowers/specs/2026-12-17-svelte5-threlte-port-design.md` now says 475 pages and 20 indexable tag pages. Before, it said "about 475" and 22 tags.
 
+## The final review
+
+The final review of plan 4a leads to three fixes. Each one is its own commit.
+
+- Fix A, commit 40a4584. A tag page exists only for a tag that a visible entry has. The helper `browseTagsOf` in `routes.ts` holds this rule, and both `resolveAppRoute` and `prerenderRoutes()` use it. Before, 108 tag URLs resolved to a browse page but had no prerendered file. The URLs `/browse/tag/isometric` and `/browse/tag/physics` gave an indexable page with 0 items. Now they give `not-found`. The counts stay at 475 tag pages and 812 paths.
+- Fix B, commit febee3d. `buildRouteSeo` takes an `AppRoute` and reads the variant and the canonical path from it. The `SeoRoute` type is gone, so a shell that passes the route alone gets the right title, image and canonical for all 163 variant pages.
+- Fix C, commit 9c68ddf. `VISIBLE_READY_SHADERS`, `READY_SHADER_COLLECTION_COUNT` and `getReadyShader` now exist only in `publicShaders.ts`. The file `contract.generated.ts` stays byte-identical.
+
+Note for plan 4b: `BROWSE_CATEGORIES` in `browseTaxonomy.ts` lists "Motion Design", which has no page and gives 404. It leaves out "Sections", which has a page. So plan 4b must build the category navigation from `prerenderRoutes().category`, not from `BROWSE_CATEGORIES`.
+
 ## What plan 4b consumes
 
-- `src/site/catalog/data.ts`: `READY_SHADERS` (raw), `READY_SHADER_CATEGORIES`, and the types `ReadyShader`, `ShaderVariant` and `ShaderControl` with the control kinds.
+- `src/site/catalog/data.ts`: `READY_SHADERS` (raw, without the label pass), `READY_SHADER_CATEGORIES`, and the types `ReadyShader`, `ShaderVariant` and `ShaderControl` with the control kinds.
 - `src/site/catalog/publicShaders.ts`: `READY_SHADERS`, `VISIBLE_READY_SHADERS`, `READY_SHADER_COLLECTION_COUNT` and `getReadyShader`. The function `getReadyShader` falls back to the first entry for an unknown id. So a `+page.ts` must call `error(404)` itself (spec Section 3).
 - `src/site/catalog/loaders.ts`: `COMPONENT_LOADERS`, for the `{#await}` block of plan 4c.
 - `src/site/catalog/catalogResults.ts` and `src/site/catalog/communityOrder.ts`: the browse results, the search match and the "Recent" order.
-- `src/site/routes.ts`: `AppRoute`, `resolveAppRoute`, the path builders and the legacy tables.
+- `src/site/routes.ts`: `AppRoute`, `resolveAppRoute`, `browseTagsOf`, the path builders and the legacy tables.
 - `src/site/routeEntries.ts`: `prerenderRoutes()`. It is one list for each `entries` function of a route file and for the legacy redirect pages.
-- `src/site/seo.ts`: `SeoRoute`, `RouteSeo`, `buildRouteSeo`, `SITE_TITLE` and `SITE_DESCRIPTION`, for `<svelte:head>`. The caller adds the variant object to a shader route.
+- `src/site/seo.ts`: `RouteSeo`, `buildRouteSeo`, `SITE_TITLE` and `SITE_DESCRIPTION`, for `<svelte:head>`. The function takes the `AppRoute` from `resolveAppRoute` and needs nothing else for a shader route.
 - `src/site/browseTaxonomy.ts`: the browse headings, the FAQs, the tag labels and `isIndexableBrowseTag`.
 - `src/site/mediaUrls.ts`: `resolvePublicMediaUrl`, for every catalog thumbnail and preview, because the data holds paths now.
 - `src/site/shaderMetrics.ts` and `src/site/theme.ts`: the same as in React, with the same storage keys.
