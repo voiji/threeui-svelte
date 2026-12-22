@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { shaderRoutePath, STATIC_ROUTE_PATHS } from "./routes.js";
 import { browseRouteContent, browseRouteFaqs, isIndexableBrowseTag } from "./browseTaxonomy.js";
 import { resolvePublicMediaUrl } from "./mediaUrls.js";

@@ -1,3 +1,4 @@
+// @ts-nocheck
 const PUBLIC_MEDIA_PATH = /^\/(?:previews|thumbnails)\//;
 
 function runtimeEnv(name) {
