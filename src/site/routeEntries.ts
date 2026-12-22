@@ -2,6 +2,7 @@ import { READY_SHADERS, VISIBLE_READY_SHADERS } from './catalog/publicShaders.js
 import {
 	browseCategoryRoutePath,
 	browseTagRoutePath,
+	browseTagsOf,
 	categoryRouteSegment,
 	RENAMED_SHADER_IDS,
 	resolveAppRoute,
@@ -65,8 +66,8 @@ export function prerenderRoutes(): PrerenderRoutes {
 		variant: VISIBLE_READY_SHADERS.flatMap((shader) =>
 			(shader.variants ?? []).map((variant) => shaderRoutePath(shader, variant.id))
 		),
-		// A tag page exists only for a tag that at least one visible entry has.
-		tag: unique(VISIBLE_READY_SHADERS.flatMap((shader) => shader.tags.map(browseTagRoutePath))),
+		// A tag page exists only for a tag that at least one visible entry has (the rule is browseTagsOf).
+		tag: browseTagsOf(READY_SHADERS).map(browseTagRoutePath),
 		legacy: legacyPaths()
 	};
 }

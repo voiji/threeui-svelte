@@ -105,6 +105,8 @@ describe('resolveAppRoute: not found', () => {
 	it.each([
 		'/motion-design',
 		'/browse/tag/no-such-tag',
+		'/browse/tag/isometric',
+		'/browse/tag/physics',
 		'/backgrounds/kage-landing-page',
 		'/landing-pages/kage-landing-page/no-such-variant',
 		'/landing-pages/no-such-entry',

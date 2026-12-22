@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { READY_SHADERS, VISIBLE_READY_SHADERS } from './catalog/publicShaders.js';
 import { prerenderRoutes, type PrerenderRoutes } from './routeEntries.js';
-import { resolveAppRoute } from './routes.js';
+import { browseTagRoutePath, resolveAppRoute } from './routes.js';
 
 const routes = prerenderRoutes();
 const resolve = (pathname: string) => resolveAppRoute({ pathname }, READY_SHADERS);
@@ -82,6 +82,16 @@ describe('prerenderRoutes', () => {
 				path
 			).toBe(true);
 		}
+	});
+
+	it('prerenders every tag URL that resolves to a browse page', () => {
+		const resolved = new Set<string>();
+		for (const tag of READY_SHADERS.flatMap((shader) => shader.tags)) {
+			const path = browseTagRoutePath(tag);
+			if (resolve(path).page === 'browse') resolved.add(path);
+		}
+		expect(resolved.size).toBeGreaterThan(0);
+		for (const path of resolved) expect(routes.tag, path).toContain(path);
 	});
 
 	it('leaves out the legacy candidates that resolve to no page', () => {

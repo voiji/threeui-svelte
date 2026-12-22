@@ -22,6 +22,11 @@ export function categoryRouteSegment(category: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** The tags that get a browse page: the tags of visible entries (entries that are not a variant of another). */
+export function browseTagsOf(catalog: readonly ReadyShader[]): string[] {
+  return [...new Set(catalog.filter((shader) => !shader.variantOf).flatMap((shader) => shader.tags ?? []))];
+}
+
 export function tagRouteSegment(tag: string): string {
   return tag
     .toLowerCase()
@@ -170,9 +175,7 @@ export function resolveAppRoute(locationLike: { pathname?: string; search?: stri
     }
   }
   if (segments.length === 3 && `/${segments[0]}/${segments[1]}` === TAG_ROUTE_PREFIX) {
-    const browseTag = catalog
-      .flatMap((shader) => shader.tags ?? [])
-      .find((tag) => tagRouteSegment(tag) === segments[2]);
+    const browseTag = browseTagsOf(catalog).find((tag) => tagRouteSegment(tag) === segments[2]);
     if (browseTag) {
       return {
         page: "browse",
