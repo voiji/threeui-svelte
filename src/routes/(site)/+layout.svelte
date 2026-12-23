@@ -1,4 +1,6 @@
 <script lang="ts">
+	import '#site/styles/site.css';
+	import '#site/styles/browse-sort-toggle.css';
 	import type { Snippet } from 'svelte';
 	import { VISIBLE_READY_SHADERS } from '#site/catalog/publicShaders.js';
 	import { prerenderRoutes } from '#site/routeEntries.js';
