@@ -1,3 +1,4 @@
+import { resolvePublicMediaUrl } from "../mediaUrls.js";
 import type { ReadyShader, ShaderVariant } from "./data.js";
 import { VISIBLE_READY_SHADERS } from "./publicShaders.js";
 
@@ -20,6 +21,17 @@ export function catalogResultId({ shader, variant }: CatalogResult) {
 
 export function catalogResultLabel({ shader, variant }: CatalogResult) {
   return variant ? `${shader.label} — ${variant.label}` : shader.label;
+}
+
+/**
+ * The thumbnail and the hover video of a result, as browser URLs. A result without a preview
+ * uses /previews/<id>.webm, as React did. One variant has an empty preview, and it takes the fallback too.
+ */
+export function catalogResultMedia({ shader, variant }: CatalogResult): { thumbnail: string; preview: string } {
+  return {
+    thumbnail: resolvePublicMediaUrl(variant?.thumbnail ?? shader.thumbnail),
+    preview: resolvePublicMediaUrl(variant?.preview || shader.preview || `/previews/${shader.id}.webm`),
+  };
 }
 
 function normalizedSearchTerm(value: string) {

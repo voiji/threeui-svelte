@@ -7,6 +7,7 @@
 	import BrandMark from '#site/shell/BrandMark.svelte';
 	import Icon from '#site/shell/Icon.svelte';
 	import MainContentFooter from '#site/shell/MainContentFooter.svelte';
+	import SearchDialog from '#site/shell/SearchDialog.svelte';
 	import Sidebar from '#site/shell/Sidebar.svelte';
 	import ThemeButtons from '#site/shell/ThemeButtons.svelte';
 	import { Shell, setShell } from '#site/shell/shell.svelte.js';
@@ -78,3 +79,4 @@
 		</div>
 	</div>
 </div>
+{#if shell.searchOpen}<SearchDialog />{/if}
