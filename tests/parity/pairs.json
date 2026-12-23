@@ -2,7 +2,7 @@
 	{
 		"name": "condensation",
 		"reference": "/backgrounds/condensation",
-		"port": "/dev/condensation",
+		"port": "/backgrounds/elements/condensation",
 		"selector": ".threeui-background.condensation",
 		"frames": 120,
 		"random": "seeded",
@@ -11,7 +11,7 @@
 	{
 		"name": "spark-badge",
 		"reference": "/backgrounds/spark-badge",
-		"port": "/dev/spark-badge",
+		"port": "/backgrounds/spark-badge",
 		"selector": ".spark-badge",
 		"frames": 120,
 		"random": "seeded",
@@ -20,7 +20,7 @@
 	{
 		"name": "orbital-sphere",
 		"reference": "/three-js/orbital-sphere",
-		"port": "/dev/three/orbital-sphere",
+		"port": "/three-js/structure-flow/orbital-sphere",
 		"selector": ".threeui-background.orbital-sphere",
 		"frames": 120,
 		"random": 0.37,
@@ -29,20 +29,9 @@
 	{
 		"name": "particle-drift",
 		"reference": "/backgrounds/particle-drift",
-		"port": "/dev/neuform/particle-drift",
+		"port": "/backgrounds/constellation-field/particle-drift",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"speed": 1,
-			"size": 1,
-			"length": 1,
-			"density": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -51,20 +40,9 @@
 	{
 		"name": "connectivity-graph",
 		"reference": "/backgrounds/connectivity-graph",
-		"port": "/dev/neuform/connectivity-graph",
+		"port": "/backgrounds/constellation-field/connectivity-graph",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "light",
-			"speed": 1,
-			"size": 0.35,
-			"length": 1.5,
-			"density": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -73,20 +51,9 @@
 	{
 		"name": "particle-network",
 		"reference": "/backgrounds/particle-network",
-		"port": "/dev/neuform/particle-network",
+		"port": "/backgrounds/constellation-field/particle-network",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"speed": 1,
-			"size": 1,
-			"length": 1,
-			"density": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -95,19 +62,9 @@
 	{
 		"name": "flux-vortex",
 		"reference": "/three-js/flux-vortex",
-		"port": "/dev/neuform/flux-vortex",
+		"port": "/three-js/structure-flow/flux-vortex",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"speed": 1,
-			"size": 1,
-			"length": 1,
-			"density": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -116,19 +73,9 @@
 	{
 		"name": "flow-field",
 		"reference": "/backgrounds/flow-field",
-		"port": "/dev/neuform/flow-field",
+		"port": "/backgrounds/portal-field/flow-field",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"speed": 1,
-			"size": 1,
-			"length": 1,
-			"density": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -137,20 +84,9 @@
 	{
 		"name": "amber-halftone",
 		"reference": "/backgrounds/amber-halftone",
-		"port": "/dev/neuform/amber-halftone",
+		"port": "/backgrounds/predictive-arc/amber-halftone",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"speed": 1,
-			"size": 1,
-			"length": 1,
-			"density": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -159,20 +95,9 @@
 	{
 		"name": "gateway-flow",
 		"reference": "/backgrounds/gateway-flow",
-		"port": "/dev/neuform/gateway-flow",
+		"port": "/backgrounds/constellation-field/gateway-flow",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"speed": 1,
-			"size": 1,
-			"length": 1,
-			"density": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -181,20 +106,9 @@
 	{
 		"name": "interface-lines",
 		"reference": "/backgrounds/interface-lines",
-		"port": "/dev/neuform/interface-lines",
+		"port": "/backgrounds/constellation-field/interface-lines",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"speed": 1,
-			"size": 1,
-			"length": 1,
-			"density": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -203,20 +117,9 @@
 	{
 		"name": "wireframe-forms",
 		"reference": "/ui-elements/wireframe-forms",
-		"port": "/dev/neuform/wireframe-forms",
+		"port": "/ui-elements/wireframe-forms",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"speed": 3,
-			"size": 1,
-			"length": 1,
-			"density": 1,
-			"opacity": 0.35,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -226,20 +129,9 @@
 	{
 		"name": "defense-lines",
 		"reference": "/backgrounds/defense-lines",
-		"port": "/dev/neuform/defense-lines",
+		"port": "/backgrounds/constellation-field/defense-lines",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"speed": 1,
-			"size": 1,
-			"length": 1,
-			"density": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -248,20 +140,9 @@
 	{
 		"name": "topo-field",
 		"reference": "/backgrounds/topo-field",
-		"port": "/dev/neuform/topo-field",
+		"port": "/backgrounds/constellation-field/topo-field",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"speed": 1,
-			"size": 1,
-			"length": 1,
-			"density": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -270,18 +151,9 @@
 	{
 		"name": "diagnostics-panel",
 		"reference": "/ui-elements/diagnostics-panel",
-		"port": "/dev/neuform/diagnostics-panel",
+		"port": "/ui-elements/diagnostics-panel",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"speed": 1,
-			"size": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -290,14 +162,9 @@
 	{
 		"name": "nebula",
 		"reference": "/three-js/nebula",
-		"port": "/dev/neuform/nebula",
+		"port": "/three-js/structure-flow/nebula",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -306,14 +173,9 @@
 	{
 		"name": "fluid-field",
 		"reference": "/three-js/fluid-field",
-		"port": "/dev/neuform/fluid-field",
+		"port": "/three-js/structure-flow/fluid-field",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -322,14 +184,9 @@
 	{
 		"name": "halftone-flow",
 		"reference": "/backgrounds/halftone-flow",
-		"port": "/dev/neuform/halftone-flow",
+		"port": "/backgrounds/predictive-arc/halftone-flow",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -338,14 +195,9 @@
 	{
 		"name": "ember-storm",
 		"reference": "/three-js/ember-storm",
-		"port": "/dev/neuform/ember-storm",
+		"port": "/three-js/structure-flow/ember-storm",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -354,14 +206,9 @@
 	{
 		"name": "engraved-certificate",
 		"reference": "/ui-elements/engraved-certificate",
-		"port": "/dev/neuform/engraved-certificate",
+		"port": "/ui-elements/engraved-certificate",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -370,14 +217,9 @@
 	{
 		"name": "expanse-field",
 		"reference": "/three-js/expanse-field",
-		"port": "/dev/neuform/expanse-field",
+		"port": "/three-js/structure-flow/expanse-field",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -386,14 +228,9 @@
 	{
 		"name": "logic-core",
 		"reference": "/three-js/logic-core",
-		"port": "/dev/neuform/logic-core",
+		"port": "/three-js/structure-flow/logic-core",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -402,15 +239,9 @@
 	{
 		"name": "ignition-button",
 		"reference": "/buttons/ignition-button",
-		"port": "/dev/neuform/ignition-button",
+		"port": "/buttons/star-portal/ignition-button",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -419,15 +250,9 @@
 	{
 		"name": "induction-button",
 		"reference": "/buttons/induction-button",
-		"port": "/dev/neuform/induction-button",
+		"port": "/buttons/star-portal/induction-button",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -436,15 +261,9 @@
 	{
 		"name": "plasma-button",
 		"reference": "/buttons/plasma-button",
-		"port": "/dev/neuform/plasma-button",
+		"port": "/buttons/star-portal/plasma-button",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -453,15 +272,9 @@
 	{
 		"name": "tactile-button",
 		"reference": "/buttons/tactile-button",
-		"port": "/dev/neuform/tactile-button",
+		"port": "/buttons/star-portal/tactile-button",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -470,15 +283,9 @@
 	{
 		"name": "thinking-button",
 		"reference": "/buttons/thinking-button",
-		"port": "/dev/neuform/thinking-button",
+		"port": "/buttons/star-portal/thinking-button",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -487,15 +294,9 @@
 	{
 		"name": "sliding-text-cta",
 		"reference": "/buttons/sliding-text-cta",
-		"port": "/dev/neuform/sliding-text-cta",
+		"port": "/buttons/rectangle-buttons/sliding-text-cta",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -504,15 +305,9 @@
 	{
 		"name": "floating-dots-cta",
 		"reference": "/buttons/floating-dots-cta",
-		"port": "/dev/neuform/floating-dots-cta",
+		"port": "/buttons/rectangle-buttons/floating-dots-cta",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -521,15 +316,9 @@
 	{
 		"name": "launch-button",
 		"reference": "/buttons/launch-button",
-		"port": "/dev/neuform/launch-button",
+		"port": "/buttons/rectangle-buttons/launch-button",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -538,15 +327,9 @@
 	{
 		"name": "dot-border-button",
 		"reference": "/buttons/dot-border-button",
-		"port": "/dev/neuform/dot-border-button",
+		"port": "/buttons/rectangle-buttons/dot-border-button",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -555,15 +338,9 @@
 	{
 		"name": "gradient-cta",
 		"reference": "/buttons/gradient-cta",
-		"port": "/dev/neuform/gradient-cta",
+		"port": "/buttons/rectangle-buttons/gradient-cta",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -572,15 +349,9 @@
 	{
 		"name": "spinning-border-button",
 		"reference": "/buttons/spinning-border-button",
-		"port": "/dev/neuform/spinning-border-button",
+		"port": "/buttons/rectangle-buttons/spinning-border-button",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -589,15 +360,9 @@
 	{
 		"name": "glassmorphism-cta",
 		"reference": "/buttons/glassmorphism-cta",
-		"port": "/dev/neuform/glassmorphism-cta",
+		"port": "/buttons/rectangle-buttons/glassmorphism-cta",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -606,15 +371,9 @@
 	{
 		"name": "generate-button",
 		"reference": "/buttons/generate-button",
-		"port": "/dev/neuform/generate-button",
+		"port": "/buttons/rectangle-buttons/generate-button",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -623,15 +382,9 @@
 	{
 		"name": "gradient-pill-button",
 		"reference": "/buttons/gradient-pill-button",
-		"port": "/dev/neuform/gradient-pill-button",
+		"port": "/buttons/rectangle-buttons/gradient-pill-button",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -640,15 +393,9 @@
 	{
 		"name": "gradient-beam-cta",
 		"reference": "/buttons/gradient-beam-cta",
-		"port": "/dev/neuform/gradient-beam-cta",
+		"port": "/buttons/rectangle-buttons/gradient-beam-cta",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -657,15 +404,9 @@
 	{
 		"name": "threeui-intro",
 		"reference": "/text-animation/threeui-intro",
-		"port": "/dev/neuform/threeui-intro",
+		"port": "/text-animation/article-headings/threeui-intro",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -674,15 +415,9 @@
 	{
 		"name": "particle-wordmark",
 		"reference": "/text-animation/particle-wordmark",
-		"port": "/dev/neuform/particle-wordmark",
+		"port": "/text-animation/article-headings/particle-wordmark",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -691,15 +426,9 @@
 	{
 		"name": "audio-wordmark",
 		"reference": "/text-animation/audio-wordmark",
-		"port": "/dev/neuform/audio-wordmark",
+		"port": "/text-animation/article-headings/audio-wordmark",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -708,14 +437,9 @@
 	{
 		"name": "dimensional-field",
 		"reference": "/three-js/dimensional-field",
-		"port": "/dev/neuform/dimensional-field",
+		"port": "/three-js/structure-flow/dimensional-field",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -724,14 +448,9 @@
 	{
 		"name": "cloud-field",
 		"reference": "/backgrounds/cloud-field",
-		"port": "/dev/neuform/cloud-field",
+		"port": "/backgrounds/portal-field/cloud-field",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -740,14 +459,9 @@
 	{
 		"name": "data-field",
 		"reference": "/three-js/data-field",
-		"port": "/dev/neuform/data-field",
+		"port": "/three-js/structure-flow/data-field",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -756,14 +470,9 @@
 	{
 		"name": "topology-field",
 		"reference": "/three-js/topology-field",
-		"port": "/dev/neuform/topology-field",
+		"port": "/three-js/structure-flow/topology-field",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -772,14 +481,9 @@
 	{
 		"name": "void-field",
 		"reference": "/backgrounds/void-field",
-		"port": "/dev/neuform/void-field",
+		"port": "/backgrounds/predictive-arc/void-field",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -788,14 +492,9 @@
 	{
 		"name": "performance-gauges",
 		"reference": "/css/performance-gauges",
-		"port": "/dev/neuform/performance-gauges",
+		"port": "/css/performance-gauges",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -804,18 +503,9 @@
 	{
 		"name": "gallery-heading",
 		"reference": "/text-animation/gallery-heading",
-		"port": "/dev/neuform/gallery-heading",
+		"port": "/text-animation/gallery-heading",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"font": "sans",
-			"weight": "400",
-			"headlineSize": 1.15,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -824,21 +514,9 @@
 	{
 		"name": "constellation-field",
 		"reference": "/backgrounds/constellation-field",
-		"port": "/dev/iframe/constellation-field",
+		"port": "/backgrounds/constellation-field",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"speed": 1,
-			"size": 1,
-			"strokeWidth": 1,
-			"length": 1,
-			"density": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -847,15 +525,9 @@
 	{
 		"name": "star-portal",
 		"reference": "/buttons/star-portal",
-		"port": "/dev/iframe/star-portal",
+		"port": "/buttons/star-portal",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -864,14 +536,9 @@
 	{
 		"name": "woven-cloth",
 		"reference": "/three-js/woven-cloth",
-		"port": "/dev/iframe/woven-cloth",
+		"port": "/three-js/woven-cloth",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -880,15 +547,9 @@
 	{
 		"name": "woven-cloth-iridescent",
 		"reference": "/three-js/woven-cloth/iridescent",
-		"port": "/dev/iframe/woven-cloth",
+		"port": "/three-js/woven-cloth/iridescent",
 		"selector": "iframe",
 		"portSelector": ".woven-cloth-companion",
-		"props": {
-			"variant": "iridescent",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -897,15 +558,9 @@
 	{
 		"name": "woven-cloth-atelier",
 		"reference": "/three-js/woven-cloth/atelier",
-		"port": "/dev/iframe/woven-cloth",
+		"port": "/three-js/woven-cloth/atelier",
 		"selector": "iframe",
 		"portSelector": ".woven-cloth-companion",
-		"props": {
-			"variant": "atelier",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -914,15 +569,9 @@
 	{
 		"name": "woven-cloth-washi",
 		"reference": "/three-js/woven-cloth/washi",
-		"port": "/dev/iframe/woven-cloth",
+		"port": "/three-js/woven-cloth/washi",
 		"selector": "iframe",
 		"portSelector": ".woven-cloth-companion",
-		"props": {
-			"variant": "washi",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -931,14 +580,9 @@
 	{
 		"name": "brand-orbs",
 		"reference": "/ui-elements/brand-orbs",
-		"port": "/dev/iframe/brand-orbs",
+		"port": "/ui-elements/brand-orbs",
 		"selector": "iframe",
 		"portSelector": ".brand-orbs",
-		"props": {
-			"size": "medium",
-			"mode": "dark",
-			"speed": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -947,18 +591,9 @@
 	{
 		"name": "character-carousel",
 		"reference": "/ui-elements/character-carousel",
-		"port": "/dev/iframe/character-carousel",
+		"port": "/ui-elements/character-carousel",
 		"selector": "iframe",
 		"portSelector": ".character-carousel",
-		"props": {
-			"variant": "filmstrip",
-			"speed": 1,
-			"scale": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -967,17 +602,9 @@
 	{
 		"name": "character-filmstrip",
 		"reference": "/ui-elements/character-filmstrip",
-		"port": "/dev/iframe/character-filmstrip",
+		"port": "/ui-elements/character-carousel/character-filmstrip",
 		"selector": "iframe",
 		"portSelector": ".character-carousel",
-		"props": {
-			"speed": 1,
-			"scale": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -986,17 +613,9 @@
 	{
 		"name": "character-wave",
 		"reference": "/ui-elements/character-wave",
-		"port": "/dev/iframe/character-wave",
+		"port": "/ui-elements/character-carousel/character-wave",
 		"selector": "iframe",
 		"portSelector": ".character-carousel",
-		"props": {
-			"speed": 1,
-			"scale": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1005,15 +624,8 @@
 	{
 		"name": "liquid-metal-button",
 		"reference": "/buttons/liquid-metal-button",
-		"port": "/dev/iframe/liquid-metal-button",
+		"port": "/buttons/liquid-metal-button",
 		"selector": ".liquid-metal-button",
-		"props": {
-			"variant": "play",
-			"rendering": "colored",
-			"diameter": 88,
-			"strokeWidth": 3,
-			"text": "Play"
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1022,11 +634,8 @@
 	{
 		"name": "liquid-metal-button-pill",
 		"reference": "/buttons/liquid-metal-button/pill",
-		"port": "/dev/iframe/liquid-metal-button",
+		"port": "/buttons/liquid-metal-button/pill",
 		"selector": ".liquid-metal-button",
-		"props": {
-			"variant": "pill"
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1035,11 +644,8 @@
 	{
 		"name": "liquid-metal-button-circle",
 		"reference": "/buttons/liquid-metal-button/circle",
-		"port": "/dev/iframe/liquid-metal-button",
+		"port": "/buttons/liquid-metal-button/circle",
 		"selector": ".liquid-metal-button",
-		"props": {
-			"variant": "circle"
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1048,7 +654,7 @@
 	{
 		"name": "uplink-loader",
 		"reference": "/css/uplink-loader",
-		"port": "/dev/iframe/uplink-loader",
+		"port": "/css/uplink-loader",
 		"selector": ".uplink-loader",
 		"settle": 3000,
 		"frames": 120,
@@ -1058,16 +664,8 @@
 	{
 		"name": "globe-study",
 		"reference": "/text-animation/globe-study",
-		"port": "/dev/iframe/globe-study",
+		"port": "/text-animation/globe-study",
 		"selector": ".text-path-study",
-		"props": {
-			"mode": "dark",
-			"scale": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1076,16 +674,8 @@
 	{
 		"name": "outline-typeflow",
 		"reference": "/text-animation/globe-study/outline-typeflow",
-		"port": "/dev/iframe/outline-typeflow",
+		"port": "/text-animation/globe-study/outline-typeflow",
 		"selector": ".text-path-study",
-		"props": {
-			"mode": "dark",
-			"scale": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1094,16 +684,8 @@
 	{
 		"name": "morphing-glyph-cloud",
 		"reference": "/text-animation/globe-study/morphing-glyph-cloud",
-		"port": "/dev/iframe/morphing-glyph-cloud",
+		"port": "/text-animation/globe-study/morphing-glyph-cloud",
 		"selector": ".text-path-study",
-		"props": {
-			"mode": "dark",
-			"scale": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1112,16 +694,8 @@
 	{
 		"name": "cloth-study",
 		"reference": "/text-animation/globe-study/cloth-study",
-		"port": "/dev/iframe/cloth-study",
+		"port": "/text-animation/globe-study/cloth-study",
 		"selector": ".text-path-study",
-		"props": {
-			"mode": "dark",
-			"scale": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1130,16 +704,8 @@
 	{
 		"name": "ripple-study",
 		"reference": "/text-animation/globe-study/ripple-study",
-		"port": "/dev/iframe/ripple-study",
+		"port": "/text-animation/globe-study/ripple-study",
 		"selector": ".text-path-study",
-		"props": {
-			"mode": "dark",
-			"scale": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1148,16 +714,8 @@
 	{
 		"name": "ball-study",
 		"reference": "/text-animation/globe-study/ball-study",
-		"port": "/dev/iframe/ball-study",
+		"port": "/text-animation/globe-study/ball-study",
 		"selector": ".text-path-study",
-		"props": {
-			"mode": "dark",
-			"scale": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1166,31 +724,27 @@
 	{
 		"name": "japanese-tower",
 		"reference": "/three-js/japanese-tower",
-		"port": "/dev/iframe/japanese-tower",
+		"port": "/three-js/japanese-tower",
 		"selector": ".japanese-tower-landscape",
-		"props": {
-			"country": "japan"
-		},
 		"frames": 120,
 		"random": "seeded",
-		"tolerance": 0.02
+		"tolerance": 0.02,
+		"settle": 4000
 	},
 	{
 		"name": "landscape",
 		"reference": "/three-js/landscape",
-		"port": "/dev/iframe/landscape",
+		"port": "/three-js/landscape",
 		"selector": ".landscape-scene",
-		"props": {
-			"variant": "sunrise"
-		},
 		"frames": 120,
 		"random": "seeded",
-		"tolerance": 0.02
+		"tolerance": 0.02,
+		"settle": 4000
 	},
 	{
 		"name": "koi-studies",
 		"reference": "/css/koi-studies",
-		"port": "/dev/iframe/koi-studies",
+		"port": "/css/koi-studies",
 		"selector": ".threeui-background.koi-studies",
 		"frames": 120,
 		"random": "seeded",
@@ -1199,19 +753,9 @@
 	{
 		"name": "bestsellers-book-showcase",
 		"reference": "/hero/bestsellers-book-showcase",
-		"port": "/dev/iframe/bestsellers-book-showcase",
+		"port": "/hero/bestsellers-book-showcase",
 		"selector": "iframe",
 		"portSelector": ".landing-page-frame",
-		"props": {
-			"headingFont": "iowan-old-style",
-			"bodyFont": "iowan-old-style",
-			"headingWeight": "500",
-			"bodyWeight": "400",
-			"primaryColor": "#c3a47b",
-			"headingSize": 325,
-			"bodySize": 17,
-			"headingLetterSpacing": -0.085
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1220,19 +764,9 @@
 	{
 		"name": "complete-shelf-landing-page",
 		"reference": "/hero/complete-shelf-landing-page",
-		"port": "/dev/iframe/complete-shelf-landing-page",
+		"port": "/hero/complete-shelf-landing-page",
 		"selector": "iframe",
 		"portSelector": ".landing-page-frame",
-		"props": {
-			"headingFont": "iowan-old-style",
-			"bodyFont": "inter",
-			"headingWeight": "400",
-			"bodyWeight": "400",
-			"primaryColor": "#c87046",
-			"headingSize": 60,
-			"bodySize": 12,
-			"headingLetterSpacing": -0.055
-		},
 		"settle": 5000,
 		"frames": 120,
 		"random": "seeded",
@@ -1241,19 +775,9 @@
 	{
 		"name": "kage-landing-page",
 		"reference": "/landing-pages/kage-landing-page",
-		"port": "/dev/iframe/kage-landing-page",
+		"port": "/landing-pages/kage-landing-page",
 		"selector": "iframe",
 		"portSelector": ".landing-page-frame",
-		"props": {
-			"headingFont": "onest",
-			"bodyFont": "onest",
-			"headingWeight": "400",
-			"bodyWeight": "300",
-			"primaryColor": "#e0231c",
-			"headingSize": 46,
-			"bodySize": 17,
-			"headingLetterSpacing": -0.012
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1262,19 +786,9 @@
 	{
 		"name": "meng-to-sketchbook-landing-page",
 		"reference": "/landing-pages/meng-to-sketchbook-landing-page",
-		"port": "/dev/iframe/meng-to-sketchbook-landing-page",
+		"port": "/landing-pages/meng-to-sketchbook-landing-page",
 		"selector": "iframe",
 		"portSelector": ".landing-page-frame",
-		"props": {
-			"headingFont": "instrument-serif",
-			"bodyFont": "newsreader",
-			"headingWeight": "400",
-			"bodyWeight": "400",
-			"primaryColor": "#2b2721",
-			"headingSize": 30,
-			"bodySize": 20,
-			"headingLetterSpacing": 0.01
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1283,19 +797,9 @@
 	{
 		"name": "sylva-hero",
 		"reference": "/hero/sylva",
-		"port": "/dev/iframe/sylva-hero",
+		"port": "/hero/sylva",
 		"selector": "iframe",
 		"portSelector": ".landing-page-frame",
-		"props": {
-			"headingFont": "lexend",
-			"bodyFont": "lexend",
-			"headingWeight": "300",
-			"bodyWeight": "300",
-			"primaryColor": "#ffffff",
-			"headingSize": 63,
-			"bodySize": 16.5,
-			"headingLetterSpacing": -0.006
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1304,7 +808,7 @@
 	{
 		"name": "sketchbook",
 		"reference": "/css/sketchbook",
-		"port": "/dev/iframe/sketchbook",
+		"port": "/css/sketchbook",
 		"selector": ".sketchbook",
 		"settle": 3000,
 		"frames": 120,
@@ -1314,11 +818,8 @@
 	{
 		"name": "sylva-living-world",
 		"reference": "/three-js/sylva-living-world",
-		"port": "/dev/iframe/sylva-living-world",
+		"port": "/three-js/sylva-living-world",
 		"selector": ".sylva-living-world-scene",
-		"props": {
-			"variant": "living-green"
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1327,19 +828,9 @@
 	{
 		"name": "elements",
 		"reference": "/backgrounds/elements",
-		"port": "/dev/iframe/elements",
+		"port": "/backgrounds/elements",
 		"selector": "iframe",
 		"portSelector": ".elements",
-		"props": {
-			"variant": "water",
-			"speed": 1,
-			"size": 1,
-			"particleAmount": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1,
-			"opacity": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1348,19 +839,9 @@
 	{
 		"name": "elemental-water",
 		"reference": "/backgrounds/elemental-water",
-		"port": "/dev/iframe/elemental-water",
+		"port": "/backgrounds/elements/elemental-water",
 		"selector": "iframe",
 		"portSelector": ".elements",
-		"props": {
-			"variant": "water",
-			"speed": 1,
-			"size": 1,
-			"particleAmount": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1,
-			"opacity": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1369,19 +850,9 @@
 	{
 		"name": "elemental-lightning",
 		"reference": "/backgrounds/elemental-lightning",
-		"port": "/dev/iframe/elemental-lightning",
+		"port": "/backgrounds/elements/elemental-lightning",
 		"selector": "iframe",
 		"portSelector": ".elements",
-		"props": {
-			"variant": "lightning",
-			"speed": 1,
-			"size": 1,
-			"particleAmount": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1,
-			"opacity": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1390,19 +861,9 @@
 	{
 		"name": "elemental-flame",
 		"reference": "/backgrounds/elemental-flame",
-		"port": "/dev/iframe/elemental-flame",
+		"port": "/backgrounds/elements/elemental-flame",
 		"selector": "iframe",
 		"portSelector": ".elements",
-		"props": {
-			"variant": "fire",
-			"speed": 1,
-			"size": 1,
-			"particleAmount": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1,
-			"opacity": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1411,18 +872,9 @@
 	{
 		"name": "generative-tree",
 		"reference": "/backgrounds/generative-tree",
-		"port": "/dev/iframe/generative-tree",
+		"port": "/backgrounds/elements/generative-tree",
 		"selector": "iframe",
 		"portSelector": ".generative-tree",
-		"props": {
-			"speed": 1,
-			"size": 1,
-			"particleAmount": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1,
-			"opacity": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1431,15 +883,9 @@
 	{
 		"name": "semantic-bloom",
 		"reference": "/text-animation/semantic-bloom",
-		"port": "/dev/iframe/semantic-bloom",
+		"port": "/text-animation/semantic-bloom",
 		"selector": "iframe",
 		"portSelector": ".semantic-bloom",
-		"props": {
-			"mode": "dark",
-			"text": "Codex",
-			"size": 1,
-			"opacity": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1448,7 +894,7 @@
 	{
 		"name": "ribbon-field",
 		"reference": "/backgrounds/ribbon-field",
-		"port": "/dev/canvas/ribbon-field",
+		"port": "/backgrounds/predictive-arc/ribbon-field",
 		"selector": ".threeui-background.ribbon-field",
 		"frames": 120,
 		"random": "seeded",
@@ -1457,7 +903,7 @@
 	{
 		"name": "stream-convergence",
 		"reference": "/backgrounds/stream-convergence",
-		"port": "/dev/canvas/stream-convergence",
+		"port": "/backgrounds/portal-field/stream-convergence",
 		"selector": ".threeui-background.stream-convergence",
 		"frames": 120,
 		"random": "seeded",
@@ -1466,7 +912,7 @@
 	{
 		"name": "bell-field",
 		"reference": "/backgrounds/bell-field",
-		"port": "/dev/canvas/bell-field",
+		"port": "/backgrounds/portal-field/bell-field",
 		"selector": ".threeui-background.bell-field",
 		"settle": 500,
 		"frames": 120,
@@ -1476,19 +922,9 @@
 	{
 		"name": "portal-field",
 		"reference": "/backgrounds/portal-field",
-		"port": "/dev/canvas/portal-field",
+		"port": "/backgrounds/portal-field",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"speed": 1,
-			"size": 1,
-			"length": 1,
-			"density": 1,
-			"opacity": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1497,7 +933,7 @@
 	{
 		"name": "liquid-form",
 		"reference": "/backgrounds/liquid-form",
-		"port": "/dev/canvas/liquid-form",
+		"port": "/backgrounds/liquid-form",
 		"selector": ".threeui-background.liquid-form",
 		"frames": 120,
 		"random": "seeded",
@@ -1506,7 +942,7 @@
 	{
 		"name": "crt",
 		"reference": "/backgrounds/crt",
-		"port": "/dev/canvas/crt",
+		"port": "/backgrounds/crt",
 		"selector": ".threeui-background.crt",
 		"frames": 120,
 		"random": "seeded",
@@ -1515,11 +951,8 @@
 	{
 		"name": "crt-cinematic",
 		"reference": "/backgrounds/crt/cinematic",
-		"port": "/dev/canvas/crt",
+		"port": "/backgrounds/crt/cinematic",
 		"selector": ".threeui-background.crt",
-		"props": {
-			"variant": "cinematic"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1527,11 +960,8 @@
 	{
 		"name": "crt-blue-screen",
 		"reference": "/backgrounds/crt/blue-screen",
-		"port": "/dev/canvas/crt",
+		"port": "/backgrounds/crt/blue-screen",
 		"selector": ".threeui-background.crt",
-		"props": {
-			"variant": "blue-screen"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1539,11 +969,8 @@
 	{
 		"name": "crt-nintendo",
 		"reference": "/backgrounds/crt/nintendo",
-		"port": "/dev/canvas/crt",
+		"port": "/backgrounds/crt/nintendo",
 		"selector": ".threeui-background.crt",
-		"props": {
-			"variant": "nintendo"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1551,7 +978,7 @@
 	{
 		"name": "typography-vortex",
 		"reference": "/text-animation/typography-vortex",
-		"port": "/dev/canvas/typography-vortex",
+		"port": "/text-animation/typography-vortex",
 		"selector": ".typography-vortex-component",
 		"frames": 120,
 		"random": "seeded",
@@ -1560,7 +987,7 @@
 	{
 		"name": "energy-orb",
 		"reference": "/backgrounds/energy-orb",
-		"port": "/dev/canvas/energy-orb",
+		"port": "/backgrounds/energy-orb",
 		"selector": ".threeui-background.energy-orb",
 		"frames": 120,
 		"random": "seeded",
@@ -1569,7 +996,7 @@
 	{
 		"name": "matrix-field",
 		"reference": "/backgrounds/matrix-field",
-		"port": "/dev/canvas/matrix-field",
+		"port": "/backgrounds/matrix-field",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
 		"settle": 3000,
@@ -1580,11 +1007,8 @@
 	{
 		"name": "matrix-field-atmospheric-blade",
 		"reference": "/backgrounds/matrix-field/atmospheric-blade",
-		"port": "/dev/canvas/matrix-field",
+		"port": "/backgrounds/matrix-field/atmospheric-blade",
 		"selector": ".threeui-background.laser-variant",
-		"props": {
-			"variant": "atmospheric-blade"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1592,11 +1016,8 @@
 	{
 		"name": "matrix-field-vanishing-array",
 		"reference": "/backgrounds/matrix-field/vanishing-array",
-		"port": "/dev/canvas/matrix-field",
+		"port": "/backgrounds/matrix-field/vanishing-array",
 		"selector": ".threeui-background.laser-variant",
-		"props": {
-			"variant": "vanishing-array"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1604,11 +1025,8 @@
 	{
 		"name": "matrix-field-halftone-relay",
 		"reference": "/backgrounds/matrix-field/halftone-relay",
-		"port": "/dev/canvas/matrix-field",
+		"port": "/backgrounds/matrix-field/halftone-relay",
 		"selector": ".threeui-background.laser-variant",
-		"props": {
-			"variant": "halftone-relay"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1616,7 +1034,7 @@
 	{
 		"name": "predictive-arc",
 		"reference": "/backgrounds/predictive-arc",
-		"port": "/dev/canvas/predictive-arc",
+		"port": "/backgrounds/predictive-arc",
 		"selector": ".threeui-background.predictive-arc",
 		"frames": 120,
 		"random": "seeded",
@@ -1625,11 +1043,8 @@
 	{
 		"name": "predictive-arc-data-pixel",
 		"reference": "/backgrounds/predictive-arc/data-pixel",
-		"port": "/dev/canvas/predictive-arc",
+		"port": "/backgrounds/predictive-arc/data-pixel",
 		"selector": ".threeui-background.data-pixel-arc",
-		"props": {
-			"variant": "data-pixel"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1637,17 +1052,9 @@
 	{
 		"name": "predictive-arc-signal-particles",
 		"reference": "/backgrounds/predictive-arc/signal-particles",
-		"port": "/dev/canvas/predictive-arc",
+		"port": "/backgrounds/predictive-arc/signal-particles",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"variant": "signal-particles",
-			"mode": "dark",
-			"speed": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1656,19 +1063,9 @@
 	{
 		"name": "predictive-arc-override-grid",
 		"reference": "/backgrounds/predictive-arc/override-grid",
-		"port": "/dev/canvas/predictive-arc",
+		"port": "/backgrounds/predictive-arc/override-grid",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"variant": "override-grid",
-			"size": 48,
-			"gap": 2,
-			"mode": "dark",
-			"speed": 1,
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1677,7 +1074,7 @@
 	{
 		"name": "circle-buttons",
 		"reference": "/buttons/circle-buttons",
-		"port": "/dev/dom/circle-buttons",
+		"port": "/buttons/circle-buttons",
 		"selector": ".circle-buttons[data-mode]",
 		"frames": 120,
 		"random": "seeded",
@@ -1686,11 +1083,8 @@
 	{
 		"name": "circle-buttons-plus",
 		"reference": "/buttons/circle-buttons/plus",
-		"port": "/dev/dom/circle-buttons",
+		"port": "/buttons/circle-buttons/plus",
 		"selector": ".circle-buttons[data-mode]",
-		"props": {
-			"variant": "plus"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1698,11 +1092,8 @@
 	{
 		"name": "circle-buttons-mail",
 		"reference": "/buttons/circle-buttons/mail",
-		"port": "/dev/dom/circle-buttons",
+		"port": "/buttons/circle-buttons/mail",
 		"selector": ".circle-buttons[data-mode]",
-		"props": {
-			"variant": "mail"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1710,7 +1101,7 @@
 	{
 		"name": "lumen-cta",
 		"reference": "/buttons/rectangle-buttons/lumen-cta",
-		"port": "/dev/dom/lumen-cta",
+		"port": "/buttons/rectangle-buttons/lumen-cta",
 		"selector": ".lumen-cta",
 		"frames": 120,
 		"random": "seeded",
@@ -1719,16 +1110,9 @@
 	{
 		"name": "article-headings",
 		"reference": "/text-animation/article-headings",
-		"port": "/dev/dom/article-headings",
+		"port": "/text-animation/article-headings",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
-		"props": {
-			"variant": "threeui-intro",
-			"mode": "dark",
-			"hue": 0,
-			"saturation": 1,
-			"brightness": 1
-		},
 		"settle": 3000,
 		"frames": 120,
 		"random": "seeded",
@@ -1737,7 +1121,7 @@
 	{
 		"name": "rectangle-buttons",
 		"reference": "/buttons/rectangle-buttons",
-		"port": "/dev/dom/rectangle-buttons",
+		"port": "/buttons/rectangle-buttons",
 		"selector": ".section-element--glass-button",
 		"frames": 120,
 		"random": "seeded",
@@ -1746,11 +1130,8 @@
 	{
 		"name": "rectangle-buttons-trochil-signal",
 		"reference": "/buttons/rectangle-buttons/trochil-signal",
-		"port": "/dev/dom/rectangle-buttons",
+		"port": "/buttons/rectangle-buttons/trochil-signal",
 		"selector": ".threeui-page-button-stage",
-		"props": {
-			"variant": "trochil-signal"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1758,11 +1139,8 @@
 	{
 		"name": "rectangle-buttons-attune-thermal",
 		"reference": "/buttons/rectangle-buttons/attune-thermal",
-		"port": "/dev/dom/rectangle-buttons",
+		"port": "/buttons/rectangle-buttons/attune-thermal",
 		"selector": ".threeui-page-button-stage",
-		"props": {
-			"variant": "attune-thermal"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1770,11 +1148,8 @@
 	{
 		"name": "rectangle-buttons-tideform-outline",
 		"reference": "/buttons/rectangle-buttons/tideform-outline",
-		"port": "/dev/dom/rectangle-buttons",
+		"port": "/buttons/rectangle-buttons/tideform-outline",
 		"selector": ".threeui-page-button-stage",
-		"props": {
-			"variant": "tideform-outline"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1782,11 +1157,8 @@
 	{
 		"name": "rectangle-buttons-understory-arrow-pill",
 		"reference": "/buttons/rectangle-buttons/understory-arrow-pill",
-		"port": "/dev/dom/rectangle-buttons",
+		"port": "/buttons/rectangle-buttons/understory-arrow-pill",
 		"selector": ".threeui-page-button-stage",
-		"props": {
-			"variant": "understory-arrow-pill"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1794,11 +1166,8 @@
 	{
 		"name": "rectangle-buttons-meridian-keycap-primary",
 		"reference": "/buttons/rectangle-buttons/meridian-keycap-primary",
-		"port": "/dev/dom/rectangle-buttons",
+		"port": "/buttons/rectangle-buttons/meridian-keycap-primary",
 		"selector": ".threeui-page-button-stage",
-		"props": {
-			"variant": "meridian-keycap-primary"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1806,11 +1175,8 @@
 	{
 		"name": "rectangle-buttons-meridian-keycap-secondary",
 		"reference": "/buttons/rectangle-buttons/meridian-keycap-secondary",
-		"port": "/dev/dom/rectangle-buttons",
+		"port": "/buttons/rectangle-buttons/meridian-keycap-secondary",
 		"selector": ".threeui-page-button-stage",
-		"props": {
-			"variant": "meridian-keycap-secondary"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1818,11 +1184,8 @@
 	{
 		"name": "rectangle-buttons-halvorsen-arrow-pill",
 		"reference": "/buttons/rectangle-buttons/halvorsen-arrow-pill",
-		"port": "/dev/dom/rectangle-buttons",
+		"port": "/buttons/rectangle-buttons/halvorsen-arrow-pill",
 		"selector": ".threeui-page-button-stage",
-		"props": {
-			"variant": "halvorsen-arrow-pill"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1830,11 +1193,8 @@
 	{
 		"name": "rectangle-buttons-aster-glass-access",
 		"reference": "/buttons/rectangle-buttons/aster-glass-access",
-		"port": "/dev/dom/rectangle-buttons",
+		"port": "/buttons/rectangle-buttons/aster-glass-access",
 		"selector": ".threeui-page-button-stage",
-		"props": {
-			"variant": "aster-glass-access"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1842,11 +1202,8 @@
 	{
 		"name": "rectangle-buttons-aster-glass-arrow",
 		"reference": "/buttons/rectangle-buttons/aster-glass-arrow",
-		"port": "/dev/dom/rectangle-buttons",
+		"port": "/buttons/rectangle-buttons/aster-glass-arrow",
 		"selector": ".threeui-page-button-stage",
-		"props": {
-			"variant": "aster-glass-arrow"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1854,11 +1211,8 @@
 	{
 		"name": "rectangle-buttons-lumen-cta-ghost",
 		"reference": "/buttons/rectangle-buttons/lumen-cta-ghost",
-		"port": "/dev/dom/rectangle-buttons",
+		"port": "/buttons/rectangle-buttons/lumen-cta-ghost",
 		"selector": ".lumen-cta",
-		"props": {
-			"variant": "lumen-cta-ghost"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1866,7 +1220,7 @@
 	{
 		"name": "dot-matrix",
 		"reference": "/three-js/dot-matrix",
-		"port": "/dev/three/dot-matrix",
+		"port": "/three-js/structure-flow/dot-matrix",
 		"selector": ".threeui-background.dot-matrix",
 		"frames": 120,
 		"random": 0.37,
@@ -1875,7 +1229,7 @@
 	{
 		"name": "emerald-horizon",
 		"reference": "/three-js/emerald-horizon",
-		"port": "/dev/three/emerald-horizon",
+		"port": "/three-js/structure-flow/emerald-horizon",
 		"selector": ".threeui-background.emerald-horizon",
 		"frames": 120,
 		"random": 0.37,
@@ -1884,7 +1238,7 @@
 	{
 		"name": "structure-flow",
 		"reference": "/three-js/structure-flow",
-		"port": "/dev/three/structure-flow",
+		"port": "/three-js/structure-flow",
 		"selector": ".threeui-background.structure-flow",
 		"frames": 120,
 		"random": "seeded",
@@ -1894,7 +1248,7 @@
 	{
 		"name": "warp-field",
 		"reference": "/three-js/warp-field",
-		"port": "/dev/three/warp-field",
+		"port": "/three-js/warp-field",
 		"selector": ".threeui-background.warp-field",
 		"frames": 120,
 		"random": 0.37,
@@ -1903,43 +1257,34 @@
 	{
 		"name": "warp-field-letters",
 		"reference": "/three-js/warp-field/letters",
-		"port": "/dev/three/warp-field",
+		"port": "/three-js/warp-field/letters",
 		"selector": ".threeui-background.warp-field",
 		"frames": 120,
 		"random": 0.37,
-		"tolerance": 0.0001,
-		"props": {
-			"variant": "letters"
-		}
+		"tolerance": 0.0001
 	},
 	{
 		"name": "warp-field-keycaps",
 		"reference": "/three-js/warp-field/keycaps",
-		"port": "/dev/three/warp-field",
+		"port": "/three-js/warp-field/keycaps",
 		"selector": ".threeui-background.warp-field",
 		"frames": 153,
 		"random": 0.37,
-		"tolerance": 0.0001,
-		"props": {
-			"variant": "keycaps"
-		}
+		"tolerance": 0.0001
 	},
 	{
 		"name": "warp-field-hyperspace",
 		"reference": "/three-js/warp-field/hyperspace",
-		"port": "/dev/three/warp-field",
+		"port": "/three-js/warp-field/hyperspace",
 		"selector": ".threeui-background.warp-field",
 		"frames": 120,
 		"random": 0.37,
-		"tolerance": 0.0001,
-		"props": {
-			"variant": "hyperspace"
-		}
+		"tolerance": 0.0001
 	},
 	{
 		"name": "gallery",
 		"reference": "/ui-elements/gallery",
-		"port": "/dev/three/gallery",
+		"port": "/ui-elements/gallery",
 		"selector": ".threeui-background.gallery",
 		"frames": 120,
 		"random": 0.37,
@@ -1948,7 +1293,7 @@
 	{
 		"name": "skeuomorphic-toggle-modern",
 		"reference": "/ui-elements/skeuomorphic-toggle/modern",
-		"port": "/dev/three/modern-toggle",
+		"port": "/ui-elements/skeuomorphic-toggle/modern",
 		"selector": ".modern-toggle",
 		"frames": 120,
 		"random": "seeded",
@@ -1957,7 +1302,7 @@
 	{
 		"name": "skeuomorphic-toggle-shader",
 		"reference": "/ui-elements/skeuomorphic-toggle/shader",
-		"port": "/dev/three/shader-toggle",
+		"port": "/ui-elements/skeuomorphic-toggle/shader",
 		"selector": ".shader-toggle",
 		"frames": 120,
 		"random": "seeded",
@@ -1966,7 +1311,7 @@
 	{
 		"name": "skeuomorphic-toggle-glass",
 		"reference": "/ui-elements/skeuomorphic-toggle/glass",
-		"port": "/dev/three/glass-toggle",
+		"port": "/ui-elements/skeuomorphic-toggle/glass",
 		"selector": ".glass-toggle",
 		"frames": 2,
 		"random": 0.37,
@@ -1975,7 +1320,7 @@
 	{
 		"name": "animated-top-dock",
 		"reference": "/css/animated-top-dock",
-		"port": "/dev/three/animated-top-dock",
+		"port": "/css/animated-top-dock",
 		"selector": ".animated-top-dock-component",
 		"frames": 120,
 		"random": "seeded",
@@ -1984,11 +1329,8 @@
 	{
 		"name": "animated-top-dock-modern",
 		"reference": "/css/animated-top-dock/modern",
-		"port": "/dev/three/animated-top-dock",
+		"port": "/css/animated-top-dock/modern",
 		"selector": ".animated-top-dock-component",
-		"props": {
-			"variant": "modern"
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -1996,18 +1338,8 @@
 	{
 		"name": "animated-top-dock-retro",
 		"reference": "/css/animated-top-dock/retro",
-		"port": "/dev/three/animated-top-dock",
+		"port": "/css/animated-top-dock/retro",
 		"selector": ".animated-top-dock-component",
-		"props": {
-			"variant": "retro",
-			"pixelSize": 4,
-			"levels": 7,
-			"noise": 1,
-			"scanlines": 0.32,
-			"speed": 1,
-			"proximity": 132,
-			"widthGrowth": 54
-		},
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02
@@ -2015,20 +1347,8 @@
 	{
 		"name": "animated-top-dock-glass",
 		"reference": "/css/animated-top-dock/glass",
-		"port": "/dev/three/animated-top-dock",
+		"port": "/css/animated-top-dock/glass",
 		"selector": ".animated-top-dock-component",
-		"props": {
-			"variant": "glass",
-			"particles": 22,
-			"thickness": 0.115,
-			"dispersion": 0.05,
-			"specular": 0.85,
-			"rim": 0.5,
-			"drift": 1,
-			"proximity": 44,
-			"heightGrowth": 20,
-			"drop": 11
-		},
 		"frames": 120,
 		"random": 0.37,
 		"tolerance": 0.05
@@ -2036,7 +1356,7 @@
 	{
 		"name": "skeuomorphic-toggle",
 		"reference": "/ui-elements/skeuomorphic-toggle",
-		"port": "/dev/three/skeuomorphic-toggle",
+		"port": "/ui-elements/skeuomorphic-toggle",
 		"selector": "iframe",
 		"portSelector": ".neuform-frame",
 		"settle": 3000,
@@ -2047,7 +1367,7 @@
 	{
 		"name": "bookshelf",
 		"reference": "/three-js/bookshelf",
-		"port": "/dev/three/bookshelf",
+		"port": "/three-js/bookshelf",
 		"selector": ".bookshelf",
 		"frames": 120,
 		"random": "seeded",
@@ -2059,11 +1379,554 @@
 	{
 		"name": "temple-night",
 		"reference": "/three-js/temple-night",
-		"port": "/dev/three/temple-night",
+		"port": "/three-js/temple-night",
 		"selector": ".temple-night-scene",
 		"frames": 120,
 		"random": 0.37,
 		"tolerance": 0.02,
 		"timeout": 600000
+	},
+	{
+		"name": "gallery-heading-falling-diagonal",
+		"reference": "/text-animation/gallery-heading/falling-diagonal",
+		"port": "/text-animation/gallery-heading/falling-diagonal",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "gallery-heading-horizontal-sweep",
+		"reference": "/text-animation/gallery-heading/horizontal-sweep",
+		"port": "/text-animation/gallery-heading/horizontal-sweep",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "gallery-heading-vertical-loop",
+		"reference": "/text-animation/gallery-heading/vertical-loop",
+		"port": "/text-animation/gallery-heading/vertical-loop",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "landscape-noon",
+		"reference": "/three-js/landscape/noon",
+		"port": "/three-js/landscape/noon",
+		"selector": ".landscape-scene",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"settle": 4000
+	},
+	{
+		"name": "landscape-sunset",
+		"reference": "/three-js/landscape/sunset",
+		"port": "/three-js/landscape/sunset",
+		"selector": ".landscape-scene",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"settle": 4000
+	},
+	{
+		"name": "landscape-night",
+		"reference": "/three-js/landscape/night",
+		"port": "/three-js/landscape/night",
+		"selector": ".landscape-scene",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"settle": 4000
+	},
+	{
+		"name": "landscape-rain",
+		"reference": "/three-js/landscape/rain",
+		"port": "/three-js/landscape/rain",
+		"selector": ".landscape-scene",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"settle": 4000
+	},
+	{
+		"name": "landscape-storm",
+		"reference": "/three-js/landscape/storm",
+		"port": "/three-js/landscape/storm",
+		"selector": ".landscape-scene",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"settle": 4000
+	},
+	{
+		"name": "landscape-snow",
+		"reference": "/three-js/landscape/snow",
+		"port": "/three-js/landscape/snow",
+		"selector": ".landscape-scene",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"settle": 4000
+	},
+	{
+		"name": "japanese-tower-china",
+		"reference": "/three-js/japanese-tower/china",
+		"port": "/three-js/japanese-tower/china",
+		"selector": ".japanese-tower-landscape",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"settle": 4000
+	},
+	{
+		"name": "japanese-tower-vietnam",
+		"reference": "/three-js/japanese-tower/vietnam",
+		"port": "/three-js/japanese-tower/vietnam",
+		"selector": ".japanese-tower-landscape",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"settle": 4000
+	},
+	{
+		"name": "japanese-tower-thailand",
+		"reference": "/three-js/japanese-tower/thailand",
+		"port": "/three-js/japanese-tower/thailand",
+		"selector": ".japanese-tower-landscape",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"settle": 4000
+	},
+	{
+		"name": "japanese-tower-cambodia",
+		"reference": "/three-js/japanese-tower/cambodia",
+		"port": "/three-js/japanese-tower/cambodia",
+		"selector": ".japanese-tower-landscape",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"settle": 4000
+	},
+	{
+		"name": "japanese-tower-turkey",
+		"reference": "/three-js/japanese-tower/turkey",
+		"port": "/three-js/japanese-tower/turkey",
+		"selector": ".japanese-tower-landscape",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"settle": 4000
+	},
+	{
+		"name": "performance-gauges-speedometer",
+		"reference": "/css/performance-gauges/speedometer",
+		"port": "/css/performance-gauges/speedometer",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "performance-gauges-boost",
+		"reference": "/css/performance-gauges/boost",
+		"port": "/css/performance-gauges/boost",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "performance-gauges-power",
+		"reference": "/css/performance-gauges/power",
+		"port": "/css/performance-gauges/power",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "diagnostics-panel-nodes",
+		"reference": "/ui-elements/diagnostics-panel/nodes",
+		"port": "/ui-elements/diagnostics-panel/nodes",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "diagnostics-panel-flow",
+		"reference": "/ui-elements/diagnostics-panel/flow",
+		"port": "/ui-elements/diagnostics-panel/flow",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "wireframe-forms-cylinders",
+		"reference": "/ui-elements/wireframe-forms/cylinders",
+		"port": "/ui-elements/wireframe-forms/cylinders",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"knownDifference": "React loses its first controls message (plan 3a, decision 4)"
+	},
+	{
+		"name": "wireframe-forms-sphere",
+		"reference": "/ui-elements/wireframe-forms/sphere",
+		"port": "/ui-elements/wireframe-forms/sphere",
+		"selector": "iframe",
+		"portSelector": ".neuform-frame",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"knownDifference": "React loses its first controls message (plan 3a, decision 4)"
+	},
+	{
+		"name": "brand-orbs-openai",
+		"reference": "/ui-elements/brand-orbs/openai",
+		"port": "/ui-elements/brand-orbs/openai",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-codex",
+		"reference": "/ui-elements/brand-orbs/codex",
+		"port": "/ui-elements/brand-orbs/codex",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-cursor",
+		"reference": "/ui-elements/brand-orbs/cursor",
+		"port": "/ui-elements/brand-orbs/cursor",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-gemini",
+		"reference": "/ui-elements/brand-orbs/gemini",
+		"port": "/ui-elements/brand-orbs/gemini",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-figma",
+		"reference": "/ui-elements/brand-orbs/figma",
+		"port": "/ui-elements/brand-orbs/figma",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-framer",
+		"reference": "/ui-elements/brand-orbs/framer",
+		"port": "/ui-elements/brand-orbs/framer",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-react",
+		"reference": "/ui-elements/brand-orbs/react",
+		"port": "/ui-elements/brand-orbs/react",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-swift",
+		"reference": "/ui-elements/brand-orbs/swift",
+		"port": "/ui-elements/brand-orbs/swift",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-designcode",
+		"reference": "/ui-elements/brand-orbs/designcode",
+		"port": "/ui-elements/brand-orbs/designcode",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-aura",
+		"reference": "/ui-elements/brand-orbs/aura",
+		"port": "/ui-elements/brand-orbs/aura",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-dreamcut",
+		"reference": "/ui-elements/brand-orbs/dreamcut",
+		"port": "/ui-elements/brand-orbs/dreamcut",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-ui",
+		"reference": "/ui-elements/brand-orbs/ui",
+		"port": "/ui-elements/brand-orbs/ui",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-ux",
+		"reference": "/ui-elements/brand-orbs/ux",
+		"port": "/ui-elements/brand-orbs/ux",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-css",
+		"reference": "/ui-elements/brand-orbs/css",
+		"port": "/ui-elements/brand-orbs/css",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-ios",
+		"reference": "/ui-elements/brand-orbs/ios",
+		"port": "/ui-elements/brand-orbs/ios",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-neuform",
+		"reference": "/ui-elements/brand-orbs/neuform",
+		"port": "/ui-elements/brand-orbs/neuform",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-github",
+		"reference": "/ui-elements/brand-orbs/github",
+		"port": "/ui-elements/brand-orbs/github",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-x",
+		"reference": "/ui-elements/brand-orbs/x",
+		"port": "/ui-elements/brand-orbs/x",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-instagram",
+		"reference": "/ui-elements/brand-orbs/instagram",
+		"port": "/ui-elements/brand-orbs/instagram",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-threads",
+		"reference": "/ui-elements/brand-orbs/threads",
+		"port": "/ui-elements/brand-orbs/threads",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-linkedin",
+		"reference": "/ui-elements/brand-orbs/linkedin",
+		"port": "/ui-elements/brand-orbs/linkedin",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "brand-orbs-email",
+		"reference": "/ui-elements/brand-orbs/email",
+		"port": "/ui-elements/brand-orbs/email",
+		"selector": "iframe",
+		"portSelector": ".brand-orbs",
+		"settle": 3000,
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02
+	},
+	{
+		"name": "predictive-arc-action",
+		"reference": "/backgrounds/predictive-arc",
+		"port": "/backgrounds/predictive-arc",
+		"selector": ".threeui-background.predictive-arc",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"actions": [
+			{
+				"pointer": [
+					0.25,
+					0.3
+				]
+			}
+		]
+	},
+	{
+		"name": "liquid-form-action",
+		"reference": "/backgrounds/liquid-form",
+		"port": "/backgrounds/liquid-form",
+		"selector": ".threeui-background.liquid-form",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"actions": [
+			{
+				"pointer": [
+					0.7,
+					0.35
+				]
+			}
+		]
+	},
+	{
+		"name": "crt-action",
+		"reference": "/backgrounds/crt",
+		"port": "/backgrounds/crt",
+		"selector": ".threeui-background.crt",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"actions": [
+			{
+				"control": "Hue",
+				"key": "End"
+			}
+		]
+	},
+	{
+		"name": "warp-field-action",
+		"reference": "/three-js/warp-field",
+		"port": "/three-js/warp-field",
+		"selector": ".threeui-background.warp-field",
+		"frames": 120,
+		"random": 0.37,
+		"tolerance": 0.0001,
+		"actions": [
+			{
+				"control": "Speed",
+				"key": "End"
+			}
+		]
+	},
+	{
+		"name": "circle-buttons-action",
+		"reference": "/buttons/circle-buttons",
+		"port": "/buttons/circle-buttons",
+		"selector": ".circle-buttons[data-mode]",
+		"frames": 120,
+		"random": "seeded",
+		"tolerance": 0.02,
+		"actions": [
+			{
+				"control": "Hue",
+				"key": "End"
+			}
+		]
 	}
 ]

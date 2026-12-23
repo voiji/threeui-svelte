@@ -40,7 +40,10 @@ async function start(name, url, port, cwd) {
 		cwd,
 		stdio: 'ignore'
 	});
-	for (let attempt = 0; attempt < 60; attempt += 1) {
+	// A server that stops at once, for example on a config error, never answers. Do not wait for it.
+	let exited = false;
+	child.once('exit', () => (exited = true));
+	for (let attempt = 0; attempt < 60 && !exited; attempt += 1) {
 		if (await reachable(url)) return child;
 		await new Promise((done) => setTimeout(done, 500));
 	}

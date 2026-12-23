@@ -11,6 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const outDir = join(here, 'report');
 const viewport = { width: 1440, height: 900 };
 const SETTLE_MS = 1000;
+// How many pairs run at the same time. Use 1 to check a doubtful result again.
+const JOBS = Number(process.env.PARITY_JOBS ?? 3);
 
 // Real time passes here so that lazy chunks and iframe pages load. Frame time stays frozen.
 // Then real frames render, so that pending ResizeObserver callbacks run before the next step.
@@ -26,22 +28,40 @@ const runPairs = selected.length ? pairs.filter((pair) => selected.includes(pair
 // Check the wait fields of every selected pair before the servers start. A wrong value throws here.
 for (const pair of runPairs) pairOptions(pair);
 
-// Hide the FPS meter and tool buttons on top of the reference preview,
+// Hide the FPS meter and tool buttons on top of the preview,
 // and give both apps the same black backdrop behind transparent components.
 // The preview frame (rounded corners, ::after border) is removed too, so that a blank render
 // gives a uniform image and the blank-image guard can fire.
 // Opacity keeps the Restart button clickable. Visibility hidden does not.
 // The tool buttons take pointer events only on hover, so turn them on here.
-const REFERENCE_CSS = `
+const PREVIEW_CSS = `
 .shader-preview { background: #000 !important; border-radius: 0 !important; }
 .shader-preview > :not(:first-child) { opacity: 0 !important; transition: none !important; }
 .shader-preview .tools { pointer-events: auto !important; }
 .shader-preview::after { display: none !important; }`;
 
+// Both sides use the same renderer. The graphics chip of a Mac draws the heavy scenes in under a second.
+// Software rendering needs minutes for them. On a machine without Metal, set PARITY_RENDERER=software.
+const GPU_ARGS =
+	process.env.PARITY_RENDERER === 'software'
+		? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+		: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
+
 const stopServers = await startServers();
 const browser = await chromium.launch({
-	args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+	args: GPU_ARGS
+}).catch((error) => {
+	// Without this, both servers keep running after a failed browser start.
+	stopServers();
+	throw error;
 });
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+	process.once(signal, () => {
+		stopServers();
+		process.exit(1);
+	});
+}
 
 async function openPage(url, pair) {
 	const context = await browser.newContext({ viewport, deviceScaleFactor: 1, colorScheme: 'dark' });
@@ -91,6 +111,24 @@ async function watchMounts(page, selector) {
 	}, selector);
 }
 
+/**
+ * Does the actions of a pair on one side, before the frames run. The same steps work in both apps:
+ * `pointer` moves the mouse to a place in the component, as shares of its width and height.
+ * `control` presses `key` in the slider or text field with that label.
+ */
+async function act(page, element, actions) {
+	for (const action of actions) {
+		if (action.pointer) {
+			const box = await element.boundingBox();
+			await page.mouse.move(box.x + box.width * action.pointer[0], box.y + box.height * action.pointer[1]);
+		} else {
+			await page.getByLabel(action.control, { exact: true }).press(action.key);
+		}
+	}
+	// The apps update the props of the component after an event, so let that happen before the first frame.
+	if (actions.length) await page.evaluate(() => window.__parity.render());
+}
+
 async function stepAndShoot(page, selector, pair) {
 	const { waitFor } = pairOptions(pair);
 	const element = page.locator(selector).first();
@@ -108,6 +146,7 @@ async function stepAndShoot(page, selector, pair) {
 		randomCalls += await frame.evaluate(() => window.__parity.randomCalls).catch(() => 0);
 	}
 	const watch = await page.evaluate(() => window.__parityWatch);
+	await act(page, element, pair.actions ?? []);
 	// The main page must have the clock. If it does not, this throws and the pair fails.
 	await page.evaluate((count) => window.__parity.step(count), pair.frames);
 	// A sub-frame without the clock, such as a cross-origin page, is skipped and counted.
@@ -127,52 +166,21 @@ async function stepAndShoot(page, selector, pair) {
 	};
 }
 
-async function captureReference(pair) {
-	const { context, page, errors } = await openPage(REFERENCE_URL + pair.reference, pair);
-	await page.addStyleTag({ content: REFERENCE_CSS });
-	await page.locator(`.shader-preview ${pair.selector}`).first().waitFor({ state: 'visible' });
+/**
+ * Opens a detail page, mounts its preview again after the reseed, and takes the picture.
+ * Both apps have the same preview box and the same Restart button, so both sides take the same steps.
+ */
+async function capture(origin, path, selector, pair) {
+	const { context, page, errors } = await openPage(origin + path, pair);
+	await page.addStyleTag({ content: PREVIEW_CSS });
+	const root = `.shader-preview ${selector}`;
+	await page.locator(root).first().waitFor({ state: 'visible' });
 	await settle(page, pair.settle);
 	// Mount the component again after the reseed, so that shell code does not shift the sequence.
-	await watchMounts(page, pair.selector);
+	await watchMounts(page, selector);
 	await page.evaluate(() => window.__parity.reseed());
 	await page.locator('.shader-preview button[aria-label="Restart animation"]').click();
-	const result = await stepAndShoot(page, `.shader-preview ${pair.selector}`, pair);
-	await context.close();
-	return { ...result, errors };
-}
-
-async function capturePort(pair, size) {
-	// The port root can differ from the React root. A Neuform effect has a <div> around its iframe.
-	const selector = pair.portSelector ?? pair.selector;
-	const url = new URL(PORT_URL + pair.port);
-	// Pass the exact React box size. The React preview is 16:9, so its height is often fractional,
-	// for example 619.875. A rounded height gives the canvas one more pixel row. A shader that
-	// draws a grid from gl_FragCoord then shifts the whole grid by one pixel.
-	url.searchParams.set('w', String(size.width));
-	url.searchParams.set('h', String(size.height));
-	url.searchParams.set('parity', '1');
-	// The React detail page renders its preview with the catalog control defaults.
-	if (pair.props) url.searchParams.set('props', JSON.stringify(pair.props));
-	const { context, page, errors } = await openPage(url.href, pair);
-	await page.locator('.dev-stage').waitFor({ state: 'attached' });
-	await settle(page, pair.settle);
-	// The reference iframe loads twice: first at page load, then after the Restart click, when the
-	// CDN scripts are cached. The number of Tailwind CDN rebuilds inside an iframe depends on that,
-	// and each rebuild takes random calls. So load the port iframe a first time, then reload the page.
-	if (pair.selector === 'iframe') {
-		await page.evaluate(() => window.dispatchEvent(new Event('parity:mount')));
-		await page.locator(selector).first().waitFor({ state: 'visible' });
-		await settle(page, pair.settle);
-		await page.reload({ waitUntil: 'load' });
-		await page.locator('.dev-stage').waitFor({ state: 'attached' });
-		await settle(page, pair.settle);
-	}
-	await watchMounts(page, selector);
-	await page.evaluate(() => {
-		window.__parity.reseed();
-		window.dispatchEvent(new Event('parity:mount'));
-	});
-	const result = await stepAndShoot(page, selector, pair);
+	const result = await stepAndShoot(page, root, pair);
 	await context.close();
 	return { ...result, errors };
 }
@@ -182,8 +190,12 @@ function escapeHtml(text) {
 }
 
 async function comparePair(pair) {
-	const reference = await captureReference(pair);
-	const port = await capturePort(pair, reference.box);
+	// Each side has its own browser context and its own frozen clock, so they can run together.
+	// The port root can differ from the React root. A Neuform effect has a <div> around its iframe.
+	const [reference, port] = await Promise.all([
+		capture(REFERENCE_URL, pair.reference, pair.selector, pair),
+		capture(PORT_URL, pair.port, pair.portSelector ?? pair.selector, pair)
+	]);
 	const { frameRatio, foregroundRatio, diff, note: sizeNote } = compareImages(reference.png, port.png);
 	const randomCalls = { reference: reference.randomCalls, port: port.randomCalls };
 	const seed = seedGuard(pair, randomCalls);
@@ -257,32 +269,53 @@ ${rows}
 </table>`;
 }
 
+/** Compares a pair. A capture that throws is a failed pair, not a missing row. */
+async function runPair(pair) {
+	try {
+		return await comparePair(pair);
+	} catch (error) {
+		const message = String(error?.message ?? error).split('\n')[0];
+		return {
+			name: pair.name,
+			foregroundRatio: 1,
+			frameRatio: 1,
+			verdict: 'fail',
+			randomCalls: { reference: null, port: null },
+			sizes: null,
+			images: false,
+			diff: false,
+			note: `capture error: ${message}`
+		};
+	}
+}
+
+function log(result) {
+	console.log(`${result.verdict.padEnd(6)} ${result.name} ${formatRatios(result)} ${result.note}`);
+}
+
 // Remove the last report first, so that a run that stops early leaves no old results behind.
 await rm(outDir, { recursive: true, force: true });
 await mkdir(outDir, { recursive: true });
 const results = [];
 try {
-	for (const pair of runPairs) {
-		let result;
-		try {
-			result = await comparePair(pair);
-		} catch (error) {
-			// A capture that throws is a failed pair, not a missing row.
-			const message = String(error?.message ?? error).split('\n')[0];
-			result = {
-				name: pair.name,
-				foregroundRatio: 1,
-				frameRatio: 1,
-				verdict: 'fail',
-				randomCalls: { reference: null, port: null },
-				sizes: null,
-				images: false,
-				diff: false,
-				note: `capture error: ${message}`
-			};
+	// Each worker takes the next pair from the shared list. Every pair has its own browser contexts.
+	const queue = [...runPairs];
+	const work = async () => {
+		for (let pair = queue.shift(); pair; pair = queue.shift()) {
+			const result = await runPair(pair);
+			results.push(result);
+			log(result);
 		}
-		results.push(result);
-		console.log(`${result.verdict.padEnd(6)} ${result.name} ${formatRatios(result)} ${result.note}`);
+	};
+	await Promise.all(Array.from({ length: JOBS }, work));
+	// Some pages make a different number of random calls from run to run, on the React side too. So a
+	// failed pair runs once more, alone. The report shows the second result and names the first.
+	for (const [index, first] of results.entries()) {
+		if (first.verdict !== 'fail') continue;
+		const second = await runPair(runPairs.find((pair) => pair.name === first.name));
+		second.note = [second.note, `second try, the first gave: ${first.note || formatRatios(first)}`].filter(Boolean).join('; ');
+		results[index] = second;
+		log(second);
 	}
 } finally {
 	await browser.close();

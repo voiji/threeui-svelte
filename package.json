@@ -70,7 +70,8 @@
     "catalog:sources": "node scripts/generate-catalog-sources.mjs",
     "parity:probe": "node tests/parity/probe.mjs",
     "parity:serve": "npm run build && node tests/parity/serve.mjs",
-    "parity": "npm run build && node tests/parity/run.mjs"
+    "parity": "npm run build && node tests/parity/run.mjs",
+    "parity:pages": "npm run build && node tests/parity/pages.mjs"
   },
   "peerDependencies": {
     "@threlte/core": "^8.7.0",
