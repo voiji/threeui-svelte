@@ -22,7 +22,12 @@ describe('site modules in Node', () => {
 				'./seo.ts',
 				'./mediaUrls.ts',
 				'./shaderMetrics.ts',
-				'./theme.ts'
+				'./theme.ts',
+				'./routePage.ts',
+				'./siteAddress.ts',
+				'./sitemap.ts',
+				'./shell/jsonLd.ts',
+				'./shell/siteUrl.ts'
 			])
 		);
 	});

@@ -42,8 +42,10 @@ function brandedTitle(primary: string): string {
   return `${compactText(primary, 62 - suffix.length)}${suffix}`;
 }
 
+// origin may carry a base path (https://example.test/threeui-svelte). A path with a leading "/"
+// would replace that base path, so the join removes the leading "/" first.
 function absoluteUrl(origin: string, path: string): string {
-  return new URL(path, `${origin}/`).href;
+  return new URL(path.replace(/^\/+/, ""), `${origin.replace(/\/+$/, "")}/`).href;
 }
 
 function absoluteMediaUrl(origin: string, path: string, mediaOptions: MediaOptions | undefined): string {

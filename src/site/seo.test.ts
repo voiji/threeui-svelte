@@ -113,6 +113,18 @@ describe('buildRouteSeo', () => {
 		expect(seo('/browse', { baseUrl: '' }).image).toBe(`${ORIGIN}/thumbnails/threeui-intro.jpg`);
 	});
 
+	it('keeps the base path of a site root in every absolute URL', () => {
+		const root = 'https://example.test/threeui-svelte';
+		const route = (pathname: string) => resolveAppRoute({ pathname }, READY_SHADERS);
+		const browse = buildRouteSeo(route('/browse'), root, VISIBLE_READY_SHADERS, { baseUrl: '' });
+		expect(browse.canonical).toBe(`${root}/browse`);
+		expect(browse.image).toBe(`${root}/thumbnails/threeui-intro.jpg`);
+		expect(JSON.stringify(browse.structuredData)).toContain(`"url":"${root}/installation"`);
+		expect(JSON.stringify(browse.structuredData)).not.toContain('"url":"https://example.test/installation"');
+		expect(buildRouteSeo(route('/hero/sylva-hero'), root).canonical).toBe(`${root}/hero/sylva`);
+		expect(buildRouteSeo(route('/browse'), `${root}/`).canonical).toBe(`${root}/browse`);
+	});
+
 	it('gives clean metadata for every prerendered page', () => {
 		for (const path of Object.values(prerenderRoutes()).flat()) {
 			const text = JSON.stringify(seo(path));
