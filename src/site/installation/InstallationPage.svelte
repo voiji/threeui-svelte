@@ -62,8 +62,9 @@
 
 		<h2 id="example">Usage example</h2>
 		<p class="lede">
-			Most components fill their parent element, so give the parent a height. The page of each component shows this code with
-			the props that you set there.
+			Most components fill their parent element, so give the parent a height. The page of a component shows its usage code
+			with the props that you set there. Some components appear as a variant of a collection, and the code of that page
+			uses the collection component.
 		</p>
 		<div class="code-card padded card code-inline">
 			<button

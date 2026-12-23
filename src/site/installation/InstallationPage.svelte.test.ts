@@ -3,6 +3,8 @@ import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getReadyShader, READY_SHADERS } from '../catalog/publicShaders.js';
 import { STATIC_PAGES } from '../catalog/staticPages.js';
+import { controlsOf, defaultSettings } from '../catalog/pageState.js';
+import { usageText } from '../detail/usage.js';
 import { routeKind } from '../routePage.js';
 import { resolveAppRoute, shaderRoutePath } from '../routes.js';
 import InstallationPage from './InstallationPage.svelte';
@@ -44,6 +46,25 @@ describe('InstallationPage', () => {
 		expect(code).toContain('<script lang="ts">');
 		expect(code).toContain("import { PredictiveArcCanvas } from '@voiji/threeui-svelte';");
 		expect(code).toContain('<PredictiveArcCanvas');
+	});
+
+	it('says that the page of some components shows the code of a collection', () => {
+		// The linked components whose page belongs to another component, from the catalog data.
+		const collected = [...linksAfter('three'), ...linksAfter('static-files')].flatMap((link) => {
+			const route = resolveAppRoute({ pathname: link.getAttribute('href')! }, READY_SHADERS);
+			if (route.page !== 'shader' || route.shader.importName === link.textContent) return [];
+			const variant = route.shader.variants?.find((item) => item.id === route.variantId);
+			const code = usageText(route.shader, variant, defaultSettings(controlsOf(route.shader, variant)));
+			return [{ linked: link.textContent!, page: route.shader.importName, code }];
+		});
+		expect(collected.length).toBeGreaterThan(0);
+		for (const { linked, page, code } of collected) {
+			expect(code, linked).toContain(`import { ${page} }`);
+			expect(code, linked).not.toContain(linked);
+		}
+		expect(one('#example + p').textContent!.replace(/\s+/g, ' ')).toContain(
+			'Some components appear as a variant of a collection, and the code of that page uses the collection component.'
+		);
 	});
 
 	it('shows the requirements', () => {
