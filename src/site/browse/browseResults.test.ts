@@ -94,6 +94,20 @@ describe('browse results', () => {
 		expect(pagesWithFaqs).toBe(5);
 	});
 
+	// The tiles and the structured data derive the result set separately, so compare them.
+	it('shows as many results as numberOfItems of the structured data, on every browse route', () => {
+		const { browse, category, tag } = prerenderRoutes();
+		for (const pathname of [...browse, ...category, ...tag]) {
+			const route = resolveAppRoute({ pathname }, READY_SHADERS);
+			const data = buildRouteSeo(route, 'https://example.test', VISIBLE_READY_SHADERS).structuredData as {
+				mainEntity: { numberOfItems: number };
+			};
+			const filter = browseFilterOf(route);
+			const shown = [routeResultCount(filter), browseResults(filter, '', 'popular').length];
+			expect(shown, pathname).toEqual([data.mainEntity.numberOfItems, data.mainEntity.numberOfItems]);
+		}
+	});
+
 	it('takes the filter from a browse route, and no filter from any other route', () => {
 		const route = (pathname: string) => resolveAppRoute({ pathname }, READY_SHADERS);
 		expect(browseFilterOf(route('/'))).toEqual({});
