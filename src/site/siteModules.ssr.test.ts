@@ -27,7 +27,8 @@ describe('site modules in Node', () => {
 				'./siteAddress.ts',
 				'./sitemap.ts',
 				'./shell/jsonLd.ts',
-				'./shell/siteUrl.ts'
+				'./shell/siteUrl.ts',
+				'./theme.svelte.ts'
 			])
 		);
 	});
