@@ -15,23 +15,31 @@ Stage 4c builds the live preview, the props panel, the code card, the export con
 | 7 | 4171075 | The installation page, the toast and the list "On this page". |
 | 8 | 92cfffb | The code card and the export control. |
 | 9 | 7f3784d, 3b8df04 | The assembled detail page, its route and the post-build tests. |
+| 10 | f96b5ba | The final checks and this file. |
+| Final fixes | d1da635 | The fixes after the final review of the whole branch. |
 
-The plan commit before Task 1 is 2e1f4af. The range 2e1f4af..3b8df04 changes 71 files. No file under `src/lib` changed.
+The plan commit before Task 1 is 2e1f4af. The range 2e1f4af..d1da635 changes 76 files, and two of them are documents: this file and the port design. No file under `src/lib` changed.
 
-The reviews changed the plan in four places:
+The reviews changed the plan in ten places:
 
 - Two tests that read all source files have a time limit of 30 seconds.
 - The Play Circle tile of Liquid Metal Button shows no video. React shows none there, because this variant has no video of its own.
 - A mouse press on a slider does not show the keyboard focus ring. The Tab key still shows it.
 - The installation page says that some components appear as a variant of a collection. The code of such a page uses the collection component.
+- The usage code gives the parent `position: relative` and a height. Without the position, a component such as Gallery fills the whole page of the user. The prompt and the installation page give the same advice.
+- The right column is as tall as its content, so "On this page" stays on the screen at the end of a page.
+- An arrow key with Alt, Ctrl, Meta or Shift does nothing in the tabs and in the export menu. So the site does not block Alt+Left, which is Back in some browsers.
+- If a preview stops because of an error, its FPS meter goes away.
+- Three contract rows say "DOM + scoped CSS" and no longer "React DOM + scoped CSS". One is on the visible page of Rectangle Buttons, and two are in hidden entries.
+- The description of the installation page for search engines names only what the page has.
 
 ## Checks
 
-All figures come from commit 3b8df04.
+All figures come from commit d1da635.
 
 | Check | Result |
 | --- | --- |
-| `npm test` | `Test Files  160 passed (160)` and `Tests  1884 passed (1884)`. Before plan 4c there were 135 files and 1660 tests. |
+| `npm test` | `Test Files  160 passed (160)` and `Tests  1892 passed (1892)`. Before plan 4c there were 135 files and 1660 tests. |
 | `npm run check` | `0 ERRORS 0 WARNINGS 0 FILES_WITH_PROBLEMS` in 1447 files. |
 | Build with `BASE_PATH=/threeui-svelte` and `SITE_ORIGIN=https://example.test` | `publint` ends with `All good!`. |
 | `npm run test:build` on that build | 11 of 11 tests pass. |
@@ -41,7 +49,7 @@ All figures come from commit 3b8df04.
 | Site names such as `READY_SHADERS` or `entrySources` in `dist` | 0 files |
 | `git diff --stat main -- src/lib \| wc -l` | 0 |
 
-The plan expected 1882 tests. The fix rounds of Task 5 and Task 9 added one test each.
+The plan expected 1882 tests. The fix rounds of Task 5 and Task 9 added one test each, and the final fixes added 8.
 
 The build without a base path has 949 HTML files, and its `sitemap.xml` lists 237 pages. The folder `build/_app` has 10 MB.
 
@@ -49,14 +57,20 @@ The browser check ran in Chromium against the build without a base path. It gave
 
 - The preview of Spark Badge loads `/spark-badge.html`.
 - The Code tab of CRT shows the 340 characters of `src/lib/styles/background.css`.
-- "Copy Prompt" copies 8208 characters, and the text has the changed font.
-- "Copy Code" copies 992750 characters. After both copies, the copy count is 1.
+- "Copy Prompt" copies 8253 characters, and the text has the changed font.
+- "Copy Code" copies 992770 characters. After both copies, the copy count is 1.
 - A click on a variant tile opens `/backgrounds/predictive-arc/data-pixel`. "Next" then opens `/backgrounds/liquid-form`.
-- The console shows no error, and no request fails.
+- The console shows no error, and no response has a status of 400 or more.
+- At the end of `/installation` and `/backgrounds/predictive-arc`, the whole list "On this page" is on the screen, and its last section is marked. This holds for a window of 1600 by 900 and of 1600 by 600. The installation page has the longest list. Its column is 320 pixels tall.
+- Alt+Left on a tab does not change the tab, and the page does not block the key. The test browser has no Back shortcut, so the check did not see the browser go back.
+
+No browser check covers the FPS meter after an error, because no shipped component fails. A unit test covers it.
 
 No check ran in Safari or Firefox.
 
 ## Screenshots
+
+The screenshots show commit 3b8df04, before the final fixes. The image files are temporary: they are in the scratchpad of one session, and a cleanup can delete them.
 
 The script took 144 screenshots of 6 pages, which give 72 pairs. The pages are:
 
@@ -67,7 +81,7 @@ The script took 144 screenshots of 6 pages, which give 72 pairs. The pages are:
 - `/backgrounds/crt`
 - `/buttons/liquid-metal-button`
 
-Each page has a desktop size of 1600 by 900 and a mobile size of 390 by 844. Each size has the dark and the light theme. Each combination has 3 images, one for each scroll position from the top. The React reference ran on port 6174 and the Svelte site on port 6173. The files are in the session scratchpad, in the folder `t10/shots`.
+Each page has a desktop size of 1600 by 900 and a mobile size of 390 by 844. Each size has the dark and the light theme. Each combination has 3 images, one for each scroll position from the top. The React reference ran on port 6174 and the Svelte site on port 6173. The files are in the folder `t10/shots`.
 
 All 72 pairs were compared by eye. The layout, the colors, the controls and their default values match, apart from the points below. The live previews have the same size, and they show the same scene at another moment.
 
@@ -91,9 +105,9 @@ No plan decision names these differences:
 - On the installation page, "On this page" follows the scroll in Svelte. In React it always marks "Install package". Compare `installation-desktop-dark-react-2.png` with `installation-desktop-dark-svelte-2.png`.
 - In the third image of Predictive Arc and Liquid Metal Button, React marks "Renderer contract" and Svelte still marks "Usage". Both apps use the same line, 40 pixels below the top. The Svelte heading is 20 pixels lower, so it has not reached the line. Compare `backgrounds_predictive-arc-desktop-dark-react-3.png` with `backgrounds_predictive-arc-desktop-dark-svelte-3.png`.
 
-- At the end of a page, the list "On this page" is off the screen in Svelte. In React it stays visible. The footer pushes the right column up by 273 pixels in both apps. In React, the "Get Pro" and sponsor boxes above the list take up that space. In Svelte, the list is at the top of the column, so it leaves the screen. A visitor thus cannot see that the last section is marked. Compare `t10/ends/predictive-arc-react.png` with `t10/ends/predictive-arc-svelte.png`. The pair `installation-desktop-dark-react-3.png` and `installation-desktop-dark-svelte-3.png` shows it too.
+It is the judgement of this run that these four need no fix. The owner can decide otherwise.
 
-The first four need no fix. The last one is an open item below, because this task changes no site code.
+The screenshots also showed a defect, which is fixed now. At the end of a page, the list "On this page" was off the screen in Svelte. The column was as tall as the screen, so the footer pushed it up by 273 pixels. Now the column is only as tall as its content, and it stays in place above the footer. On the installation page, the two actions "Copy install command" and "Browse components" now sit below the list. In React they are at the bottom of the screen.
 
 ## Differences from React
 
@@ -110,7 +124,8 @@ The first four need no fix. The last one is an open item below, because this tas
 - A slider gives clean steps, without results such as 0.30000000000000004.
 - The tabs and the export menu have arrow keys.
 - A variant video loads only on hover or focus.
-- At the end of a page, "On this page" marks the last section. On a screen of 1600 by 900, the list is then off the screen.
+- At the end of a page, "On this page" marks the last section, and the list stays on the screen.
+- On the installation page, the two actions of the right column sit below the list.
 
 ## What stage 5 consumes
 
@@ -137,7 +152,6 @@ These items come from the stage 4b results and still hold:
 
 Plan 4c adds these items:
 
-- If a visitor must see "On this page" at the end of a page, keep the list on the screen there. The footer pushes it out now.
 - If a visitor must see the font of Sylva Living World, fix its address in `src/lib`. The component asks for `inner-green-assets/lexend-latin.woff2` relative to the current page.
 - If the host does not send `Access-Control-Allow-Origin` for fonts, Sketchbook shows a fallback font.
 - If Safari refuses "Copy Code", load the files before the click or give the clipboard a promise.
@@ -145,5 +159,30 @@ Plan 4c adds these items:
 - Before the site goes public, publish the npm package. Without it, the install commands fail. On 2026-12-23, `npm view @voiji/threeui-svelte` gave a 404 error.
 - If a component gains the props of its unused controls, remove its keys from `UNUSED_CONTROL_KEYS`.
 - If a later plan touches the catalog data, remove `sourceFiles` and `sourceCommit`. They name React files, and no page shows them.
-- If a later plan touches the catalog data, check the 3 contract rows that say "React DOM + scoped CSS". One is on the visible page of Rectangle Buttons.
+- Before the site goes public, decide about the words "Exact" and "byte-for-byte" in the contract table of 18 visible entries. The text rule of the plan bans such a claim where no check shows it. Examples are in `src/site/catalog/data.ts`, lines 431, 655 and 1150.
+- If a visitor must return to a section with Back, restore the scroll position. Back to an address with a hash lands at the top of the page now.
+- If a visitor restarts one preview about 25 times in a short time, the page uses up the WebGL contexts of the browser. The fix belongs in `src/lib`.
+- If a later plan touches the route of the detail page, add a test for its `{#key}`. The key resets the tab, the menu, the toast and the package manager for another entry, and no test fails without it.
 - If a visitor asks about the "Assets" line, compare `assetCount` with the source lists. For 8 entries the numbers differ, because the React count holds media inside an HTML page.
+
+The reviews of the tasks left these small points:
+
+- Tests that check too little:
+  - `pageState.test.ts` uses the list of unused keys that it tests.
+  - `staticPages.test.ts` says "each local file", but it skips names without a folder and some file types.
+  - `usage.test.ts` compares the names of the props in all page states, and not their values.
+  - `VariantPicker.svelte.test.ts` tests only the Meta key for a modified click, and not `data-sveltekit-reset`.
+  - `ExportControl.svelte.test.ts` checks only the files of the code bundle.
+  - No test clicks "Copy usage example", and no unit test loads `background.css` or `fragment-mono.css`.
+  - No test covers a comment in a Svelte expression, or a `script` or `style` element that closes itself.
+  - Some component tests unmount only at the end, so a failed test leaves its component on the page.
+  - The full test run prints "Not implemented: navigation to another Document". Its source is not known.
+- The highlighter in `src/site/code/syntax.ts` reads a regular expression in a Svelte expression wrong, and it takes `</scripts>` as the end of a script. Very deep nested templates can overflow the stack. No shipped file shows these faults.
+- An old load error of an entry can show for a moment. To see it, a visitor must leave the entry and come back.
+- After a change of entry, the variant picker can keep the old edge mask for a moment.
+- If the visitor changes the entry before "Copy Code" ends, no message shows.
+- A screen reader probably does not read the same toast twice within 1.6 seconds.
+- The export menu can open during a copy, and both items are then disabled. No browser check shows where the focus goes after Tab in this menu.
+- On the installation page, "Install the package" is a heading twice in a row. The code card with the copy button is written twice in the source.
+- No check supports the sentence "Most components fill their parent element".
+- `legacy/src/components/ShaderDocumentation.tsx` imports a module that moved. No build uses `legacy/`.
