@@ -9,7 +9,7 @@
 **Tech Stack:**
 
 - Svelte 5.61, SvelteKit 3.5.3 with `adapter-static` 4, Vite 8, TypeScript 6.
-- Vitest 5 with jsdom, the `ssr` project in the Node environment, and a new post-build config.
+- Vitest 5 with jsdom, the `ssr` project in the Node environment, and a new post-build test run.
 
 **Spec:** `docs/superpowers/specs/2026-12-17-svelte5-threlte-port-design.md` (revision 4). Read Section 1 ("Routes", "Removed", "Open item") and the Svelte rules at the end of Section 2. Then read Section 3 "Shell" and Section 4 "Order of work" item 4. The facts behind this plan are in `docs/superpowers/specs/2026-12-21-stage-4-inventory.md`, `docs/superpowers/specs/2026-12-21-stage-4a-results.md`, `.superpowers/plan-drafts/4b/measure-4b-routes.md` and `measure-4b-shell.md`.
 
