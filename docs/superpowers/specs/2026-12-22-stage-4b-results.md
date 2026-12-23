@@ -34,6 +34,8 @@ All figures come from commit 50773d8 plus the spec notes of this task.
 
 The build without a base path has 949 HTML files. Its `sitemap.xml` lists 237 pages. The build also writes `404.html` and `robots.txt`.
 
+After the whole-branch review, CI runs `npm run test:build` on a build with `BASE_PATH=/threeui-svelte` and `SITE_ORIGIN=https://example.test`. The test resolves each `href` and `src` of the 812 pages against the URL of its page.
+
 ## Screenshots
 
 The script took 40 screenshots of 5 pages. The pages are `/browse`, `/buttons`, `/browse/tag/webgl`, `/buttons/liquid-metal-button` and `/no-such-page`. Each page has a desktop size of 1440 by 900 and a mobile size of 390 by 844. Each size has a dark and a light color scheme. The React reference ran on port 6174 and the Svelte site on port 6173. The files are in the session scratchpad, in the folder `shots`.
@@ -49,7 +51,7 @@ These differences are accepted by the plan or the spec:
 - React shows "Motion Design" as a category button. Svelte does not, by decision 2.
 - React shows "MCP" and "Get Pro" in the sidebar. The spec removes both.
 - In the mobile top bar, React shows an empty box before the theme buttons. The box is the compact `UpgradeLink`, which the spec removes.
-- The GitHub link shows 7.9K stars in React and 0 in Svelte. Svelte reads `voiji/threeui-svelte`, as the spec says. That repository is public and has 0 stars.
+- The GitHub link shows 7.9K stars in React and 0 in Svelte. Svelte reads `voiji/threeui-svelte`, as the spec says. That repository is public and has 0 stars. `gh repo view` showed this on 2026-12-23.
 - The detail page shows a still image where React shows the live preview. Plan 4c adds the preview, the variant picker and the panels.
 - The detail page has no "Copy Prompt" control. Plan 4c gives the export control to the `actions` snippet of `DetailHeader.svelte`.
 - The detail page has no "Get Pro" or sponsor box. The spec removes both.
@@ -85,7 +87,7 @@ The light theme shows no difference beyond the points above. Apart from these po
 
 ## Open items
 
-- If CI runs the post-build test, it must also run it on a build with `BASE_PATH`. Without one, the check that each link stays inside the base proves nothing.
+- If a later plan changes `.github/workflows/ci.yml`, keep `BASE_PATH` on the build and on `npm run test:build`. Without it, the check that each link stays inside the base proves nothing.
 - If the site is deployed, the build must set `SITE_ORIGIN`. Without it, `robots.txt` and the canonical links point at `http://localhost:4173`.
 - If `scripts/static-host.mjs` serves a path with a bad percent-encoding, `decodeURIComponent` throws and the host stops. If the host serves more than local tests, fix it.
 - If a later plan handles light mode in the head, `theme-color` must follow the theme. It is fixed dark now.
