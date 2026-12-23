@@ -1,6 +1,5 @@
-import type { ReadyShader, ShaderControl } from './data.js';
-
-type PropValue = boolean | number | string;
+import type { ReadyShader } from './data.js';
+import { controlsOf, defaultSettings, UNUSED_CONTROL_KEYS, withoutUnusedKeys, type PropValue } from './pageState.ts';
 
 /** One state of a detail page: the props that the page passes to the component. */
 export type PageState = {
@@ -13,46 +12,11 @@ export type PageState = {
 };
 
 /**
- * Catalog keys that are not props of the component. React shows these controls, and they do
- * nothing there either (plan 4a measurement M1). The contract file leaves them out, and it checks
- * that each one is still not a prop.
- */
-export const UNUSED_CONTROL_KEYS: Readonly<Record<string, { keys: readonly string[]; removeWhen: string }>> = {
-	'sylva-hero': {
-		keys: ['variant'],
-		removeWhen: 'SylvaHero gains a variant prop, or the data drops the variant prop of living-green.'
-	},
-	'meng-to-sketchbook-landing-page': {
-		keys: [
-			'headingFont',
-			'bodyFont',
-			'headingWeight',
-			'bodyWeight',
-			'primaryColor',
-			'headingSize',
-			'bodySize',
-			'headingLetterSpacing'
-		],
-		removeWhen: 'MengToSketchbookLandingPage gains the typography props, or the data drops these controls.'
-	},
-	'spark-badge': {
-		keys: ['speed', 'particleAmount', 'rainAmount', 'turbulence', 'spread'],
-		removeWhen: 'SparkBadge gains these props, or the data drops these controls.'
-	}
-};
-
-function controlDefaults(controls: readonly ShaderControl[] | undefined): Record<string, PropValue> {
-	return Object.fromEntries((controls ?? []).map((control) => [control.key, control.default]));
-}
-
-/**
  * Every state that a detail page renders, with all the keys that the page passes. The page renders
- * `{...variant.props, ...controlValues}` (React `ShaderDocumentation.tsx:224`). The controls are
- * the variant's own, else those of the entry with the variant id, else the parent's (:197-199).
- * Pass all entries: 40 variants take their controls from a hidden entry.
+ * `{...variant.props, ...controlValues}` (React `ShaderDocumentation.tsx:224`).
+ * Pass all entries, because `controlsOf` reads the hidden ones.
  */
 export function pageStates(shaders: readonly ReadyShader[]): PageState[] {
-	const byId = new Map(shaders.map((shader) => [shader.id, shader]));
 	return shaders
 		.filter((shader) => !shader.variantOf)
 		.flatMap((shader): PageState[] =>
@@ -61,18 +25,17 @@ export function pageStates(shaders: readonly ReadyShader[]): PageState[] {
 						id: shader.id,
 						variant: variant.id,
 						component: shader.importName,
-						props: {
-							...variant.props,
-							...controlDefaults(variant.controls ?? byId.get(variant.id)?.controls ?? shader.controls)
-						}
+						props: { ...variant.props, ...defaultSettings(controlsOf(shader, variant, shaders)) }
 					}))
-				: [{ id: shader.id, variant: null, component: shader.importName, props: controlDefaults(shader.controls) }]
+				: [
+						{
+							id: shader.id,
+							variant: null,
+							component: shader.importName,
+							props: defaultSettings(controlsOf(shader, undefined, shaders))
+						}
+					]
 		);
-}
-
-function withoutUnusedKeys(state: PageState): Record<string, PropValue> {
-	const unused = UNUSED_CONTROL_KEYS[state.id]?.keys ?? [];
-	return Object.fromEntries(Object.entries(state.props).filter(([key]) => !unused.includes(key)));
 }
 
 /**
@@ -92,7 +55,7 @@ export function renderCatalogContract(shaders: readonly ReadyShader[]): string {
 		''
 	];
 	states.forEach((state, index) => {
-		const props = withoutUnusedKeys(state);
+		const props = withoutUnusedKeys(state.id, state.props);
 		const type =
 			'variant' in props
 				? `ComponentProps<typeof ${state.component}>`

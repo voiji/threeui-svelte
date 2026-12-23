@@ -2,8 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { pageStates, renderCatalogContract, UNUSED_CONTROL_KEYS } from './contract.js';
+import { pageStates, renderCatalogContract } from './contract.js';
 import { READY_SHADERS } from './data.js';
+import { UNUSED_CONTROL_KEYS } from './pageState.js';
 import { VISIBLE_READY_SHADERS } from './publicShaders.js';
 import { COMPONENT_LOADERS } from './loaders.js';
 
