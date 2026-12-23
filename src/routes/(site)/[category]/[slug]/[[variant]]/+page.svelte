@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ShaderDetail from '#site/detail/ShaderDetail.svelte';
 	import LegacyRedirect from '#site/shell/LegacyRedirect.svelte';
 	import Seo from '#site/shell/Seo.svelte';
 
@@ -9,4 +10,7 @@
 {#if data.kind === 'legacy'}
 	<LegacyRedirect canonicalPath={data.route.canonicalPath} />
 {/if}
-<h1 data-route-kind={data.kind}>{data.kind}</h1>
+<!-- Both kinds of this file, detail and legacy, resolve to a shader route. -->
+{#if data.route.page === 'shader'}
+	<ShaderDetail shader={data.route.shader} variantId={data.route.variantId} />
+{/if}

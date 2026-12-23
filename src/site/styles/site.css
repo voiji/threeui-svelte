@@ -1449,6 +1449,15 @@ pre {
   aspect-ratio: auto;
 }
 
+/* The still image of the detail page. It fills the box that the live preview of plan 4c uses. */
+.preview-thumbnail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .shader-preview.condensation {
   background: transparent;
 }
