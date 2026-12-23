@@ -142,6 +142,8 @@ Reading `url.searchParams` during prerender is forbidden. The browse filters and
 
 The legacy redirects in `RENAMED_SHADER_IDS`, `RENAMED_SHADER_VARIANTS`, and `LEGACY_SHADER_CATEGORY_SEGMENTS` stay, so old links still work. A prerendered site cannot send HTTP redirects. Each legacy path becomes a prerendered page that redirects in the browser. That page has a canonical link to the new URL. The legacy query URLs `?page=`, `?shader=` and `?variant=` on `/` and `/browse` redirect in the browser, from those two pages.
 
+The site address comes from the environment variables `SITE_ORIGIN` and `BASE_PATH`. The build writes `/sitemap.xml` with the indexable pages, and `robots.txt` points at it. An unknown path gets the adapter file `404.html`. The owner chose these on 2026-12-22.
+
 ### Removed
 
 - `scripts/sync-community-from-main.mjs`, `scripts/community-sanitizers.mjs`, and the other sync and audit scripts with their tests.
@@ -272,7 +274,7 @@ Because the data does not reference components, `+page.ts` can import it during 
 
 | React part | Svelte version |
 | --- | --- |
-| `App.tsx` route state and `resolveAppRoute` | `+layout.svelte` with sidebar, header, and search, plus route files. `+page.ts` loads by slug and calls `error(404)` for an unknown slug. |
+| `App.tsx` route state and `resolveAppRoute` | `+layout.svelte` of the route group `src/routes/(site)/` with sidebar, header, and search, plus route files. `+page.ts` loads by slug and calls `error(404)` for an unknown slug. |
 | `seo.js` `applyRouteSeo` | `<svelte:head>` in each page, with the same `buildRouteSeo` logic. The prerendered HTML contains the metadata. |
 | `theme.ts` with light, dark, and system modes and 5 palettes for each scheme, saved in `localStorage` | A theme class with `$state`, shared with `createContext`. Before the first paint, an inline script in `app.html` sets `data-theme`, `data-scheme` and `data-palette`, as `legacy/index.html` does. So the page does not show the wrong theme first. A click on the active light or dark button moves to the next palette, as in React. |
 | `BrowsePage`, `Sidebar`, `SearchDialog`, `ShaderTags` | Direct rewrites. Category and tag are path routes. The search query and the sort stay in component state, as in React. Revision 3 said that they were URL search parameters, but React never put them there. |
