@@ -266,7 +266,7 @@ Rectangle buttons, circle buttons, section elements, and text animations are dir
 `src/data/shaders.tsx` splits into two files:
 
 - `src/site/catalog/data.ts` holds the metadata: ids, labels, tags, controls, variants, and contract rows. It is plain typed data, moved one time by a script. It does not reference components.
-- `src/site/catalog/loaders.ts` maps each id to `() => import('#lib/components/X.svelte')`. The detail page loads the component in an `{#await}` block, so each page downloads only its own component.
+- `src/site/catalog/loaders.ts` maps each id to `() => import('#lib/components/X.svelte')`. The detail page loads the component after mount, so each page downloads only its own component.
 
 Because the data does not reference components, `+page.ts` can import it during prerender without loading WebGL code. The server never evaluates `three` and never reads `window`.
 
@@ -288,11 +288,11 @@ Live previews render only in the browser. The prerendered HTML shows the thumbna
 
 ### Code tab
 
-The Code tab reads the Svelte source with `import.meta.glob('#lib/**/*', { query: '?raw' })` at build time. The pages in `static/` that URL-loaded components use are outside `#lib`, so a second glob reads them. Each catalog entry lists its source files. The "copy as prompt" bundle in `buildCopyBundles.js` reads the same files, and its install text describes the Svelte package. The site does not download a source registry at run time: React fetched a 31 MB `source-code.json` on each detail page. The Usage tab shows a Svelte import from `@voiji/threeui-svelte`. The syntax highlighter gets `svelte` and `html` languages.
+The Code tab reads the Svelte source with `import.meta.glob('#lib/**/*', { query: '?raw' })` at build time. The pages in `static/` that URL-loaded components use are outside `#lib`. The site already serves them. If a visitor selects such a page, the Code tab downloads it. `npm run catalog:sources` writes the list of source files of each entry from the imports. A file over 1 MB shows its size and not its text. The "copy as prompt" bundle in `buildCopyBundles.js` reads the same files, and its install text describes the Svelte package. The site does not download a source registry at run time: React fetched a 31 MB `source-code.json` on each detail page. The Usage tab shows a Svelte import from `@voiji/threeui-svelte`. The syntax highlighter gets `svelte` and `html` languages.
 
 ### Installation page
 
-The page shows `npm install @voiji/threeui-svelte` and Svelte usage examples.
+The page shows `npm install @voiji/threeui-svelte` and Svelte usage examples. It also lists the components that need Three.js and those that need files in the `static/` folder of an app.
 
 ## Section 4: Testing and order of work
 
