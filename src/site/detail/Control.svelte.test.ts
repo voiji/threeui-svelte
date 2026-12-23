@@ -112,6 +112,15 @@ describe('Control', () => {
 		unmount(app);
 	});
 
+	it('focuses the range input on a primary press without showing the focus ring', () => {
+		const { app } = render(range);
+		const field = one<HTMLInputElement>('input[type="range"]');
+		const focus = vi.spyOn(field, 'focus');
+		one('.slider-control').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+		expect(focus).toHaveBeenCalledWith({ focusVisible: false });
+		unmount(app);
+	});
+
 	it('gives the focus to the range input on a mouse press, for the arrow keys', () => {
 		const { app } = render(range);
 		const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });

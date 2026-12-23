@@ -49,7 +49,8 @@
 	onmousedown={(event) => {
 		// The default action would take the focus from the input again, and select text.
 		event.preventDefault();
-		input.focus();
+		// Script focus would show the focus ring, so focusVisible: false keeps the ring hidden for a mouse press.
+		input.focus({ focusVisible: false });
 	}}
 	onpointermove={(event) => {
 		if (event.currentTarget.hasPointerCapture(event.pointerId)) setFromPointer(event);
