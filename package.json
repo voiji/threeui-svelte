@@ -67,6 +67,7 @@
     "test": "vitest run --passWithNoTests",
     "test:build": "vitest run --config vitest.build.config.ts",
     "catalog:contract": "node scripts/generate-catalog-contract.mjs",
+    "catalog:sources": "node scripts/generate-catalog-sources.mjs",
     "parity:probe": "node tests/parity/probe.mjs",
     "parity:serve": "npm run build && node tests/parity/serve.mjs",
     "parity": "npm run build && node tests/parity/run.mjs"
