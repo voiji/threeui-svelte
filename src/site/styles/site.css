@@ -1739,7 +1739,7 @@ pre {
   transition: opacity 0.12s ease;
 }
 
-.variant-option-preview-video[data-active="true"][data-ready="true"] {
+.variant-option-preview-video[data-ready="true"] {
   opacity: 1;
 }
 
