@@ -38,7 +38,11 @@ The build without a base path has 949 HTML files. Its `sitemap.xml` lists 237 pa
 
 The script took 40 screenshots of 5 pages. The pages are `/browse`, `/buttons`, `/browse/tag/webgl`, `/buttons/liquid-metal-button` and `/no-such-page`. Each page has a desktop size of 1440 by 900 and a mobile size of 390 by 844. Each size has a dark and a light color scheme. The React reference ran on port 6174 and the Svelte site on port 6173. The files are in the session scratchpad, in the folder `shots`.
 
-Each app gives the same image for the dark and the light scheme. Both apps start in the dark theme, whatever the system scheme is. So the comparison covers 10 pairs.
+Each app gives the same image for the dark and the light scheme. Both apps start in the dark theme, whatever the system scheme is. So that run gives 10 dark pairs.
+
+A second run sets the stored theme `threeui-theme` to `light` before each page loads. It took 20 more screenshots of the same 5 pages and 2 sizes. Each page reported `data-scheme="light"` in both apps. The files are in the scratchpad folder `shots-light`. So the comparison covers 10 dark pairs and 10 light pairs.
+
+In the light theme, the background, sidebar and text colors are the same pixel values in both apps. On the desktop 404 page, the main area is identical. On the desktop browse, category and tag pages, about 130 pixels of the main area differ. These pixels are the "Motion Design" button.
 
 These differences are accepted by the plan or the spec:
 
@@ -55,9 +59,9 @@ The "System" icon of the theme buttons in the sidebar footer is much smaller tha
 
 One difference is not named by a plan decision:
 
-- On `/no-such-page`, React highlights the sidebar item "Kage". Svelte highlights no item. React falls back to the first visible entry as the active entry on any page without one. The Svelte result is the better one, so no fix follows. The files are `no-such-page-desktop-dark-react.png` and `no-such-page-desktop-dark-svelte.png`.
+- On `/no-such-page`, React highlights the sidebar item "Kage". Svelte highlights no item. React falls back to the first visible entry as the active entry on any page without one. The Svelte result is the better one, so no fix follows. The files are `no-such-page-desktop-dark-react.png` and `no-such-page-desktop-dark-svelte.png`. The light files show the same difference.
 
-Apart from these points, the layout, the text, the grid and the sidebar match on all 10 pairs.
+The light theme shows no difference beyond the points above. Apart from these points, the layout, the text, the grid and the sidebar match on all 20 pairs.
 
 ## Differences from React
 
