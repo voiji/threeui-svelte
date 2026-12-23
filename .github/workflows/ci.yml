@@ -24,4 +24,10 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      # The unit tests mock BASE_PATH as ''. This build and its test are the only guard of the sub-path.
       - run: npm run build
+        env: &site
+          BASE_PATH: /threeui-svelte
+          SITE_ORIGIN: https://example.test
+      - run: npm run test:build
+        env: *site

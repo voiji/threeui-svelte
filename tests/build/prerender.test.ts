@@ -30,14 +30,11 @@ function htmlFiles(dir: string): string[] {
 	});
 }
 
-/** An href that leaves the site, or stays inside the base path. */
-function insideSite(href: string): boolean {
-	if (href.startsWith('./') || href.startsWith('../') || href.startsWith('#')) return true;
-	if (/^https?:\/\//.test(href))
-		return !href.startsWith(address.origin) || href === root || href.startsWith(`${root}/`);
-	if (href.startsWith('/'))
-		return !address.basePath || href === address.basePath || href.startsWith(`${address.basePath}/`);
-	return true;
+/** An href or src that leaves the site, or resolves from its page to a URL inside the base path. */
+function insideSite(value: string, pageUrl: string): boolean {
+	const url = new URL(value, pageUrl);
+	if (url.origin !== address.origin) return true;
+	return !address.basePath || url.pathname === address.basePath || url.pathname.startsWith(`${address.basePath}/`);
 }
 
 describe('the prerendered site', () => {
@@ -63,11 +60,12 @@ describe('the prerendered site', () => {
 		}
 	});
 
-	it('keeps every href of every page inside the base path', () => {
+	it('keeps every href and src of every page inside the base path', () => {
 		for (const path of allPaths) {
-			const outside = [...html(path).matchAll(/href="([^"]*)"/g)]
+			const pageUrl = `${root}${path}`;
+			const outside = [...html(path).matchAll(/\s(?:href|src)="([^"]*)"/g)]
 				.map((match) => match[1])
-				.filter((href) => !insideSite(href));
+				.filter((value) => !insideSite(value, pageUrl));
 			expect(outside, path).toEqual([]);
 		}
 	});
