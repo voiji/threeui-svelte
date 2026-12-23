@@ -1,20 +1,14 @@
-import { useMemo } from "react";
+import type { SyntaxLanguage } from "./language.js";
 
-type SyntaxLanguage = "css" | "glsl" | "javascript" | "jsx" | "markdown" | "shader-javascript" | "text" | "tsx" | "typescript";
+export type TokenKind = "builtin" | "comment" | "function" | "keyword" | "number" | "operator" | "preprocessor" | "property" | "string" | "type";
 
-type SyntaxHighlightedCodeProps = {
-  code: string;
-  language: string;
-};
-
-type TokenKind = "builtin" | "comment" | "function" | "keyword" | "number" | "operator" | "preprocessor" | "property" | "string" | "type";
-
-type SyntaxToken = {
+export type SyntaxToken = {
   kind?: TokenKind;
   text: string;
 };
 
-const MAX_HIGHLIGHTED_SOURCE_LENGTH = 100_000;
+/** A longer source is one plain token, because the page makes an element for each token with a kind. */
+export const MAX_HIGHLIGHTED_SOURCE_LENGTH = 100_000;
 
 const JAVASCRIPT_KEYWORDS = new Set([
   "as", "async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "declare", "default", "delete", "do", "else", "enum", "export", "extends", "finally", "for", "from", "function", "get", "if", "implements", "import", "in", "instanceof", "interface", "keyof", "let", "new", "of", "package", "private", "protected", "public", "readonly", "return", "satisfies", "set", "static", "super", "switch", "this", "throw", "try", "type", "typeof", "var", "void", "while", "with", "yield",
@@ -37,55 +31,6 @@ function pushToken(tokens: SyntaxToken[], text: string, kind?: TokenKind) {
   else tokens.push({ text, kind });
 }
 
-function tokenizeMarkdown(code: string) {
-  const tokens: SyntaxToken[] = [];
-  const lines = code.match(/[^\n]*\n|[^\n]+$/g) ?? [];
-  let frontmatter = false;
-  let fencedLanguage = "";
-
-  lines.forEach((rawLine, index) => {
-    const hasNewline = rawLine.endsWith("\n");
-    const line = hasNewline ? rawLine.slice(0, -1) : rawLine;
-    const fence = line.match(/^```([\w-]*)/);
-
-    if (fence) {
-      pushToken(tokens, line, "preprocessor");
-      fencedLanguage = fencedLanguage ? "" : fence[1] || "text";
-    } else if (line === "---" && (index === 0 || frontmatter)) {
-      pushToken(tokens, line, "preprocessor");
-      frontmatter = !frontmatter;
-    } else if (fencedLanguage) {
-      for (const token of tokenizeSyntax(line, fencedLanguage)) pushToken(tokens, token.text, token.kind);
-    } else if (/^#{1,6}\s/.test(line)) {
-      pushToken(tokens, line, "keyword");
-    } else if (frontmatter) {
-      const field = line.match(/^([a-z][\w-]*)(:)(.*)$/i);
-      if (field) {
-        pushToken(tokens, field[1], "property");
-        pushToken(tokens, field[2], "operator");
-        pushToken(tokens, field[3], "string");
-      } else pushToken(tokens, line);
-    } else {
-      const listItem = line.match(/^(\s*(?:[-*]|\d+\.)\s+)(.*)$/);
-      if (listItem) {
-        pushToken(tokens, listItem[1], "operator");
-        pushToken(tokens, listItem[2]);
-      } else pushToken(tokens, line);
-    }
-
-    if (hasNewline) pushToken(tokens, "\n");
-  });
-
-  return tokens;
-}
-
-function previousNonSpace(code: string, index: number) {
-  for (let cursor = index; cursor >= 0; cursor -= 1) {
-    if (!/\s/.test(code[cursor])) return code[cursor];
-  }
-  return "";
-}
-
 function nextNonSpace(code: string, index: number) {
   for (let cursor = index; cursor < code.length; cursor += 1) {
     if (!/\s/.test(code[cursor])) return code[cursor];
@@ -93,22 +38,57 @@ function nextNonSpace(code: string, index: number) {
   return "";
 }
 
-function normalizedLanguage(language: string): SyntaxLanguage {
-  if (["css", "glsl", "javascript", "jsx", "markdown", "shader-javascript", "text", "tsx", "typescript"].includes(language)) {
-    return language as SyntaxLanguage;
+/** The index after the string that opens at `start`. A quoted string also ends at a line break. */
+function stringEnd(code: string, start: number): number {
+  const quote = code[start];
+  let cursor = start + 1;
+  while (cursor < code.length) {
+    if (code[cursor] === "\\") cursor += 2;
+    else if (code[cursor] === quote) return cursor + 1;
+    else if (quote === "`" && code.startsWith("${", cursor)) cursor = expressionEnd(code, cursor + 1);
+    else if (quote !== "`" && code[cursor] === "\n") return cursor;
+    else cursor += 1;
   }
-  return "text";
+  return code.length;
 }
 
-export function tokenizeSyntax(code: string, requestedLanguage: string) {
-  const language = normalizedLanguage(requestedLanguage);
-  if (language === "markdown") return tokenizeMarkdown(code);
+/** The index after the brace that closes the expression. `start` is the index of its opening brace. */
+function expressionEnd(code: string, start: number): number {
+  let depth = 0;
+  let cursor = start;
+  while (cursor < code.length) {
+    const character = code[cursor];
+    if (character === "\"" || character === "'" || character === "`") {
+      cursor = stringEnd(code, cursor);
+      continue;
+    }
+    if (code.startsWith("/*", cursor)) {
+      const end = code.indexOf("*/", cursor + 2);
+      cursor = end === -1 ? code.length : end + 2;
+      continue;
+    }
+    if (code.startsWith("//", cursor)) {
+      const end = code.indexOf("\n", cursor);
+      cursor = end === -1 ? code.length : end;
+      continue;
+    }
+    cursor += 1;
+    if (character === "{") depth += 1;
+    else if (character === "}") {
+      depth -= 1;
+      if (depth === 0) return cursor;
+    }
+  }
+  return code.length;
+}
+
+/** Splits the code into tokens. The texts of the tokens, joined, are the code. */
+export function tokenizeSyntax(code: string, language: SyntaxLanguage): SyntaxToken[] {
+  if (language === "text") return code ? [{ text: code }] : [];
+  if (language === "html" || language === "svelte") return tokenizeMarkup(code, language);
   const tokens: SyntaxToken[] = [];
-  const isJavaScript = ["javascript", "jsx", "shader-javascript", "tsx", "typescript"].includes(language);
-  const supportsJsx = language === "jsx" || language === "tsx";
+  const isJavaScript = language !== "css" && language !== "glsl";
   let cursor = 0;
-  let inJsxTag = false;
-  let expectsJsxTagName = false;
 
   while (cursor < code.length) {
     const character = code[cursor];
@@ -157,16 +137,8 @@ export function tokenizeSyntax(code: string, requestedLanguage: string) {
     }
 
     if (character === "\"" || character === "'" || character === "`") {
-      const quote = character;
       const start = cursor;
-      cursor += 1;
-      while (cursor < code.length) {
-        if (code[cursor] === "\\") cursor += 2;
-        else if (code[cursor] === quote) {
-          cursor += 1;
-          break;
-        } else cursor += 1;
-      }
+      cursor = stringEnd(code, cursor);
       pushToken(tokens, code.slice(start, cursor), "string");
       continue;
     }
@@ -194,43 +166,22 @@ export function tokenizeSyntax(code: string, requestedLanguage: string) {
       continue;
     }
 
-    if (supportsJsx && character === "<") {
-      const following = next === "/" ? code[cursor + 2] ?? "" : next;
-      const previous = previousNonSpace(code, cursor - 1);
-      const startsTag = /[A-Z]/.test(following) || (/[a-z]/.test(following) && (!previous || /[([{=,:;>]/.test(previous))) || next === "/";
-      if (startsTag) {
-        inJsxTag = true;
-        expectsJsxTagName = true;
-      }
-    }
-
     if (/[A-Za-z_$]/.test(character)) {
       const start = cursor;
       cursor += 1;
-      while (cursor < code.length && /[\w$-]/.test(code[cursor])) cursor += 1;
+      const wordCharacter = language === "css" ? /[\w$-]/ : /[\w$]/;
+      while (cursor < code.length && wordCharacter.test(code[cursor])) cursor += 1;
       const word = code.slice(start, cursor);
       const following = nextNonSpace(code, cursor);
       let kind: TokenKind | undefined;
 
-      if (inJsxTag && expectsJsxTagName) {
-        kind = "type";
-        expectsJsxTagName = false;
-      } else if (inJsxTag) kind = "property";
-      else if ((isJavaScript && JAVASCRIPT_KEYWORDS.has(word)) || (language === "glsl" && GLSL_KEYWORDS.has(word))) kind = "keyword";
+      if ((isJavaScript && JAVASCRIPT_KEYWORDS.has(word)) || (language === "glsl" && GLSL_KEYWORDS.has(word))) kind = "keyword";
       else if (BUILTINS.has(word)) kind = "builtin";
       else if (language === "css" && following === ":") kind = "property";
       else if (isJavaScript && /^[A-Z]/.test(word)) kind = "type";
       else if (following === "(") kind = "function";
 
       pushToken(tokens, word, kind);
-      continue;
-    }
-
-    if (inJsxTag && character === ">") {
-      pushToken(tokens, character, "operator");
-      inJsxTag = false;
-      expectsJsxTagName = false;
-      cursor += 1;
       continue;
     }
 
@@ -254,17 +205,134 @@ export function tokenizeSyntax(code: string, requestedLanguage: string) {
   return tokens;
 }
 
-export function SyntaxHighlightedCode({ code, language }: SyntaxHighlightedCodeProps) {
-  const tokens = useMemo(
-    () => code.length > MAX_HIGHLIGHTED_SOURCE_LENGTH ? [{ text: code }] : tokenizeSyntax(code, language),
-    [code, language],
-  );
+type MarkupLanguage = "html" | "svelte";
 
-  return (
-    <code className="syntax-highlighted" data-language={normalizedLanguage(language)}>
-      {tokens.map((token, index) => token.kind ? (
-        <span className={`syntax-${token.kind}`} key={`${index}-${token.kind}`}>{token.text}</span>
-      ) : token.text)}
-    </code>
-  );
+function append(tokens: SyntaxToken[], added: readonly SyntaxToken[]) {
+  for (const token of added) pushToken(tokens, token.text, token.kind);
+}
+
+/** The text that the sticky pattern matches at `index`, or "". */
+function matchAt(code: string, index: number, pattern: RegExp): string {
+  pattern.lastIndex = index;
+  return pattern.exec(code)?.[0] ?? "";
+}
+
+/** Adds the Svelte expression or block tag that opens at `start`, and gives the index after it. */
+function pushExpression(tokens: SyntaxToken[], code: string, start: number): number {
+  const end = expressionEnd(code, start);
+  const closed = end > start + 1 && code[end - 1] === "}";
+  const inner = code.slice(start + 1, closed ? end - 1 : end);
+  const sigil = /^[#:@/][a-z]+/.exec(inner)?.[0] ?? "";
+  pushToken(tokens, "{", "operator");
+  pushToken(tokens, sigil, "keyword");
+  append(tokens, tokenizeSyntax(inner.slice(sigil.length), "typescript"));
+  if (closed) pushToken(tokens, "}", "operator");
+  return end;
+}
+
+/** Adds the quoted attribute value that opens at `start`, and gives the index after it. */
+function pushAttributeValue(tokens: SyntaxToken[], code: string, start: number, language: MarkupLanguage): number {
+  const quote = code[start];
+  let textStart = start;
+  let cursor = start + 1;
+  while (cursor < code.length && code[cursor] !== quote) {
+    if (language === "svelte" && code[cursor] === "{") {
+      pushToken(tokens, code.slice(textStart, cursor), "string");
+      cursor = pushExpression(tokens, code, cursor);
+      textStart = cursor;
+    } else cursor += 1;
+  }
+  const end = Math.min(cursor + 1, code.length);
+  pushToken(tokens, code.slice(textStart, end), "string");
+  return end;
+}
+
+/** Adds the tag that opens at `start`, and gives the index after it. */
+function pushTag(tokens: SyntaxToken[], code: string, start: number, language: MarkupLanguage): number {
+  const opening = code[start + 1] === "/" ? "</" : "<";
+  const name = matchAt(code, start + opening.length, /[A-Za-z][\w.:-]*/y);
+  pushToken(tokens, opening, "operator");
+  pushToken(tokens, name, "type");
+  let cursor = start + opening.length + name.length;
+  let isValue = false;
+
+  while (cursor < code.length) {
+    const character = code[cursor];
+    if (character === ">" || code.startsWith("/>", cursor)) {
+      const closing = character === ">" ? ">" : "/>";
+      pushToken(tokens, closing, "operator");
+      return cursor + closing.length;
+    }
+    if (/\s/.test(character)) {
+      const space = matchAt(code, cursor, /\s+/y);
+      pushToken(tokens, space);
+      cursor += space.length;
+    } else if (character === "=") {
+      pushToken(tokens, character, "operator");
+      cursor += 1;
+      isValue = true;
+    } else {
+      if (language === "svelte" && character === "{") cursor = pushExpression(tokens, code, cursor);
+      else if (character === "\"" || character === "'") cursor = pushAttributeValue(tokens, code, cursor, language);
+      else {
+        const word = matchAt(code, cursor, isValue ? /[^\s>"'{]+/y : /[^\s=>"'{/]+/y) || character;
+        pushToken(tokens, word, isValue ? "string" : "property");
+        cursor += word.length;
+      }
+      isValue = false;
+    }
+  }
+  return cursor;
+}
+
+/** The language of the text inside a <script> or <style> element. */
+function embeddedLanguage(tag: string, language: MarkupLanguage): SyntaxLanguage {
+  if (/^<style/i.test(tag)) return "css";
+  if (language === "svelte") return "typescript";
+  const type = /\stype\s*=\s*["']?([^"'\s>]*)/i.exec(tag)?.[1] ?? "";
+  if (!type || /javascript|module|json|importmap/i.test(type)) return "javascript";
+  return /shader|glsl/i.test(type) ? "glsl" : "text";
+}
+
+function tokenizeMarkup(code: string, language: MarkupLanguage): SyntaxToken[] {
+  const tokens: SyntaxToken[] = [];
+  let cursor = 0;
+
+  while (cursor < code.length) {
+    if (code.startsWith("<!--", cursor)) {
+      const close = code.indexOf("-->", cursor + 4);
+      const end = close === -1 ? code.length : close + 3;
+      pushToken(tokens, code.slice(cursor, end), "comment");
+      cursor = end;
+    } else if (matchAt(code, cursor, /<![A-Za-z]/y)) {
+      const close = code.indexOf(">", cursor);
+      const end = close === -1 ? code.length : close + 1;
+      pushToken(tokens, code.slice(cursor, end), "preprocessor");
+      cursor = end;
+    } else if (matchAt(code, cursor, /<\/?[A-Za-z]/y)) {
+      const end = pushTag(tokens, code, cursor, language);
+      const tag = code.slice(cursor, end);
+      const element = /^<(script|style)(?![\w.:-])/i.exec(tag)?.[1];
+      cursor = end;
+      if (!element || tag.endsWith("/>")) continue;
+      const closing = new RegExp(`</${element}`, "gi");
+      closing.lastIndex = end;
+      const contentEnd = closing.exec(code)?.index ?? code.length;
+      append(tokens, tokenizeSyntax(code.slice(end, contentEnd), embeddedLanguage(tag, language)));
+      cursor = contentEnd;
+    } else if (language === "svelte" && code[cursor] === "{") {
+      cursor = pushExpression(tokens, code, cursor);
+    } else {
+      const text = matchAt(code, cursor + 1, language === "svelte" ? /[^<{]+/y : /[^<]+/y);
+      pushToken(tokens, code[cursor] + text);
+      cursor += 1 + text.length;
+    }
+  }
+
+  return tokens;
+}
+
+/** The tokens that the page shows. */
+export function highlightTokens(code: string, language: SyntaxLanguage): SyntaxToken[] {
+  return code.length > MAX_HIGHLIGHTED_SOURCE_LENGTH ? [{ text: code }] : tokenizeSyntax(code, language);
 }

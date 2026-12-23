@@ -28,6 +28,7 @@ describe('site modules in Node', () => {
 				'./detail/copyBundles.ts',
 				'./detail/loadSource.ts',
 				'./browse/browseResults.ts',
+				'./code/syntax.ts',
 				'./routes.ts',
 				'./routeEntries.ts',
 				'./seo.ts',
