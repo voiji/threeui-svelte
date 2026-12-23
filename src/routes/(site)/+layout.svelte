@@ -2,25 +2,79 @@
 	import '#site/styles/site.css';
 	import '#site/styles/browse-sort-toggle.css';
 	import type { Snippet } from 'svelte';
-	import { VISIBLE_READY_SHADERS } from '#site/catalog/publicShaders.js';
-	import { prerenderRoutes } from '#site/routeEntries.js';
-	import { shaderRoutePath, STATIC_ROUTE_PATHS } from '#site/routes.js';
+	import { browser } from '$app/env';
+	import { afterNavigate } from '$app/navigation';
+	import BrandMark from '#site/shell/BrandMark.svelte';
+	import Icon from '#site/shell/Icon.svelte';
+	import MainContentFooter from '#site/shell/MainContentFooter.svelte';
+	import Sidebar from '#site/shell/Sidebar.svelte';
+	import ThemeButtons from '#site/shell/ThemeButtons.svelte';
+	import { Shell, setShell } from '#site/shell/shell.svelte.js';
 	import { siteHref } from '#site/shell/siteUrl.js';
+	import { STATIC_ROUTE_PATHS } from '#site/routes.js';
+	import { Theme, setTheme } from '#site/theme.svelte.js';
 
 	let { children }: { children: Snippet } = $props();
 
-	const categories = prerenderRoutes().category;
+	const theme = setTheme(new Theme());
+	const shell = setShell(new Shell());
+	// The inline script of app.html already set the attributes from storage. Loading here, before
+	// the first effect, keeps them as they are. The server renders the defaults.
+	if (browser) theme.load();
+	// Svelte has no element for the attributes of <html>, so one effect writes them.
+	$effect(() => theme.apply());
+
+	let paneScroll: HTMLElement | undefined;
+
+	// The page scrolls inside .pane-scroll, not the window, and SvelteKit restores only the window.
+	afterNavigate(({ type, from, to }) => {
+		shell.closeSearch();
+		shell.closeSidebar();
+		if (type === 'enter' || !from || !to) return;
+		// A hash change keeps the pathname, so it does not scroll.
+		if (from.url.pathname === to.url.pathname) return;
+		paneScroll?.scrollTo({ top: 0, behavior: 'smooth' });
+	});
+
+	function onkeydown(event: KeyboardEvent) {
+		if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+			event.preventDefault();
+			shell.openSearch();
+		}
+		if (event.key === 'Escape') {
+			shell.closeSearch();
+			shell.closeSidebar();
+		}
+	}
 </script>
 
-<!-- Task 1 shell: Task 5 replaces this whole file with the real layout. -->
-<nav data-shell="sidebar">
-	<a href={siteHref(STATIC_ROUTE_PATHS.browse)}>Browse</a>
-	<a href={siteHref(STATIC_ROUTE_PATHS.installation)}>Installation</a>
-	{#each categories as path (path)}
-		<a href={siteHref(path)}>{path}</a>
-	{/each}
-	{#each VISIBLE_READY_SHADERS as shader (shader.id)}
-		<a href={siteHref(shaderRoutePath(shader))}>{shader.label}</a>
-	{/each}
-</nav>
-<main data-shell="main">{@render children()}</main>
+<svelte:window {onkeydown} />
+
+<header class="topbar">
+	<button class="icon-btn" type="button" aria-label="Open navigation" onclick={() => shell.toggleSidebar()}>
+		<Icon name="menu" />
+	</button>
+	<a class="topbar-brand-button" href={siteHref(STATIC_ROUTE_PATHS.browse)} aria-label="Browse ThreeUI">
+		<BrandMark compact />
+	</a>
+	<div class="topbar-actions">
+		<ThemeButtons compact />
+	</div>
+</header>
+<div class="app">
+	<Sidebar />
+	{#if shell.sidebarOpen}
+		<button
+			class="mobile-nav-scrim"
+			type="button"
+			aria-label="Close navigation"
+			onclick={() => shell.closeSidebar()}
+		></button>
+	{/if}
+	<div class="pane">
+		<div class="pane-scroll scroll-area" bind:this={paneScroll}>
+			{@render children()}
+			<MainContentFooter />
+		</div>
+	</div>
+</div>

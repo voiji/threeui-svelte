@@ -30,7 +30,8 @@ describe('site modules in Node', () => {
 				'./shell/siteUrl.ts',
 				'./theme.svelte.ts',
 				'./shell/github.ts',
-				'./shell/shell.svelte.ts'
+				'./shell/shell.svelte.ts',
+				'./catalog/newestOrder.ts'
 			])
 		);
 	});
