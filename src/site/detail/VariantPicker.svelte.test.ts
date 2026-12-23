@@ -108,11 +108,15 @@ describe('VariantPicker', () => {
 		unmount(app);
 	});
 
-	it('gives a variant without a preview the video of its entry', () => {
+	it('shows no video for a variant without its own preview, not the video of another variant', () => {
 		const variant = button.variants!.find((item) => !item.preview)!;
-		const { app } = render({ shader: button, variant });
-		fire(tiles()[button.variants!.indexOf(variant)], new Event('pointerenter'));
-		expect(one('video').getAttribute('src')).toBe('https://threeui.com/previews/liquid-metal-button.webm');
+		const { app } = render({ shader: button, variant: button.variants![0] });
+		const tile = tiles()[button.variants!.indexOf(variant)];
+		fire(tile, new Event('pointerenter'));
+		expect(document.querySelector('video')).toBeNull();
+		fire(tile, new Event('pointerleave'));
+		fire(tile, new Event('focus'));
+		expect(document.querySelector('video')).toBeNull();
 		unmount(app);
 	});
 

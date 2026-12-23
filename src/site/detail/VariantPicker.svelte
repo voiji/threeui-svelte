@@ -71,7 +71,7 @@
 				>
 					<span class="variant-option-thumbnail" aria-hidden="true">
 						<img src={media.thumbnail} alt="" width="640" height="360" loading="lazy" decoding="async" />
-						{#if previewId === variant.id}
+						{#if previewId === variant.id && variant.preview}
 							<HoverPreview class="variant-option-preview-video" src={media.preview} poster={media.thumbnail} />
 						{/if}
 					</span>
