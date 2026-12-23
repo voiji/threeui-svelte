@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { classify, seedGuard } from './classify.mjs';
 import { compareImages, isBlank } from './images.mjs';
 import { pairOptions, readySelector } from './options.mjs';
+import { GPU_ARGS } from './renderer.mjs';
 import { PORT_URL, REFERENCE_URL, startServers } from './servers.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -24,6 +25,9 @@ async function settle(page, ms = SETTLE_MS) {
 const pairs = JSON.parse(await readFile(join(here, 'pairs.json'), 'utf8'));
 const clockScript = await readFile(join(here, 'frame-clock.js'), 'utf8');
 const selected = process.argv.slice(2);
+const unknown = selected.filter((name) => !pairs.some((pair) => pair.name === name));
+if (unknown.length) throw new Error(`No pair has the name ${unknown.join(', ')}`);
+if (!Number.isInteger(JOBS) || JOBS < 1) throw new Error('PARITY_JOBS must be a positive integer');
 const runPairs = selected.length ? pairs.filter((pair) => selected.includes(pair.name)) : pairs;
 // Check the wait fields of every selected pair before the servers start. A wrong value throws here.
 for (const pair of runPairs) pairOptions(pair);
@@ -40,12 +44,9 @@ const PREVIEW_CSS = `
 .shader-preview .tools { pointer-events: auto !important; }
 .shader-preview::after { display: none !important; }`;
 
-// Both sides use the same renderer. The graphics chip of a Mac draws the heavy scenes in under a second.
-// Software rendering needs minutes for them. On a machine without Metal, set PARITY_RENDERER=software.
-const GPU_ARGS =
-	process.env.PARITY_RENDERER === 'software'
-		? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
-		: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
+// Remove the last report first, so that a run that stops early leaves no old results behind.
+await rm(outDir, { recursive: true, force: true });
+await mkdir(outDir, { recursive: true });
 
 const stopServers = await startServers();
 const browser = await chromium.launch({
@@ -63,8 +64,8 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 	});
 }
 
-async function openPage(url, pair) {
-	const context = await browser.newContext({ viewport, deviceScaleFactor: 1, colorScheme: 'dark' });
+/** Opens a new context for one side. The caller closes it. */
+async function openPage(context, url, pair) {
 	// The pair timeout limits every Playwright call with a timeout: navigation, waits, clicks and screenshots.
 	context.setDefaultTimeout(pairOptions(pair).timeout);
 	await context.addInitScript({
@@ -84,7 +85,7 @@ async function openPage(url, pair) {
 	});
 	page.on('crash', () => errors.push('page crashed'));
 	await page.goto(url, { waitUntil: 'load' });
-	return { context, page, errors };
+	return { page, errors };
 }
 
 // Call this right before the reseed. It counts how often the component root is added,
@@ -145,7 +146,6 @@ async function stepAndShoot(page, selector, pair) {
 	for (const frame of subFrames) {
 		randomCalls += await frame.evaluate(() => window.__parity.randomCalls).catch(() => 0);
 	}
-	const watch = await page.evaluate(() => window.__parityWatch);
 	await act(page, element, pair.actions ?? []);
 	// The main page must have the clock. If it does not, this throws and the pair fails.
 	await page.evaluate((count) => window.__parity.step(count), pair.frames);
@@ -156,6 +156,8 @@ async function stepAndShoot(page, selector, pair) {
 			skippedFrames += 1;
 		});
 	}
+	// Read the watch after the frames, so that a mount that an action causes is counted.
+	const watch = await page.evaluate(() => window.__parityWatch);
 	return {
 		box: await element.boundingBox(),
 		png: await element.screenshot(),
@@ -171,7 +173,16 @@ async function stepAndShoot(page, selector, pair) {
  * Both apps have the same preview box and the same Restart button, so both sides take the same steps.
  */
 async function capture(origin, path, selector, pair) {
-	const { context, page, errors } = await openPage(origin + path, pair);
+	const context = await browser.newContext({ viewport, deviceScaleFactor: 1, colorScheme: 'dark' });
+	try {
+		return await captureIn(context, origin + path, selector, pair);
+	} finally {
+		await context.close();
+	}
+}
+
+async function captureIn(context, url, selector, pair) {
+	const { page, errors } = await openPage(context, url, pair);
 	await page.addStyleTag({ content: PREVIEW_CSS });
 	const root = `.shader-preview ${selector}`;
 	await page.locator(root).first().waitFor({ state: 'visible' });
@@ -181,7 +192,6 @@ async function capture(origin, path, selector, pair) {
 	await page.evaluate(() => window.__parity.reseed());
 	await page.locator('.shader-preview button[aria-label="Restart animation"]').click();
 	const result = await stepAndShoot(page, root, pair);
-	await context.close();
 	return { ...result, errors };
 }
 
@@ -192,10 +202,14 @@ function escapeHtml(text) {
 async function comparePair(pair) {
 	// Each side has its own browser context and its own frozen clock, so they can run together.
 	// The port root can differ from the React root. A Neuform effect has a <div> around its iframe.
-	const [reference, port] = await Promise.all([
+	// Wait for both sides, so that no capture of this pair still runs when the next pair starts.
+	const sides = await Promise.allSettled([
 		capture(REFERENCE_URL, pair.reference, pair.selector, pair),
 		capture(PORT_URL, pair.port, pair.portSelector ?? pair.selector, pair)
 	]);
+	const failed = sides.find((side) => side.status === 'rejected');
+	if (failed) throw failed.reason;
+	const [reference, port] = sides.map((side) => side.value);
 	const { frameRatio, foregroundRatio, diff, note: sizeNote } = compareImages(reference.png, port.png);
 	const randomCalls = { reference: reference.randomCalls, port: port.randomCalls };
 	const seed = seedGuard(pair, randomCalls);
@@ -293,18 +307,17 @@ function log(result) {
 	console.log(`${result.verdict.padEnd(6)} ${result.name} ${formatRatios(result)} ${result.note}`);
 }
 
-// Remove the last report first, so that a run that stops early leaves no old results behind.
-await rm(outDir, { recursive: true, force: true });
-await mkdir(outDir, { recursive: true });
-const results = [];
+// One slot for each pair, so that the report keeps the order of the pair list.
+const results = new Array(runPairs.length);
+const passedOnSecondTry = [];
 try {
 	// Each worker takes the next pair from the shared list. Every pair has its own browser contexts.
-	const queue = [...runPairs];
+	const queue = [...runPairs.entries()];
 	const work = async () => {
-		for (let pair = queue.shift(); pair; pair = queue.shift()) {
-			const result = await runPair(pair);
-			results.push(result);
-			log(result);
+		for (let next = queue.shift(); next; next = queue.shift()) {
+			const [index, pair] = next;
+			results[index] = await runPair(pair);
+			log(results[index]);
 		}
 	};
 	await Promise.all(Array.from({ length: JOBS }, work));
@@ -312,7 +325,8 @@ try {
 	// failed pair runs once more, alone. The report shows the second result and names the first.
 	for (const [index, first] of results.entries()) {
 		if (first.verdict !== 'fail') continue;
-		const second = await runPair(runPairs.find((pair) => pair.name === first.name));
+		const second = await runPair(runPairs[index]);
+		if (second.verdict !== 'fail') passedOnSecondTry.push(second.name);
 		second.note = [second.note, `second try, the first gave: ${first.note || formatRatios(first)}`].filter(Boolean).join('; ');
 		results[index] = second;
 		log(second);
@@ -320,7 +334,14 @@ try {
 } finally {
 	await browser.close();
 	stopServers();
-	await writeFile(join(outDir, 'index.html'), renderReport(results));
-	await writeFile(join(outDir, 'results.json'), JSON.stringify(results, null, 2));
+	// A run that stops early has empty slots. filter() leaves them out.
+	const done = results.filter(Boolean);
+	await writeFile(join(outDir, 'index.html'), renderReport(done));
+	await writeFile(join(outDir, 'results.json'), JSON.stringify(done, null, 2));
 }
-process.exitCode = results.length === runPairs.length && results.every((result) => result.verdict !== 'fail') ? 0 : 1;
+const done = results.filter(Boolean);
+const counts = {};
+for (const { verdict } of done) counts[verdict] = (counts[verdict] ?? 0) + 1;
+console.log(Object.entries(counts).map(([verdict, count]) => `${count} ${verdict}`).join(', '));
+if (passedOnSecondTry.length) console.log(`passed only on the second try: ${passedOnSecondTry.join(', ')}`);
+process.exitCode = done.length === runPairs.length && done.every((result) => result.verdict !== 'fail') ? 0 : 1;

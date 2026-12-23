@@ -5,13 +5,19 @@ import { resolveAppRoute } from '../../src/site/routes.js';
 
 const pairs = JSON.parse(readFileSync('tests/parity/pairs.json', 'utf8'));
 
+// The component state that a path shows. A path that is not a detail page gives `undefined:undefined`.
+const stateOf = (pathname) => {
+	const { shader, variantId } = resolveAppRoute({ pathname, search: '' }, READY_SHADERS);
+	return `${shader?.id}:${variantId ?? shader?.variants?.[0]?.id}`;
+};
+
+it('compares the same component state on both sides', () => {
+	const different = pairs.filter((pair) => stateOf(pair.reference) !== stateOf(pair.port));
+	expect(different.map((pair) => pair.name)).toEqual([]);
+});
+
 it('has a pair for each visible component state', () => {
-	const covered = new Set(
-		pairs.map((pair) => {
-			const { shader, variantId } = resolveAppRoute({ pathname: pair.port, search: '' }, READY_SHADERS);
-			return `${shader?.id}:${variantId ?? shader?.variants?.[0]?.id}`;
-		})
-	);
+	const covered = new Set(pairs.map((pair) => stateOf(pair.port)));
 	const states = VISIBLE_READY_SHADERS.flatMap((shader) =>
 		(shader.variants?.length ? shader.variants : [undefined]).map((variant) => `${shader.id}:${variant?.id}`)
 	);
