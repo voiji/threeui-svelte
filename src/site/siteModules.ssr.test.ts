@@ -17,6 +17,7 @@ describe('site modules in Node', () => {
 				'./catalog/data.ts',
 				'./catalog/loaders.ts',
 				'./catalog/publicShaders.ts',
+				'./browse/browseResults.ts',
 				'./routes.ts',
 				'./routeEntries.ts',
 				'./seo.ts',
