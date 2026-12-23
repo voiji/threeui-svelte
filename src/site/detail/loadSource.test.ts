@@ -54,7 +54,8 @@ describe('loadSource', () => {
 			const text = await loadSource(file);
 			expect(new TextEncoder().encode(text).length, file.path).toBe(file.bytes);
 		}
-	});
+		// The loop awaits about 300 imports one by one; on a cold cache it can pass the default 5000 ms.
+	}, 30_000);
 
 	it('fetches a static file once, from its site path', async () => {
 		const fetch = stubFetch(new Response('<p>page</p>'));

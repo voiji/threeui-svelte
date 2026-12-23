@@ -1,7 +1,7 @@
 import type { SourceFile } from '../catalog/sources.js';
 import { siteHref } from '../shell/siteUrl.js';
 
-/** The page does not show a file over this size. Four pages in `static/` have 2.3 to 16.5 MB. */
+/** The page does not show a file over this size. Four pages in `static/` have 2.4 to 16.8 MB. */
 export const MAX_SHOWN_SOURCE_BYTES = 1_000_000;
 
 // Each file is a lazy chunk. The files in static/ are not here, because the build already serves them.
