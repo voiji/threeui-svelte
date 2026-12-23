@@ -16,7 +16,7 @@
 	let { tabs, selected, label, baseId, onselect }: Props = $props();
 
 	function onkeydown(event: KeyboardEvent & { currentTarget: HTMLElement }, index: number) {
-		const target = arrowKeyTarget(event.key, index, tabs.length, 'horizontal');
+		const target = arrowKeyTarget(event, index, tabs.length, 'horizontal');
 		if (target === undefined) return;
 		event.preventDefault();
 		onselect(tabs[target].id);

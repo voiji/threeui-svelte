@@ -39,7 +39,8 @@ export function usageText(shader: ReadyShader, variant: ShaderVariant | undefine
 		`\timport { ${name} } from '${packageEntry(name)}';`,
 		'</script>',
 		'',
-		'<div style="height: 480px">',
+		// Some components are absolutely positioned, so the parent needs a position as well as a height.
+		'<div style="position: relative; height: 480px">',
 		...element,
 		'</div>',
 		''

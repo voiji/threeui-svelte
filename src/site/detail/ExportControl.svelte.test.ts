@@ -57,8 +57,8 @@ async function openMenu() {
 	await settle();
 }
 
-function press(key: string) {
-	const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+function press(key: string, modifiers: KeyboardEventInit = {}) {
+	const event = new KeyboardEvent('keydown', { ...modifiers, key, bubbles: true, cancelable: true });
 	document.activeElement!.dispatchEvent(event);
 	flushSync();
 	return event;
@@ -135,6 +135,14 @@ describe('ExportControl', () => {
 		expect(document.activeElement).toBe(items()[0]);
 		press('End');
 		expect(document.activeElement).toBe(items()[1]);
+		unmount(app);
+	});
+
+	it('leaves an arrow key with a modifier to the browser', async () => {
+		const { app } = render();
+		await openMenu();
+		expect(press('ArrowDown', { altKey: true }).defaultPrevented).toBe(false);
+		expect(document.activeElement).toBe(items()[0]);
 		unmount(app);
 	});
 

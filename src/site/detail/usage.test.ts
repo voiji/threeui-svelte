@@ -28,7 +28,7 @@ describe('usageText', () => {
 			"\timport { WireframeForms } from '@voiji/threeui-svelte';",
 			'</script>',
 			'',
-			'<div style="height: 480px">',
+			'<div style="position: relative; height: 480px">',
 			'\t<WireframeForms',
 			`\t\tvariant="${variant.props.variant}"`
 		]);

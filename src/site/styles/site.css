@@ -952,7 +952,7 @@ kbd {
   flex: none;
   flex-direction: column;
   width: 224px;
-  height: calc(100dvh - 16px);
+  height: auto;
   padding: 32px 0;
 }
 
@@ -2386,7 +2386,7 @@ tbody tr:not(:last-child) {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: auto;
+  margin-top: 24px;
   font-size: 12px;
 }
 

@@ -97,7 +97,7 @@
 
 	function onmenukeydown(event: KeyboardEvent) {
 		const items = menuItems();
-		const target = arrowKeyTarget(event.key, items.indexOf(event.target as HTMLElement), items.length, 'vertical');
+		const target = arrowKeyTarget(event, items.indexOf(event.target as HTMLElement), items.length, 'vertical');
 		if (target === undefined) return;
 		event.preventDefault();
 		items[target].focus();

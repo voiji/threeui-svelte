@@ -35,6 +35,11 @@ describe('catalog data', () => {
 		expect(mediaFields).toHaveLength(267 + 162 + 1);
 	});
 
+	test('names no React renderer', () => {
+		const rows = READY_SHADERS.flatMap((shader) => shader.contract.map((row) => `${shader.id}: ${row.value}`));
+		expect(rows.filter((row) => /react/i.test(row))).toEqual([]);
+	});
+
 	test('getReadyShader finds an entry by id, and falls back to the first entry as React did', () => {
 		expect(getReadyShader('crt').importName).toBe('CrtBackground');
 		expect(getReadyShader('no-such-id')).toBe(publicShaders.READY_SHADERS[0]);

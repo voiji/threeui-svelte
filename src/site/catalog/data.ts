@@ -7669,7 +7669,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "name": "renderer",
         "type": "host",
-        "value": "React DOM + scoped CSS"
+        "value": "DOM + scoped CSS"
       },
       {
         "name": "source",
@@ -8983,7 +8983,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "name": "renderer",
         "type": "host",
-        "value": "React DOM + scoped CSS"
+        "value": "DOM + scoped CSS"
       },
       {
         "name": "source",
@@ -9049,7 +9049,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "name": "renderer",
         "type": "host",
-        "value": "React DOM + scoped CSS"
+        "value": "DOM + scoped CSS"
       },
       {
         "name": "source",

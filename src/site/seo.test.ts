@@ -93,7 +93,9 @@ describe('buildRouteSeo', () => {
 	it('describes the Svelte package on the installation page', () => {
 		const result = seo('/installation');
 		expect(result.title).toBe('Install ThreeUI for Svelte | ThreeUI');
-		expect(result.description).toContain('@voiji/threeui-svelte');
+		expect(result.description).toBe(
+			'Install @voiji/threeui-svelte, check the requirements, and copy a usage example.'
+		);
 		expect(result.structuredData).toMatchObject({ headline: 'Install ThreeUI for Svelte' });
 	});
 

@@ -21,8 +21,8 @@ function render() {
 const tabs = () => [...document.querySelectorAll<HTMLElement>('[role="tablist"] > [role="tab"]')];
 const selected = () => tabs().filter((tab) => tab.getAttribute('aria-selected') === 'true');
 
-function press(key: string) {
-	const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+function press(key: string, modifiers: KeyboardEventInit = {}) {
+	const event = new KeyboardEvent('keydown', { ...modifiers, key, bubbles: true, cancelable: true });
 	document.activeElement!.dispatchEvent(event);
 	flushSync();
 	return event;
@@ -68,6 +68,15 @@ describe('TabList', () => {
 		expect(onselect).toHaveBeenCalledTimes(5);
 		expect(press('ArrowDown').defaultPrevented).toBe(false);
 		expect(onselect).toHaveBeenCalledTimes(5);
+		unmount(app);
+	});
+
+	it.each(['altKey', 'ctrlKey', 'metaKey', 'shiftKey'])('leaves an arrow key with %s to the browser', (modifier) => {
+		const { app, onselect } = render();
+		tabs()[0].focus();
+		expect(press('ArrowLeft', { [modifier]: true }).defaultPrevented).toBe(false);
+		expect(onselect).not.toHaveBeenCalled();
+		expect(document.activeElement).toBe(tabs()[0]);
 		unmount(app);
 	});
 });

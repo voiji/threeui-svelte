@@ -67,6 +67,15 @@ describe('InstallationPage', () => {
 		);
 	});
 
+	it('says how to size the parent element, as its example does', () => {
+		expect(one('#example + p').textContent!.replace(/\s+/g, ' ')).toContain(
+			'so give the parent a height and position: relative.'
+		);
+		expect(one('#example ~ .code-card pre.code').textContent).toContain(
+			'<div style="position: relative; height: 480px">'
+		);
+	});
+
 	it('shows the requirements', () => {
 		const rows = all('tbody tr').map((row) => [...row.children].map((cell) => cell.textContent));
 		expect(rows).toEqual(REQUIREMENTS.map((row) => [row.name, row.type, row.value]));

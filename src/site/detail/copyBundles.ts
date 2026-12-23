@@ -178,7 +178,7 @@ export function buildCopyPrompt(options: CopyPromptOptions): string {
 		'## Rules',
 		'',
 		`- Use \`<${name} />\` with the props of the usage above.`,
-		'- Give the parent element a height, because the component fills its parent.',
+		'- Give the parent element a height and `position: relative`, because the component fills its parent.',
 		'- If the install fails, stop and report the error.',
 		'- After the change, open the page in a browser. Check that the component renders and that the console shows no error.',
 		''

@@ -159,6 +159,7 @@ describe('ShaderPreview', () => {
 		const { app, props } = render({ shader: predictive, props: { fail: true } });
 		await settle();
 		expect(one('.preview [role="status"]').textContent).toBe('The preview stopped because of an error.');
+		expect(one('.preview-fps-meter')).toBeNull();
 		expect(log).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('render failed') }));
 
 		props.props = { fail: false };
@@ -166,6 +167,7 @@ describe('ShaderPreview', () => {
 		one<HTMLButtonElement>('button[aria-label="Restart animation"]').click();
 		flushSync();
 		expect(one('.preview [role="status"]')).toBeNull();
+		expect(one('.preview-fps-meter')).not.toBeNull();
 		expect(one('.fake-effect')).not.toBeNull();
 		unmount(app);
 	});

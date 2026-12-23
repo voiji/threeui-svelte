@@ -100,7 +100,7 @@ export function buildRouteSeo(
 
   if (route.page === "installation") {
     title = brandedTitle("Install ThreeUI for Svelte");
-    description = "Install @voiji/threeui-svelte, check peer requirements, and verify your first interactive Three.js component.";
+    description = "Install @voiji/threeui-svelte, check the requirements, and copy a usage example.";
     structuredData = {
       "@context": "https://schema.org",
       "@type": "TechArticle",

@@ -63,12 +63,12 @@
 		{#key instance}
 			<svelte:boundary onerror={(error) => console.error(error)}>
 				<Preview {...props} {...staticProps(shader.id, siteHref)} />
+				<PreviewFpsMeter sampleKey={instance} />
 				{#snippet failed()}
 					<div class="preview-loading" role="status">The preview stopped because of an error.</div>
 				{/snippet}
 			</svelte:boundary>
 		{/key}
-		<PreviewFpsMeter sampleKey={instance} />
 		<div class="tools">
 			<button
 				type="button"

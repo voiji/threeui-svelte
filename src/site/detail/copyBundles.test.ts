@@ -99,6 +99,12 @@ describe('buildCopyPrompt', () => {
 		expect(text).not.toContain('Three.js, so the command');
 	});
 
+	it('tells the reader to position and size the parent, as the usage does', () => {
+		const text = promptOf('gallery');
+		expect(text).toContain('- Give the parent element a height and `position: relative`');
+		expect(text).toContain('<div style="position: relative; height: 480px">');
+	});
+
 	it('adds the peer packages and the entry of a Three.js component', () => {
 		const text = promptOf('gallery');
 		expect(text).toContain('npm install @voiji/threeui-svelte three @threlte/core\n');
