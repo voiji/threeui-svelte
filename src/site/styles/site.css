@@ -2143,6 +2143,10 @@ pre {
   white-space: pre;
 }
 
+.source-code a {
+  text-decoration: underline;
+}
+
 .table-wrap {
   overflow-x: auto;
   padding: 0 12px;
