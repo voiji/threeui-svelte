@@ -1916,11 +1916,10 @@ pre {
   height: 100%;
   margin: 0;
   opacity: 0;
-  cursor: ew-resize;
-  touch-action: none;
+  pointer-events: none;
 }
 
-.slider-control:has(input[type="range"]:active) .slider-knob {
+.slider-control:active .slider-knob {
   background: var(--foreground-muted);
 }
 
@@ -3679,6 +3678,7 @@ tbody tr:not(:last-child) {
 
 .slider-control {
   cursor: ew-resize;
+  touch-action: none;
 }
 
 .panel-head .icon-btn:hover,

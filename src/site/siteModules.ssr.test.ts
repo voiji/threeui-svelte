@@ -12,6 +12,7 @@ describe('site modules in Node', () => {
 	it('finds the site modules', () => {
 		expect(Object.keys(modules)).toEqual(
 			expect.arrayContaining([
+				'./detail/formatBytes.ts',
 				'./catalog/contract.generated.ts',
 				'./catalog/contract.ts',
 				'./catalog/data.ts',
