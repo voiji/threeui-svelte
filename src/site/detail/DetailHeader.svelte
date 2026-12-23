@@ -1,5 +1,5 @@
 <!--
-	The head of a detail page (React ShaderDocumentation.tsx:545-591). Plan 4c puts the export
+	The head of a detail page (React ShaderDocumentation.tsx:545-591). The page puts the export
 	control into `actions`.
 -->
 <script lang="ts">
@@ -33,10 +33,10 @@
 		{#key shader.id}
 			<ShaderTags tags={shader.tags} />
 		{/key}
-		<span class="metric-tag" title={viewLabel} aria-label={viewLabel}>
+		<span class="metric-tag" role="img" title={viewLabel} aria-label={viewLabel}>
 			<Icon name="eye" />{metrics.views.toLocaleString()}
 		</span>
-		<span class="metric-tag" title={copyLabel} aria-label={copyLabel}>
+		<span class="metric-tag" role="img" title={copyLabel} aria-label={copyLabel}>
 			<Icon name="copy" />{metrics.copies.toLocaleString()}
 		</span>
 	</div>

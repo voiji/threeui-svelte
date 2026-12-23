@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { installCommand, needsThree, PACKAGE_NAME, packageEntry, THREE_COMPONENTS } from './packageEntry.js';
-import { VISIBLE_READY_SHADERS } from './publicShaders.js';
+import { READY_SHADERS, VISIBLE_READY_SHADERS } from './publicShaders.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
@@ -35,6 +35,14 @@ describe('the package entry', () => {
 			expect(exported[packageEntry(importName)], importName).toContain(importName);
 		}
 		expect(VISIBLE_READY_SHADERS.filter(({ importName }) => needsThree(importName))).toHaveLength(7);
+	});
+
+	it('leaves the old Three.js version out of the catalog text, because the ports use the installed package', () => {
+		const texts = READY_SHADERS.filter(({ importName }) => needsThree(importName)).flatMap((shader) => [
+			shader.runtime,
+			...shader.contract.map((row) => row.value)
+		]);
+		expect(texts.filter((text) => /Three\.js r\d/.test(text))).toEqual([]);
 	});
 });
 

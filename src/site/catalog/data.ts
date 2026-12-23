@@ -9484,7 +9484,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
     "label": "Gallery",
     "thumbnail": "/thumbnails/gallery.jpg",
     "description": "The isolated Vantrix hero image ribbon: sixteen curved editorial panels orbiting a vertical cylindrical rail on a quiet paper grid.",
-    "runtime": "Three.js r149",
+    "runtime": "Three.js",
     "origin": "Aura local HTML",
     "sourceCommit": "SHA-256 f7a576d4db08",
     "sourceFiles": [
@@ -9902,7 +9902,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
     "label": "Temple Night",
     "thumbnail": "/thumbnails/temple-night.jpg",
     "description": "Kage’s procedural Kyoto mountain temple after dark, with the exact authored architecture, rain, mist, leaves, pointer wisps, camera composition, and bloom pipeline.",
-    "runtime": "Three.js r149",
+    "runtime": "Three.js",
     "origin": "HTML Pages",
     "sourceCommit": "4399487d2fb42bce39c7b032fbbb50d230bf4f0b",
     "sourceFiles": [
@@ -9919,7 +9919,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "name": "renderer",
         "type": "host",
-        "value": "Three.js r149"
+        "value": "Three.js"
       },
       {
         "name": "variant",
@@ -10303,7 +10303,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
     "label": "Bookshelf",
     "thumbnail": "/thumbnails/bookshelf.jpg",
     "description": "The exact seven-volume Bookshelf collection with its authored room, carousel shelf, individual cover artwork, foil, pages, inspection, opening, and page-turn system.",
-    "runtime": "Three.js r165",
+    "runtime": "Three.js",
     "origin": "The Bookshelf",
     "sourceCommit": "6ef16625e670b0285bb689bdebffc1d728c6deb1",
     "sourceFiles": [
@@ -10320,7 +10320,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "name": "renderer",
         "type": "host",
-        "value": "Three.js r165"
+        "value": "Three.js"
       },
       {
         "name": "collection",
@@ -10381,7 +10381,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
     "label": "Structure Flow",
     "thumbnail": "/thumbnails/structure-flow.jpg",
     "description": "Thirteen authored Three.js field studies collected as one family, spanning particle domes, horizons, orbital systems, matrices, topology, fluid fields, embers, and vortexes.",
-    "runtime": "Three.js r128–r160",
+    "runtime": "Three.js",
     "origin": "Neuform export",
     "sourceCommit": "SHA-256 40eb5bac81e3",
     "sourceFiles": [
@@ -10405,7 +10405,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "name": "renderer",
         "type": "variant",
-        "value": "Three.js r128–r160"
+        "value": "Three.js"
       },
       {
         "name": "variants",
@@ -11162,7 +11162,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
     "label": "Emerald Horizon",
     "thumbnail": "/thumbnails/emerald-horizon.jpg",
     "description": "A deep emerald shader glow rising from an organic moving horizon.",
-    "runtime": "Three.js r128",
+    "runtime": "Three.js",
     "origin": "Neuform export",
     "sourceCommit": "SHA-256 66211b279456",
     "sourceFiles": [
@@ -11179,7 +11179,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "name": "renderer",
         "type": "host",
-        "value": "Three.js r128"
+        "value": "Three.js"
       },
       {
         "name": "geometry",
@@ -11269,7 +11269,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
     "label": "Orbital Sphere",
     "thumbnail": "/thumbnails/orbital-sphere.jpg",
     "description": "A violet particle synthesis sphere with six encrypted orbital rings and luminous data nodes.",
-    "runtime": "Three.js r128",
+    "runtime": "Three.js",
     "origin": "Neuform export",
     "sourceCommit": "SHA-256 2fde5ec9da60",
     "sourceFiles": [
@@ -11286,7 +11286,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "name": "renderer",
         "type": "host",
-        "value": "Three.js r128"
+        "value": "Three.js"
       },
       {
         "name": "particles",
@@ -11385,7 +11385,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
     "label": "Dot Matrix",
     "thumbnail": "/thumbnails/dot-matrix.jpg",
     "description": "A cyan breathing dot matrix with radial depth fade and smoothed pointer drift, extracted from the exact Neuform uplink background.",
-    "runtime": "Three.js r128",
+    "runtime": "Three.js",
     "origin": "Neuform export",
     "sourceCommit": "SHA-256 de2d7aded998",
     "sourceFiles": [
@@ -11402,7 +11402,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "name": "renderer",
         "type": "host",
-        "value": "Three.js r128"
+        "value": "Three.js"
       },
       {
         "name": "geometry",
@@ -11508,7 +11508,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
     "label": "Warp Field",
     "thumbnail": "/thumbnails/warp-field.jpg",
     "description": "Nexus’s focused hero warp: 400 emerald additive streaks and 40 luminous tiles streaming through an authored deep-space fog field.",
-    "runtime": "Three.js r128",
+    "runtime": "Three.js",
     "origin": "Neuform export",
     "sourceCommit": "SHA-256 bd7c486164d8",
     "sourceFiles": [
@@ -11525,7 +11525,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "name": "renderer",
         "type": "host",
-        "value": "Three.js r128"
+        "value": "Three.js"
       },
       {
         "name": "variant",
@@ -13464,7 +13464,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
     "label": "Animated Top Dock",
     "thumbnail": "/thumbnails/animated-top-dock.jpg",
     "description": "Sable’s proximity-spring menu in four fits: the authored centred dock, a modern command bar, a fitted pixel-terminal strip, and a vertical refracting Three.js glass rail.",
-    "runtime": "DOM + CSS + WebGL + Three.js r128",
+    "runtime": "DOM + CSS + WebGL + Three.js",
     "origin": "Sable V1 + ThreeUI original",
     "sourceCommit": "5a736cd3c1f6f19802f61ebb10e1701b9f7aa26e",
     "sourceFiles": [
@@ -13484,7 +13484,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "name": "renderer",
         "type": "variant",
-        "value": "DOM + CSS, raw WebGL, or Three.js r128"
+        "value": "DOM + CSS, raw WebGL, or Three.js"
       },
       {
         "name": "variant",

@@ -2,7 +2,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadEnv } from 'vite';
 import { describe, expect, it } from 'vitest';
-import { READY_SHADERS } from '#site/catalog/publicShaders.js';
+import { READY_SHADERS, VISIBLE_READY_SHADERS } from '#site/catalog/publicShaders.js';
+import { entrySources } from '#site/catalog/sources.js';
+import { STATIC_PAGES } from '#site/catalog/staticPages.js';
 import { prerenderRoutes } from '#site/routeEntries.js';
 import { resolveAppRoute } from '#site/routes.js';
 import { siteAddress, siteRoot } from '#site/siteAddress.js';
@@ -74,6 +76,37 @@ describe('the prerendered site', () => {
 		const indexable = routes.tag.filter((path) => robots(html(path))?.startsWith('index'));
 		expect(indexable).toHaveLength(20);
 		expect(robots(html('/browse/tag/webgl'))).toBe('index, follow, max-image-preview:large');
+	});
+
+	it('writes the whole detail page of each entry and variant, with the thumbnail and without the component', () => {
+		for (const path of [...routes.detail, ...routes.variant]) {
+			const page = html(path);
+			const route = resolveAppRoute({ pathname: path }, READY_SHADERS);
+			if (route.page !== 'shader') throw new Error(`${path} is not a detail page`);
+			for (const id of ['usage', 'contract', 'installation', 'integrity']) {
+				expect(page.split(` id="${id}"`), `${path}#${id}`).toHaveLength(2);
+			}
+			expect(page, path).toContain('class="preview-thumbnail"');
+			expect(page, path).not.toContain('preview-fps-meter');
+			const contract = page.slice(page.indexOf(' id="contract"'), page.indexOf(' id="installation"'));
+			expect(contract.match(/<tr>/g), path).toHaveLength(route.shader.contract.length + 1);
+		}
+	});
+
+	it('writes the sections of the installation page', () => {
+		const page = html('/installation');
+		for (const id of ['package', 'example', 'requirements', 'three', 'static-files']) {
+			expect(page, id).toContain(` id="${id}"`);
+		}
+	});
+
+	it('serves each static file that a preview, a copy command or the Code tab names', () => {
+		const urls = VISIBLE_READY_SHADERS.flatMap((shader) =>
+			entrySources(shader.id).files.flatMap((file) => (file.url ? [file.url] : []))
+		);
+		const pages = Object.values(STATIC_PAGES).flatMap((page) => [page.path, ...page.copies.map((copy) => `/${copy}`)]);
+		expect(urls.length).toBeGreaterThan(0);
+		for (const url of [...urls, ...pages]) expect(existsSync(join(BUILD, url)), url).toBe(true);
 	});
 
 	it('moves a legacy page with a <noscript> meta refresh only', () => {

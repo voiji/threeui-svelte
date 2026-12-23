@@ -12,5 +12,8 @@
 {/if}
 <!-- Both kinds of this file, detail and legacy, resolve to a shader route. -->
 {#if data.route.page === 'shader'}
-	<ShaderDetail shader={data.route.shader} variantId={data.route.variantId} />
+	<!-- Another entry starts with its own settings, tab and menu. A change of variant keeps them. -->
+	{#key data.route.shader.id}
+		<ShaderDetail shader={data.route.shader} variantId={data.route.variantId} />
+	{/key}
 {/if}
