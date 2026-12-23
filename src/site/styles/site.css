@@ -2230,7 +2230,8 @@ tbody tr:not(:last-child) {
   margin: 64px 6px 0;
 }
 
-.pager button {
+.pager button,
+.pager a {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -2240,7 +2241,8 @@ tbody tr:not(:last-child) {
   text-align: left;
 }
 
-.pager button:hover {
+.pager button:hover,
+.pager a:hover {
   filter: brightness(1.12);
 }
 
@@ -3530,7 +3532,8 @@ tbody tr:not(:last-child) {
 .table-wrap,
 .integrity,
 .dialog,
-.pager button {
+.pager button,
+.pager a {
   border: 0.5px solid var(--border);
 }
 
@@ -3610,7 +3613,8 @@ tbody tr:not(:last-child) {
 .integrity,
 .export-menu,
 .dialog,
-.pager button {
+.pager button,
+.pager a {
   background: var(--surface);
 }
 
