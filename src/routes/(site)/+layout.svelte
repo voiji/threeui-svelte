@@ -55,7 +55,7 @@
 	<button class="icon-btn" type="button" aria-label="Open navigation" onclick={() => shell.toggleSidebar()}>
 		<Icon name="menu" />
 	</button>
-	<a class="topbar-brand-button" href={siteHref(STATIC_ROUTE_PATHS.browse)} aria-label="Browse ThreeUI">
+	<a class="topbar-brand-button" href={siteHref(STATIC_ROUTE_PATHS.browse)} aria-label="Browse threeui-svelte">
 		<BrandMark compact />
 	</a>
 	<div class="topbar-actions">

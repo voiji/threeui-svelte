@@ -552,7 +552,7 @@ svg {
 
 .brand-wordmark {
   display: block;
-  width: 72px;
+  width: 120px;
   height: auto;
   flex: none;
   color: var(--foreground);
@@ -568,7 +568,7 @@ svg {
 }
 
 .topbar-brand .brand-wordmark {
-  width: 47px;
+  width: 80px;
 }
 
 .topbar-brand-button {
@@ -2810,6 +2810,13 @@ tbody tr:not(:last-child) {
 
   .controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The narrowest phones: center the logo between the buttons, or it touches the theme buttons. */
+@media (max-width: 359px) {
+  .topbar {
+    grid-template-columns: 28px 1fr 92px;
   }
 }
 

@@ -59,7 +59,7 @@
 <aside class={['sidebar', shell.sidebarOpen && 'open']} id="sidebar">
 	<div class="sb-head">
 		<div class="sb-brand-row">
-			<a class="brand-button" href={siteHref(STATIC_ROUTE_PATHS.browse)} aria-label="Browse ThreeUI">
+			<a class="brand-button" href={siteHref(STATIC_ROUTE_PATHS.browse)} aria-label="Browse threeui-svelte">
 				<BrandMark />
 			</a>
 			<GitHubStars />
