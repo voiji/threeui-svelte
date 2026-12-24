@@ -1,6 +1,6 @@
 {
   "name": "@voiji/threeui-svelte",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.0",
   "description": "Svelte 5 and Threlte port of the ThreeUI Community components: shaders, Three.js scenes, and interactive templates.",
   "license": "MIT",
   "type": "module",
