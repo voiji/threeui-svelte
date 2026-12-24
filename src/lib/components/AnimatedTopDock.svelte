@@ -791,8 +791,8 @@
   padding: 0.08em 0 0.14em;
   color: transparent;
   background: linear-gradient(180deg, #ffffff 16%, rgba(255, 255, 255, 0.3));
-  background-clip: text;
   -webkit-background-clip: text;
+  background-clip: text;
   font-size: clamp(30px, 7.6cqw, 150px);
   font-weight: 400;
   line-height: 1.04;
