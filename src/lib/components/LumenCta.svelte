@@ -139,8 +139,8 @@
   background: rgba(255, 255, 255, 0.018);
   outline-color: rgba(255, 255, 255, 0.2);
   box-shadow: none;
-  backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   transition: background 0.25s ease, outline-color 0.25s ease;
 }
 

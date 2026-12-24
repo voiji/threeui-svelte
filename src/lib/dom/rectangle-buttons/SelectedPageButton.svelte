@@ -304,8 +304,8 @@
   font-variation-settings: "wdth" 100, "opsz" 14;
   letter-spacing: -.004em;
   box-shadow: 0 12px 34px -22px rgba(255, 255, 255, .35);
-  backdrop-filter: blur(16px) saturate(1.25);
   -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
   transition: transform .5s cubic-bezier(.22, 1, .36, 1), background .4s ease, color .4s ease, box-shadow .5s cubic-bezier(.22, 1, .36, 1);
 }
 .threeui-page-button--aster::before {
