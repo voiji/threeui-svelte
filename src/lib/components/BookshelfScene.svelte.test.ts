@@ -1,13 +1,14 @@
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { BookshelfCallbacks } from '../scenes/bookshelf/bookshelfRenderer.js';
-import { FakeResizeObserver, installFakeObservers } from '../test-utils/observers.js';
+import { FakeIntersectionObserver, FakeResizeObserver, installFakeObservers } from '../test-utils/observers.js';
 import BookshelfScene from './BookshelfScene.svelte';
 
 // jsdom has no WebGL, so a fake factory stands in for the 4,241-line module.
 const fake = vi.hoisted(() => ({
 	create: vi.fn(),
 	resize: vi.fn(),
+	setVisible: vi.fn(),
 	dispose: vi.fn()
 }));
 
@@ -55,7 +56,7 @@ function fakeRenderer() {
 	const ready = new Promise<void>((_resolve, rejectReady) => {
 		reject = rejectReady;
 	});
-	return { renderer: { ready, resize: fake.resize, dispose: fake.dispose }, reject };
+	return { renderer: { ready, resize: fake.resize, setVisible: fake.setVisible, dispose: fake.dispose }, reject };
 }
 
 function render(props: Record<string, unknown> = {}) {
@@ -93,6 +94,7 @@ describe('BookshelfScene', () => {
 		fake.create.mockReset();
 		fake.create.mockReturnValue(control.renderer);
 		fake.resize.mockReset();
+		fake.setVisible.mockReset();
 		fake.dispose.mockReset();
 	});
 
@@ -136,6 +138,19 @@ describe('BookshelfScene', () => {
 		expect(target).toBe(canvas);
 		expect(Object.keys(given).sort()).toEqual(['onError', 'onReady']);
 		unmount(component);
+	});
+
+	test('pauses the renderer while the host is out of view', () => {
+		const { component, root } = render();
+		const [observer] = FakeIntersectionObserver.instances;
+		expect([...observer.targets]).toEqual([root]);
+		expect(observer.options?.rootMargin).toBe('80px');
+		observer.emit(false);
+		expect(fake.setVisible.mock.calls).toEqual([[false]]);
+		observer.emit(true);
+		expect(fake.setVisible.mock.calls).toEqual([[false], [true]]);
+		unmount(component);
+		expect(observer.disconnected).toBe(true);
 	});
 
 	test('observes the host and resizes the renderer on each report', () => {

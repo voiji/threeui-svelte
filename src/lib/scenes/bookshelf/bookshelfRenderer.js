@@ -346,6 +346,8 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
     let currentSpread = 0;
     let pointerDirty = false;
     let suspended = false;
+    // Separate from `suspended`: a scene that loads off screen must still get its wood texture.
+    let offscreen = false;
     let viewWidth = Math.max(1, experience.clientWidth);
     let viewHeight = Math.max(1, experience.clientHeight);
     let detailViewOffsetX = 0;
@@ -3857,7 +3859,7 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
     }
 
     function requestFrame() {
-      if (!rafId && !suspended) {
+      if (!rafId && !suspended && !offscreen) {
         rafId = requestAnimationFrame(frame);
       }
     }
@@ -3996,6 +3998,23 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
           cancelAnimationFrame(rafId);
           rafId = 0;
         }
+      }
+    }
+
+    /** Port addition: React kept drawing while the scene was scrolled out of view. */
+    function setVisible(visible) {
+      if (destroyed || offscreen === !visible) return;
+      offscreen = !visible;
+      // Before `initialize` creates the renderer there is no loop to stop or start.
+      if (!renderer) return;
+      if (visible) {
+        lastTime = performance.now();
+        requestFrame();
+      } else {
+        settlePageDrag(true);
+        resetDetailPress();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
       }
     }
 
@@ -4216,6 +4235,7 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
   return {
     ready,
     resize: () => { if (renderer && !destroyed) resize(); },
+    setVisible,
     open: () => { if (mode === "hero" && renderer) openDetail(canvas); },
     openSelected: () => { if (mode === "hero" && renderer) openDetail(canvas); },
     close: () => { if (mode === "detail" && renderer) closeDetail(); },

@@ -4,10 +4,12 @@ export type BookshelfCallbacks = {
 	onError?: (message: string) => void;
 };
 
-/** The renderer that `createBookshelfRenderer` returns. The wrapper uses these three members. */
+/** The renderer that `createBookshelfRenderer` returns. The wrapper uses these four members. */
 export type BookshelfRenderer = {
 	ready: Promise<void>;
 	resize: () => void;
+	/** Stops the frame loop while the scene is out of view. */
+	setVisible: (visible: boolean) => void;
 	dispose: () => void;
 };
 

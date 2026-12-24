@@ -52,7 +52,7 @@ const COUNTS: Record<string, [files: number, assets: number]> = {
 	'temple-night': [7, 0],
 	landscape: [5, 0],
 	'japanese-tower': [5, 0],
-	bookshelf: [5, 0],
+	bookshelf: [6, 0],
 	'structure-flow': [53, 0],
 	'warp-field': [13, 0],
 	'engraved-certificate': [7, 0],

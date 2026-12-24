@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments';
 	import { untrack } from 'svelte';
+	import { observeVisibility } from '../attachments/observeVisibility.js';
 	import { createBookshelfRenderer, type BookshelfRenderer } from '../scenes/bookshelf/bookshelfRenderer.js';
 	import type { BookshelfSceneProps } from '../scenes/bookshelf/props.js';
 
@@ -45,10 +46,15 @@
 
 			const resizeObserver = new ResizeObserver(() => renderer.resize());
 			resizeObserver.observe(host);
+			// The margin starts the loop just before the scene scrolls into view.
+			const stopVisibility = observeVisibility(host, (visible) => renderer.setVisible(visible), {
+				rootMargin: '80px'
+			});
 
 			return () => {
 				disposed = true;
 				resizeObserver.disconnect();
+				stopVisibility();
 				renderer.dispose();
 			};
 		});
