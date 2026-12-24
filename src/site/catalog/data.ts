@@ -8503,7 +8503,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
     "category": "Buttons",
     "label": "Circle Buttons",
     "thumbnail": "/thumbnails/circle-buttons.jpg",
-    "description": "Three compact circular icon controls using the exact Dark Glass, Launch, and Dot Border material systems.",
+    "description": "Three compact circular icon controls using the Dark Glass, Launch, and Dot Border material systems.",
     "runtime": "DOM + CSS",
     "origin": "ThreeUI",
     "sourceCommit": "SHA-256 2e85693f7ada",
@@ -8610,7 +8610,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "id": "plus",
         "label": "Plus",
-        "description": "The Launch rectangle's exact amber gradient, 4px base, soft aura, and 2px pressed state around a centered plus glyph.",
+        "description": "The Launch rectangle's amber gradient, 4px base, soft aura, and 2px pressed state around a centered plus glyph.",
         "thumbnail": "/thumbnails/circle-buttons-plus.jpg",
         "preview": "/previews/circle-buttons-plus.webm",
         "props": {
@@ -8816,7 +8816,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "id": "circle",
         "label": "Liquid Orb",
-        "description": "The exact liquid-metal WebGL field measured through a compact 56–72px circular plus control, preserving every original interaction and post-process pass.",
+        "description": "The liquid-metal WebGL field measured through a compact 56–72px circular plus control, preserving every original interaction and post-process pass.",
         "thumbnail": "/thumbnails/liquid-metal-button-circle.jpg",
         "preview": "/previews/liquid-metal-button-circle.webm",
         "props": {
@@ -9901,7 +9901,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
     "category": "Three.js",
     "label": "Temple Night",
     "thumbnail": "/thumbnails/temple-night.jpg",
-    "description": "Kage’s procedural Kyoto mountain temple after dark, with the exact authored architecture, rain, mist, leaves, pointer wisps, camera composition, and bloom pipeline.",
+    "description": "Kage’s procedural Kyoto mountain temple after dark, with the authored architecture, rain, mist, leaves, pointer wisps, camera composition, and bloom pipeline.",
     "runtime": "Three.js",
     "origin": "HTML Pages",
     "sourceCommit": "4399487d2fb42bce39c7b032fbbb50d230bf4f0b",
@@ -9956,7 +9956,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "id": "temple-night",
         "label": "Temple Night",
-        "description": "Kage’s procedural Kyoto mountain temple after dark, with the exact authored architecture, rain, mist, leaves, pointer wisps, camera composition, and bloom pipeline.",
+        "description": "Kage’s procedural Kyoto mountain temple after dark, with the authored architecture, rain, mist, leaves, pointer wisps, camera composition, and bloom pipeline.",
         "thumbnail": "/thumbnails/temple-night.jpg",
         "preview": "/previews/temple-night.webm",
         "props": {
@@ -10302,7 +10302,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
     "category": "Three.js",
     "label": "Bookshelf",
     "thumbnail": "/thumbnails/bookshelf.jpg",
-    "description": "The exact seven-volume Bookshelf collection with its authored room, carousel shelf, individual cover artwork, foil, pages, inspection, opening, and page-turn system.",
+    "description": "The seven-volume Bookshelf collection with its authored room, carousel shelf, individual cover artwork, foil, pages, inspection, opening, and page-turn system.",
     "runtime": "Three.js",
     "origin": "The Bookshelf",
     "sourceCommit": "6ef16625e670b0285bb689bdebffc1d728c6deb1",
@@ -10345,7 +10345,7 @@ export const READY_SHADERS: readonly ReadyShader[] = [
       {
         "name": "assets",
         "type": "embedded",
-        "value": "2 exact owned atlases"
+        "value": "2 owned atlases"
       }
     ]
   },
