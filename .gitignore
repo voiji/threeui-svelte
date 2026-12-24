@@ -11,3 +11,4 @@ coverage
 tests/parity/report/
 tests/parity/report-pages/
 vite.config.ts.timestamp-*
+.vercel

@@ -1,7 +1,7 @@
 name: Release
 
 # Publishing a GitHub release publishes the package to npm. npm accepts this workflow only after the
-# owner adds it as the trusted publisher of the package, which needs a first version on npm (README).
+# owner adds it as the trusted publisher of the package, which needs a first version on npm.
 on:
   release:
     types: [published]
