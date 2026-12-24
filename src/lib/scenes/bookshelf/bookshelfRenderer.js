@@ -368,10 +368,7 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
       key: null,
       softKey: null,
       fill: null,
-      rim: null,
-      backFill: null,
-      spineRake: null,
-      pageRake: null
+      backFill: null
     };
     const themeTargets = {
       floor: new THREE.Color(0xd8c8aa),
@@ -383,8 +380,7 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
       hemisphere: new THREE.Color(0xfff8e8),
       hemisphereGround: new THREE.Color(0x5b4030),
       key: new THREE.Color(0xffe8c2),
-      fill: new THREE.Color(0xd8e3e7),
-      rim: new THREE.Color(0xd5a45e)
+      fill: new THREE.Color(0xd8e3e7)
     };
 
     const pointer = {
@@ -2440,6 +2436,16 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
       roomMaterials.shadow = shadowStrip.material;
     }
 
+    // Port difference: React lit the whole scene with five area lights, which took about three quarters
+    // of the frame time. The port keeps the main softbox, and adds the back-cover light for one book.
+    const BACK_FILL_INTENSITY = 2.7;
+
+    /** 0 on the shelf, 1 while a book is inspected. An invisible light costs nothing. */
+    function setInspectLight(amount) {
+      roomLights.backFill.visible = amount > 0;
+      roomLights.backFill.intensity = BACK_FILL_INTENSITY * amount;
+    }
+
     function addLights() {
       roomLights.hemisphere = new THREE.HemisphereLight(0xfff8e8, 0x5b4030, 0.56);
       scene.add(roomLights.hemisphere);
@@ -2474,33 +2480,12 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
       scene.add(fill);
       roomLights.fill = fill;
 
-      const rim = new THREE.RectAreaLight(0xd5a45e, 3.45, 1.6, 4.8);
-      rim.name = "foil-rake";
-      rim.position.set(3.8, 3.6, -2.1);
-      rim.lookAt(-0.2, 1.5, 0);
-      scene.add(rim);
-      roomLights.rim = rim;
-
-      const backFill = new THREE.RectAreaLight(0xd8e3e7, 2.7, 3.8, 4.8);
+      const backFill = new THREE.RectAreaLight(0xd8e3e7, BACK_FILL_INTENSITY, 3.8, 4.8);
       backFill.name = "back-cover-softbox";
       backFill.position.set(-1.8, 2.9, -4.5);
       backFill.lookAt(-0.1, 1.45, 0);
       scene.add(backFill);
       roomLights.backFill = backFill;
-
-      const spineRake = new THREE.RectAreaLight(0xffe8c2, 1.9, 0.9, 4.6);
-      spineRake.name = "spine-rake";
-      spineRake.position.set(-4.6, 3.2, 1.1);
-      spineRake.lookAt(-0.55, 1.5, 0);
-      scene.add(spineRake);
-      roomLights.spineRake = spineRake;
-
-      const pageRake = new THREE.RectAreaLight(0xfff7e7, 2.15, 1.15, 3.8);
-      pageRake.name = "page-edge-rake";
-      pageRake.position.set(4.2, 4.8, 3.1);
-      pageRake.lookAt(0.65, 1.55, 0);
-      scene.add(pageRake);
-      roomLights.pageRake = pageRake;
     }
 
     function addDust() {
@@ -2553,10 +2538,7 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
       roomLights.key?.color.copy(themeTargets.key);
       roomLights.softKey?.color.copy(themeTargets.key);
       roomLights.fill?.color.copy(themeTargets.fill);
-      roomLights.rim?.color.copy(themeTargets.rim);
       roomLights.backFill?.color.copy(themeTargets.fill);
-      roomLights.spineRake?.color.copy(themeTargets.key);
-      roomLights.pageRake?.color.copy(themeTargets.hemisphere);
       themeMoving = false;
     }
 
@@ -2584,7 +2566,6 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
       themeTargets.hemisphereGround.set(palette.shelf);
       themeTargets.key.set(palette.light);
       themeTargets.fill.set(palette.fill);
-      themeTargets.rim.set(book.foil);
 
       if (!themeInitialized || reducedMotion) {
         themeInitialized = true;
@@ -2622,10 +2603,7 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
       easeColor(roomLights.key?.color, themeTargets.key);
       easeColor(roomLights.softKey?.color, themeTargets.key);
       easeColor(roomLights.fill?.color, themeTargets.fill);
-      easeColor(roomLights.rim?.color, themeTargets.rim);
       easeColor(roomLights.backFill?.color, themeTargets.fill);
-      easeColor(roomLights.spineRake?.color, themeTargets.key);
-      easeColor(roomLights.pageRake?.color, themeTargets.hemisphere);
 
       if (largestGap < 0.0000025) {
         setThemeColorsImmediately();
@@ -3588,6 +3566,7 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
       if (!activeBook) return;
       applyOpeningPose(1);
       mode = "detail";
+      setInspectLight(1);
       transitionTime = 1;
       callbacks.onModeChange?.("detail");
       controls.target.copy(inspectCameraTarget);
@@ -3702,6 +3681,7 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
       controls.target.copy(shelfCameraTarget);
       browseUi.inert = false;
       mode = "hero";
+      setInspectLight(0);
       transitionTime = 0;
       callbacks.onModeChange?.("shelf");
       activeBook = null;
@@ -3826,6 +3806,7 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
           transitionTime + delta / DETAIL_TRANSITION_DURATION
         );
         applyOpeningPose(transitionTime);
+        setInspectLight(transitionTime);
         updatePaginatedBook(activeBook, delta, 0);
         if (transitionTime >= 1) finishOpening();
       } else if (mode === "closing") {
@@ -3834,6 +3815,7 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
           transitionTime + delta / SHELF_TRANSITION_DURATION
         );
         applyClosingPose(transitionTime);
+        setInspectLight(1 - transitionTime);
         updatePaginatedBook(activeBook, delta, 0);
         if (transitionTime >= 1) finishClosing();
       } else if (mode === "hero") {
@@ -4213,6 +4195,9 @@ export function createBookshelfRenderer(host, canvas, callbacks = {}) {
       nextPageButton.addEventListener("click", () => turnPage(1));
       resetButton.addEventListener("click", resetInspectionView);
 
+      // Draw once with the back-cover light, so opening the first book does not wait for new shaders.
+      renderer.render(scene, camera);
+      setInspectLight(0);
       renderer.render(scene, camera);
       loading.hidden = true;
       experience.classList.add("webgl-ready");

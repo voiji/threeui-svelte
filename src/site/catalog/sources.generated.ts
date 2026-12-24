@@ -165,7 +165,7 @@ export const SOURCE_FILES: readonly Omit<SourceFile, 'url'>[] = [
 	{"path":"src/lib/iframes/japanese-tower/tower.ts","language":"typescript","role":"renderer","bytes":1009,"lines":21,"sha256":"31f82da2295e8dc780997804f15b706b5e00ec36adfcff057ea1d9edabe51bf1"},
 	{"path":"static/japanese-tower.html","language":"html","role":"page","bytes":2427104,"lines":3418,"sha256":"f6540fa4c62ac6f9dc0080e2f4fefb00c979a7f78f7b45cb24c8e9dcd0da134c"},
 	{"path":"src/lib/components/BookshelfScene.svelte","language":"svelte","role":"component","bytes":5019,"lines":160,"sha256":"fd384f87c963f2f36e75f3fb8a13e25843c84f1ddc8bd56c72a82d83cbc4aaa4"},
-	{"path":"src/lib/scenes/bookshelf/bookshelfRenderer.js","language":"javascript","role":"renderer","bytes":864056,"lines":4263,"sha256":"e9646c6324a05125ef310e10d64306bf7c6465831de3089cf34ed62544606c31"},
+	{"path":"src/lib/scenes/bookshelf/bookshelfRenderer.js","language":"javascript","role":"renderer","bytes":863620,"lines":4248,"sha256":"fe268978d43189572e08c6738e4a37d023611f3cb113f826a0cde0699a677ee1"},
 	{"path":"src/lib/scenes/bookshelf/bookshelfRenderer.d.ts","language":"typescript","role":"renderer","bytes":638,"lines":20,"sha256":"8a623f2da339e13610ebac35c1ab182e79c015c6c983871ae65b40465e1779f0"},
 	{"path":"src/lib/scenes/bookshelf/props.ts","language":"typescript","role":"renderer","bytes":316,"lines":7,"sha256":"e6c4f30e29f0cfc18c095f21e753232f3fa951e12fdb9f6e1b42a60cf1bc8a66"},
 	{"path":"src/lib/scenes/bookshelf/RoomEnvironment.js","language":"javascript","role":"renderer","bytes":4119,"lines":150,"sha256":"61ffcfb14dfb104d05fd67d8d18a9788de127ee285f880086ea64ef252243d93"},

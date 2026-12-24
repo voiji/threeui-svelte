@@ -100,6 +100,17 @@ The choices:
 1. Accept the difference and document it.
 2. Tune the scene for r181 and later. Then it looks different on the older versions that the package accepts.
 
+**Decision (2026-12-24): choice 1.** The lighter floor stays as it is.
+
+## After stage 5: the speed of Bookshelf
+
+Bookshelf took about 58 ms for each frame on the graphics chip of a Mac, at 2204 x 1240 pixels. The five rectangular area lights caused about 45 ms of it. The owner approved two changes:
+
+- The scene stops drawing while it is scrolled out of view.
+- The scene keeps only the main area light. The back-cover light turns on gradually while a book opens. The lights `foil-rake`, `spine-rake` and `page-edge-rake` are gone.
+
+So Bookshelf differs from React on purpose: the highlights on edges and foil are slightly weaker. The scene draws one more frame while it loads, so that the first book opens without a wait for new shaders.
+
 ## Steps that only the owner can do
 
 1. Push `main` and the tag `react-reference`. The tag is needed to compare with React from a new clone.
