@@ -1,6 +1,6 @@
 # Svelte 5 and Threlte port of ThreeUI Community
 
-Date: 2026-12-17. Status: the owner approved revision 1 and revision 2. Revision 2 corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity check, after research for the implementation plan. Revision 3 records the owner's grey decision for r128 scenes, corrects the component inventory after a full count, and splits stage 3 into six plans. The owner approved revision 3 on 2026-12-17. Revision 4 corrects the route count after a full measurement of the React shell. It also records the owner's stage 4 decisions of 2026-12-21 and splits stage 4 into three plans. The measurement is in `docs/superpowers/specs/2026-12-21-stage-4-inventory.md`. The owner approved revision 4 on 2026-12-21.
+Date: 2026-12-17. Status: the owner approved revision 1 and revision 2. Revision 2 corrects the package layout, the SvelteKit 3 setup, the Threlte color handling, and the parity check, after research for the implementation plan. Revision 3 records the owner's grey decision for r128 scenes, corrects the component inventory after a full count, and splits stage 3 into six plans. The owner approved revision 3 on 2026-12-17. Revision 4 corrects the route count after a full measurement of the React shell. It also records the owner's stage 4 decisions of 2026-12-21 and splits stage 4 into three plans. The measurement is in `docs/superpowers/specs/2026-12-21-stage-4-inventory.md`. The owner approved revision 4 on 2026-12-21. Revision 5 records what stage 5 changed: parity runs on the site pages and on the graphics chip, five pairs test an interaction, `legacy/` and the `/dev/` pages are deleted, and the owner publishes the first version by hand. The owner approved these decisions with the stage 5 plan on 2026-12-24.
 
 ## Goal
 
@@ -47,7 +47,7 @@ The Three.js scenes use three different versions today: `three128` (Three.js r12
 | Large Three.js scenes | Bookshelf and temple night first run as imperative code inside the Threlte `<Canvas>`. They become declarative in later steps. |
 | Three.js version | One current version for all scenes. The `three128` and `three165` aliases stay as development dependencies until the last scene that uses them is ported. |
 | Upstream sync | Removed. The fork is independent. |
-| Package name | `@voiji/threeui-svelte`, published to npm with provenance by a release workflow. |
+| Package name | `@voiji/threeui-svelte`, published to npm with provenance by a release workflow. The owner publishes the first version, `0.1.0-beta.0`, by hand and without provenance. |
 | Repository | `github.com/voiji/threeui-svelte`. |
 | Site framework | SvelteKit 3 with `adapter-static`. Every route is prerendered. |
 | TypeScript | `^6.0.3`. SvelteKit 3 accepts `^6.0.0 \|\| ^7.1.0`, and the newest 7.x release is 7.0.2, which is outside that range. |
@@ -71,7 +71,6 @@ src/
   routes/                 the site pages
   site/                   code that only the site uses: catalog, search, theme, SEO
 static/                   the current public/ folder: iframe pages, fonts, assets
-legacy/                   the React code during the port, deleted at the end
 tests/parity/             the parity tool (Section 4)
 ```
 
@@ -276,7 +275,7 @@ Because the data does not reference components, `+page.ts` can import it during 
 | --- | --- |
 | `App.tsx` route state and `resolveAppRoute` | `+layout.svelte` of the route group `src/routes/(site)/` with sidebar, header, and search, plus route files. `+page.ts` loads by slug and calls `error(404)` for an unknown slug. |
 | `seo.js` `applyRouteSeo` | `<svelte:head>` in each page, with the same `buildRouteSeo` logic. The prerendered HTML contains the metadata. |
-| `theme.ts` with light, dark, and system modes and 5 palettes for each scheme, saved in `localStorage` | A theme class with `$state`, shared with `createContext`. Before the first paint, an inline script in `app.html` sets `data-theme`, `data-scheme` and `data-palette`, as `legacy/index.html` does. So the page does not show the wrong theme first. A click on the active light or dark button moves to the next palette, as in React. |
+| `theme.ts` with light, dark, and system modes and 5 palettes for each scheme, saved in `localStorage` | A theme class with `$state`, shared with `createContext`. Before the first paint, an inline script in `app.html` sets `data-theme`, `data-scheme` and `data-palette`, as `index.html` in the tag `react-reference` does. So the page does not show the wrong theme first. A click on the active light or dark button moves to the next palette, as in React. |
 | `BrowsePage`, `Sidebar`, `SearchDialog`, `ShaderTags` | Direct rewrites. Category and tag are path routes. The search query and the sort stay in component state, as in React. Revision 3 said that they were URL search parameters, but React never put them there. |
 | Controls: 661 sliders without a `kind`, 76 `choice`, 20 `checkpoint`, 5 `color`, 2 `text` | One `Control.svelte` that switches on `kind`, with the slider as the default. Values live in one `$state` object per variant and go to the component as `{...values}`. As in React, the page keeps the values of each variant while it stays open, so a return to a variant shows its last values. |
 | `App.tsx` keyboard and scroll code | Cmd or Ctrl and K opens search, and Escape closes search and the sidebar. The page scrolls inside `.pane-scroll`, not the window, so the layout scrolls that element to the top after each navigation. |
@@ -300,14 +299,16 @@ The page shows `npm install @voiji/threeui-svelte` and Svelte usage examples. It
 
 Before the first change, tag the current commit as `react-reference`.
 
-A Playwright script runs both apps: the React app from a git worktree of the tag, and the Svelte app. For each route in its list, it does these steps:
+A Playwright script runs both apps: the React app from a git worktree of the tag, and the Svelte app. Each pair in its list names the detail page of one component state in both apps. For each pair, it does these steps:
 
-1. Opens the route in both apps.
+1. Opens the detail page in both apps.
 2. Freezes the clock, replaces `Math.random` with the same seeded generator, and moves both apps forward by the same number of frames.
-3. Takes a screenshot of each app.
+3. Takes a screenshot of the live preview in each app.
 4. Compares the screenshots with a pixel tolerance.
 
-The script writes a report that lists each route with a difference and shows the two images side by side.
+The script writes a report that lists each pair and shows the two images side by side. A pair that fails runs a second time, alone.
+
+A second script takes pictures of whole pages. It gives no verdict, because the pages differ on purpose. A person compares them.
 
 A frozen clock alone is not enough. The renderers call `Math.random()`. Some scenes, such as the orbital sphere, move by a fixed step per frame and not per unit of time. These rules apply:
 
@@ -319,9 +320,9 @@ A frozen clock alone is not enough. The renderers call `Math.random()`. Some sce
 Limits:
 
 - If a component runs in a sandboxed iframe, make sure that the clock and the seed also reach that iframe.
-- Headless Chrome uses SwiftShader for WebGL. Before the script depends on the frozen clock, make sure that the clock controls `requestAnimationFrame` and `performance.now()`.
+- Both apps draw on the graphics chip, through Metal. `PARITY_RENDERER=software` uses SwiftShader, which is much slower for the heavy scenes. Before the script depends on the frozen clock, make sure that the clock controls `requestAnimationFrame` and `performance.now()`.
 - The Three.js scenes will not match pixel for pixel after the version change. A person reviews those images and fixes visible color and lighting changes. The target is no visible difference, not zero pixels of difference.
-- Scripted interaction checks (pointer, scroll, controls) cover a sample of components, not all of them.
+- Scripted interaction checks cover five components: two with the pointer and three with a control. None of them is a DOM and CSS component, and no pair scrolls.
 
 ### Other checks
 
@@ -331,7 +332,7 @@ Limits:
 | Vitest unit tests for `splitProps`, route resolution, legacy redirects, and SEO output | Logic moved from the old JavaScript files. Existing test cases stay where they still apply. |
 | Catalog contract test | Every catalog id has a loader. Every control `key` is a key in that component's defaults. Without this test, a renamed prop fails silently. |
 | `publint` and an install smoke test in a new SvelteKit app | Package exports and peer dependencies. |
-| Vitest SSR tests (`*.ssr.test.ts`) | Components that read `window` or `document` during server render. They render each component with `svelte/server` in a Node environment. The prerender build does not catch this, because the dev test pages render their components only in the browser. |
+| Vitest SSR tests (`*.ssr.test.ts`) | Components that read `window` or `document` during server render. They render each component with `svelte/server` in a Node environment. The prerender build does not catch this, because the site renders the live previews only in the browser. |
 | Full `vite build` with prerender | Routes that fail to prerender. |
 
 ### Order of work
@@ -351,10 +352,10 @@ Each stage is one branch that ends with a passing build.
    - 4a. The catalog split into `data.ts` and `loaders.ts`, with the catalog contract test. The logic modules with unit tests: `routes.js`, `seo.js`, `browseTaxonomy.js`, `catalogPresentation.js`, `mediaUrls.js`, `shaderMetrics.ts` and the data half of `theme.ts`. No UI.
    - 4b. The global shell: styles, theme, sidebar, top bar, footer, search, keyboard and scroll. Every route file with its `entries`, the legacy redirect pages, SEO and the 404 page. The browse pages for browse, category and tag.
    - 4c. The detail page (preview, variant picker, controls, FPS meter, contract table, pager, table of contents), the Code tab, the copy bundles, and the installation page.
-   - The parity pairs keep their `/dev/` test pages during stage 4. Stage 5 moves them to site routes, adds page-level pairs, and deletes `src/routes/dev/`.
-5. Parity sweep and release. Run the full screenshot comparison and fix the differences. Write the README for `@voiji/threeui-svelte`. Add a release workflow that publishes with provenance. The port does not publish. The owner runs the first release.
+   - The parity pairs keep their `/dev/` test pages during stage 4. Stage 5 moves them to site routes, adds pictures of whole pages, and deletes `src/routes/dev/`.
+5. Parity sweep and release. Run the full screenshot comparison and fix the differences. Write the README for `@voiji/threeui-svelte`. Add a release workflow that publishes with provenance. The port does not publish. The owner publishes the first version by hand, because npm accepts the workflow only for a package that exists.
 
-When all stages pass, delete `legacy/` and every other file that the port does not use, such as React-only files in `static/`. The `react-reference` tag keeps them available for comparison.
+Stage 5 deleted `legacy/`, `src/routes/dev/` and `assets/`. The tag `react-reference` keeps the React version for comparison, and the Git history keeps the test pages.
 
 ## Risks
 

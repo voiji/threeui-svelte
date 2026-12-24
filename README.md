@@ -1,6 +1,6 @@
 # threeui-svelte
 
-Shaders, Three.js scenes and interactive pages as Svelte 5 components. The package has 103 components. The site in this repository shows them with their source code, and most have live controls.
+Shaders, Three.js scenes and interactive pages as Svelte 5 components. The package has 103 components. The site in this repository shows most of them, with their source code and live controls.
 
 This project is an independent port of [ThreeUI Community](https://github.com/MengTo/threeui) by Meng To, from React to Svelte. It is not affiliated with ThreeUI.
 
@@ -119,7 +119,7 @@ The first version is published by hand, because you set the trusted publisher in
 
 npm does not check these values when you save them, so a mistake shows only at the first release.
 
-For each later version:
+The workflow releases every later version. The first one is `0.1.0`, after the beta. For each version:
 
 1. Change the version in `package.json` and `package-lock.json` with `npm version <version> --no-git-tag-version`, commit it and push it.
 2. Publish a GitHub release with the tag `v<version>`. The workflow `release.yml` tests the package and publishes it with provenance. It refuses a pre-release version.
