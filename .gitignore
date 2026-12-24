@@ -1,6 +1,5 @@
 node_modules
 dist
-lib-dist
 .DS_Store
 *.local
 *.log

@@ -1,4 +1,4 @@
-// Copied without changes from legacy/src/shaders/japanese-tower/JapaneseTowerLandscape.tsx.
+// Copied without changes from react-reference:src/shaders/japanese-tower/JapaneseTowerLandscape.tsx.
 // Lines 3-13: the countries and their labels. Only `export` is new on COUNTRY_LABELS.
 export const TOWER_COUNTRIES = ["japan", "china", "vietnam", "thailand", "cambodia", "turkey"] as const;
 export type TowerCountry = (typeof TOWER_COUNTRIES)[number];

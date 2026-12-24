@@ -2,7 +2,7 @@ import { COMMUNITY_NEWEST_SHADER_IDS } from './communityOrder.js';
 import type { ReadyShader } from './data.js';
 import { VISIBLE_READY_SHADERS } from './publicShaders.js';
 
-// legacy/src/components/Sidebar.tsx:49-67. The sidebar and the browse page both use this order.
+// react-reference:src/components/Sidebar.tsx:49-67. The sidebar and the browse page both use this order.
 const NEWEST_RANK = new Map<string, number>(COMMUNITY_NEWEST_SHADER_IDS.map((id, index) => [id, index]));
 
 /** The entries of the newest list first, in its order. The other entries keep their catalog order. */

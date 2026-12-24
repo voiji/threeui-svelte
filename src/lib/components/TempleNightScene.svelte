@@ -113,7 +113,7 @@
 </div>
 
 <style>
-	/* legacy/src/shaders/community.css lines 162 to 194, verbatim. */
+	/* react-reference:src/shaders/community.css lines 162 to 194, verbatim. */
 	.temple-night-scene,
 	.temple-night-canvas {
 		display: block;

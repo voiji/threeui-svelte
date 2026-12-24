@@ -1,4 +1,4 @@
-// Copied without changes from legacy/src/shaders/landscape/LandscapeScene.tsx.
+// Copied without changes from react-reference:src/shaders/landscape/LandscapeScene.tsx.
 // Lines 3-14: the variants and their states. Only `export` is new on LANDSCAPE_STATES.
 export const LANDSCAPE_VARIANTS = ["sunrise", "noon", "sunset", "night", "rain", "storm", "snow"] as const;
 export type LandscapeVariant = (typeof LANDSCAPE_VARIANTS)[number];

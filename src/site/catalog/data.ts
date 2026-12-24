@@ -1,4 +1,4 @@
-// The catalog data, split from legacy/src/data/shaders.tsx by plan 4a Task 1.
+// The catalog data, split from react-reference:src/data/shaders.tsx by plan 4a Task 1.
 // It references no component. src/site/catalog/loaders.ts maps each visible id to its component.
 export type ContractRow = { name: string; type: string; value: string };
 export type RangeControl = { kind?: "range"; key: string; label: string; min: number; max: number; step: number; digits: number; default: number };

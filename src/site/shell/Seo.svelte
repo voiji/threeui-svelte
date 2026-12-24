@@ -7,7 +7,7 @@
 
 	let { route }: { route: AppRoute } = $props();
 
-	// The tags of React applyRouteSeo (legacy/src/seo.js:262-298), written into the prerendered head.
+	// The tags of React applyRouteSeo (react-reference:src/seo.js:262-298), written into the prerendered head.
 	const seo = $derived(buildRouteSeo(route, SITE_ROOT, VISIBLE_READY_SHADERS));
 	const jsonLd = $derived(jsonLdScript(seo.structuredData));
 </script>

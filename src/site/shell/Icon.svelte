@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	/** The icons of legacy/src/components/icons.tsx that the site uses. */
+	/** The icons of react-reference:src/components/icons.tsx that the site uses. */
 	export type IconName =
 		| 'search'
 		| 'chevron'
