@@ -14,19 +14,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  # This job runs the code of the repository and of its dependencies, so it gets no right to publish.
+  package:
     runs-on: ubuntu-latest
-    environment: npm
-    permissions:
-      contents: read
-      # npm uses this token in place of a password, and signs the provenance with it.
-      id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: The release tag must be the version in package.json, and not a pre-release
         env:
@@ -41,4 +36,28 @@ jobs:
       - run: npm run package
       - run: npm run smoke
       # --ignore-scripts: prepack would build dist again, after the smoke test.
-      - run: npm publish --access public --provenance --ignore-scripts
+      - run: npm pack --ignore-scripts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: '*.tgz'
+          if-no-files-found: error
+
+  # This job publishes the file of the first job. It runs no code of the repository.
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      # npm uses this token in place of a password, and signs the provenance with it.
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - run: npm publish ./*.tgz --access public --provenance

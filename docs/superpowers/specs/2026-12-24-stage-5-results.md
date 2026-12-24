@@ -15,18 +15,18 @@ Stage 5 compares the finished site with React, prepares the npm release, and del
 
 ## Checks
 
-These checks ran on the content of commit 0ee1413. After it, Task 6 changed only documents.
+`npm test` and `npm run check` ran on the content of the commit "Fix the findings of the final stage 5 review". The other checks ran on the content of commit 0ee1413. After it, only documents, the parity tool and the release workflow changed.
 
 | Check | Result |
 | --- | --- |
-| `npm test` | 163 files and 1898 tests pass. |
+| `npm test` | 163 files and 1903 tests pass. |
 | `npm run check` | 0 errors and 0 warnings in 1421 files. |
 | Build with `BASE_PATH=/threeui-svelte` and `SITE_ORIGIN=https://example.test` | `publint` ends with `All good!`. |
 | `npm run test:build` on that build | 11 of 11 tests pass. |
 | `npm run smoke` | The package installs in a new SvelteKit app and builds, with and without the `/three` components. |
 | `npm run parity` on 6 pairs | 6 match. |
 
-**The release workflow has never run.** Only its syntax and its check of the tag were tested, on this machine.
+**The release workflow has never run.** On this machine, its syntax was checked, and the commands of its first job ran in a new clone. The upload, the download and the publish were not tested.
 
 ## Comparison of the components
 
@@ -50,12 +50,12 @@ The numbers are the last result of each pair in the full run. Random calls are R
 | `induction-button` | fail, 0.00%, calls 85 / 79 | The same. Alone, it matches. | Traced to the Tailwind page script. |
 | `performance-gauges-boost` | fail, 0.00%, calls 307 / 313. The first try had 0.76%. | The same. Also, CSS transitions run in real time, so the needle is at another point. | The calls are traced. The movement was judged from the images. |
 | `performance-gauges-speedometer` | review, 2.81% | CSS transitions in real time. Alone, it failed twice: first with 3.65%, then with 0.00% and calls 307 / 319. | Judged from the images. Its calls were not traced. |
-| `koi-studies` | fail, 71.49% | CSS animations and timers run in real time, so the images show two moments of the same entrance. | Probable. The HTML page is the same file in both apps. In 4 later runs, one pair at a time, it ended as `match`, twice only on the second try. |
+| `koi-studies` | fail, 71.49% | CSS animations and timers run in real time, so the images show two moments of the same entrance. | Probable. The HTML page is the same file in both apps. In 4 later runs, one pair at a time, it ended as `match`, twice only on the second try. In the first of these runs, the card pictures were missing in both apps, so only the other three count. |
 | `sketchbook` | fail, 0.00% | The browser blocks a font, in React too. | Sure: the error is in the report for both apps. |
 | `sylva-living-world` | fail, 0.00% | The same. | Sure, as above. |
 | `orbital-sphere` | review, 5.58% | Scattered single pixels. | Accepted in earlier stages. The cause was not examined again. |
 | `wireframe-forms` | known, 20.50% | React runs with speed 1 and opacity 1. Svelte has the catalog values, 3 and 0.35. | Measured in both apps. It is no fault of the port. |
-| `wireframe-forms-cylinders` | known, 33.78% | The same. | Measured. |
+| `wireframe-forms-cylinders` | known, 33.78% | The same. In later runs, its random calls were sometimes 175 / 169 in place of 169 / 169, and then the result is fail. The version of the tool before the last change gives this too. | The difference is measured. The calls were not traced. |
 | `wireframe-forms-sphere` | known, 34.08% | The same. | Measured. |
 
 **The random calls.** The trace covered three pairs: `expanse-field`, `induction-button` and `performance-gauges-boost`. In them, only the calls of the script from cdn.tailwindcss.com varied between loads, in steps of 6. One React load of the gauge was not finished, so it had no calls. The trace was not saved. `fluid-field` was not traced. In the table, Svelte has fewer calls in the first two pairs and more in the gauges. Why one app has fewer calls than the other was not found.
@@ -72,6 +72,8 @@ The CSS minifier of the build drops a standard property when its `-webkit-` form
 ### What a `match` does not show
 
 A `match` can hide a small change of the whole image. The tool ignores a pixel that differs only a little, and it accepts a small share of different pixels. Bookshelf has 0.00%, but its floor is about 10 of 255 levels lighter than in React.
+
+The `spark-badge` pair compares nearly the same file. The React copy has the same one-line fix in `spark-badge.html` as the port. Without that line, the React page stops with an error.
 
 In the full run, 142 pairs had the same pixels in both apps. Of the other matches, 13 were checked by eye. The rest were judged only by their numbers.
 

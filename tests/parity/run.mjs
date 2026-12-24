@@ -52,17 +52,9 @@ const stopServers = await startServers();
 const browser = await chromium.launch({
 	args: GPU_ARGS
 }).catch((error) => {
-	// Without this, both servers keep running after a failed browser start.
 	stopServers();
 	throw error;
 });
-
-for (const signal of ['SIGINT', 'SIGTERM']) {
-	process.once(signal, () => {
-		stopServers();
-		process.exit(1);
-	});
-}
 
 /** Opens a new context for one side. The caller closes it. */
 async function openPage(context, url, pair) {
@@ -238,10 +230,8 @@ async function comparePair(pair) {
 	// A page error can leave a part of the component undrawn, so it fails the pair too.
 	const mountFail = pair.random === 'seeded' && Boolean(mountNote);
 	const guardFail = Boolean(sizeNote || seed.fail || blankNote || mountFail || errorNote);
-	const measured = guardFail ? 'fail' : classify(foregroundRatio, pair);
-	// A known difference is a reviewed pixel difference that the owner accepted. It still shows
-	// in the report. It never hides a failed guard: a size mismatch, a blank image, a page error, a seed or mount fault.
-	const verdict = !guardFail && measured === 'fail' && pair.knownDifference ? 'known' : measured;
+	// A known difference never hides a failed guard: a size mismatch, a blank image, a page error, a seed or mount fault.
+	const verdict = guardFail ? 'fail' : classify(foregroundRatio, pair);
 	await writeFile(join(outDir, `${pair.name}-reference.png`), reference.png);
 	await writeFile(join(outDir, `${pair.name}-port.png`), port.png);
 	if (diff) await writeFile(join(outDir, `${pair.name}-diff.png`), diff);
@@ -332,8 +322,11 @@ try {
 		log(second);
 	}
 } finally {
-	await browser.close();
-	stopServers();
+	try {
+		await browser.close();
+	} finally {
+		stopServers();
+	}
 	// A run that stops early has empty slots. filter() leaves them out.
 	const done = results.filter(Boolean);
 	await writeFile(join(outDir, 'index.html'), renderReport(done));

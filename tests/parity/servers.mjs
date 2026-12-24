@@ -35,19 +35,21 @@ async function portInUse(port) {
 	return results.some(Boolean);
 }
 
-async function start(name, url, port, cwd) {
-	const child = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort'], {
+async function start(name, url, port, cwd, children) {
+	// Run Vite itself, not npx, so that kill() reaches the server and not a process in between.
+	const vite = resolve(cwd, 'node_modules/vite/bin/vite.js');
+	const child = spawn(process.execPath, [vite, 'preview', '--port', String(port), '--strictPort'], {
 		cwd,
 		stdio: 'ignore'
 	});
+	children.push(child);
 	// A server that stops at once, for example on a config error, never answers. Do not wait for it.
 	let exited = false;
 	child.once('exit', () => (exited = true));
 	for (let attempt = 0; attempt < 60 && !exited; attempt += 1) {
-		if (await reachable(url)) return child;
+		if (await reachable(url)) return;
 		await new Promise((done) => setTimeout(done, 500));
 	}
-	child.kill();
 	throw new Error(`The ${name} server did not start at ${url}`);
 }
 
@@ -55,6 +57,7 @@ async function start(name, url, port, cwd) {
  * Starts both preview servers and returns a function that stops them.
  * A server that already runs on a port can serve an old or a dev build,
  * so a used port is an error, not a server to reuse.
+ * SIGINT, SIGTERM and every other exit of this process stop the servers too, also during their start.
  */
 export async function startServers() {
 	const used = [];
@@ -68,13 +71,16 @@ export async function startServers() {
 				'or set PARITY_PORT and PARITY_REFERENCE_PORT to free ports.'
 		);
 	}
-	const reference = await start('reference', REFERENCE_URL, REFERENCE_PORT, REFERENCE_DIR);
-	let port;
+	const children = [];
+	const stop = () => children.forEach((child) => child.kill());
+	process.once('exit', stop);
+	for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => process.exit(1));
 	try {
-		port = await start('port', PORT_URL, SVELTE_PORT, process.cwd());
+		await start('reference', REFERENCE_URL, REFERENCE_PORT, REFERENCE_DIR, children);
+		await start('port', PORT_URL, SVELTE_PORT, process.cwd(), children);
 	} catch (error) {
-		reference.kill();
+		stop();
 		throw error;
 	}
-	return () => [reference, port].forEach((child) => child.kill());
+	return stop;
 }

@@ -18,6 +18,28 @@ describe('classify', () => {
 		expect(classify(0.061, pair)).toBe('fail');
 		expect(classify(1, pair)).toBe('fail');
 	});
+
+	describe('with a known difference', () => {
+		const known = { ...pair, knownDifference: 'the reason', knownMaximum: 0.22 };
+
+		test('gives known up to the accepted maximum', () => {
+			expect(classify(0.061, known)).toBe('known');
+			expect(classify(0.22, known)).toBe('known');
+		});
+
+		test('gives fail above the accepted maximum', () => {
+			expect(classify(0.221, known)).toBe('fail');
+		});
+
+		test('gives fail if the pair has no accepted maximum', () => {
+			expect(classify(0.1, { ...pair, knownDifference: 'the reason' })).toBe('fail');
+		});
+
+		test('still gives match and review for a small difference', () => {
+			expect(classify(0.02, known)).toBe('match');
+			expect(classify(0.06, known)).toBe('review');
+		});
+	});
 });
 
 describe('seedGuard', () => {

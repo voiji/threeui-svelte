@@ -1,12 +1,15 @@
 /**
  * Turns the share of different pixels into a parity result.
+ * A pair with a `knownDifference` has a difference that the owner accepted. `knownMaximum` is the
+ * largest ratio that counts as this difference. Above it, something else changed too.
  * @param {number} mismatchRatio share of pixels that differ, from 0 to 1
- * @param {{ tolerance: number }} pair
- * @returns {'match' | 'review' | 'fail'}
+ * @param {{ tolerance: number, knownDifference?: string, knownMaximum?: number }} pair
+ * @returns {'match' | 'review' | 'known' | 'fail'}
  */
 export function classify(mismatchRatio, pair) {
 	if (mismatchRatio <= pair.tolerance) return 'match';
 	if (mismatchRatio <= pair.tolerance * 3) return 'review';
+	if (pair.knownDifference && mismatchRatio <= pair.knownMaximum) return 'known';
 	return 'fail';
 }
 

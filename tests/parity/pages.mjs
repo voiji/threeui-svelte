@@ -1,6 +1,6 @@
 // Takes pictures of whole pages in both apps, side by side, for a person to compare.
 // It gives no verdict: the pages differ on purpose, for example the "Get Pro" links are gone.
-// Usage: node tests/parity/pages.mjs [path ...]. The report is tests/parity/report/pages/index.html.
+// Usage: node tests/parity/pages.mjs [path ...]. The report is tests/parity/report-pages/index.html.
 import { chromium } from '@playwright/test';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -12,7 +12,7 @@ const PATHS = ['/', '/backgrounds', '/browse/tag/webgl', '/installation', '/back
 const SIZES = { desktop: { width: 1600, height: 900 }, mobile: { width: 390, height: 844 } };
 const THEMES = ['dark', 'light'];
 const SIDES = { react: REFERENCE_URL, svelte: PORT_URL };
-const outDir = join(dirname(fileURLToPath(import.meta.url)), 'report/pages');
+const outDir = join(dirname(fileURLToPath(import.meta.url)), 'report-pages');
 
 const paths = process.argv.length > 2 ? process.argv.slice(2) : PATHS;
 await rm(outDir, { recursive: true, force: true });
@@ -32,8 +32,11 @@ try {
 		}
 	}
 } finally {
-	await browser?.close();
-	stopServers();
+	try {
+		await browser?.close();
+	} finally {
+		stopServers();
+	}
 	await writeFile(join(outDir, 'index.html'), `<!doctype html><meta charset="utf-8"><title>Pages</title><style>img{width:700px}td{vertical-align:top}</style><table><tr><th>Page</th><th>React</th><th>Svelte</th></tr>${rows.join('\n')}</table>`);
 }
 console.log(`${rows.length} page states, ${errors} errors on the Svelte side`);

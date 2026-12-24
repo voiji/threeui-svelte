@@ -124,7 +124,8 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02,
-		"knownDifference": "React loses its first controls message (plan 3a, decision 4)"
+		"knownDifference": "React loses its first controls message (plan 3a, decision 4)",
+		"knownMaximum": 0.22
 	},
 	{
 		"name": "defense-lines",
@@ -1594,7 +1595,8 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02,
-		"knownDifference": "React loses its first controls message (plan 3a, decision 4)"
+		"knownDifference": "React loses its first controls message (plan 3a, decision 4)",
+		"knownMaximum": 0.35
 	},
 	{
 		"name": "wireframe-forms-sphere",
@@ -1606,7 +1608,8 @@
 		"frames": 120,
 		"random": "seeded",
 		"tolerance": 0.02,
-		"knownDifference": "React loses its first controls message (plan 3a, decision 4)"
+		"knownDifference": "React loses its first controls message (plan 3a, decision 4)",
+		"knownMaximum": 0.355
 	},
 	{
 		"name": "brand-orbs-openai",

@@ -28,3 +28,8 @@ it('uses each name once', () => {
 	const names = pairs.map((pair) => pair.name);
 	expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
 });
+
+it('gives each known difference an accepted maximum, and only those', () => {
+	const wrong = pairs.filter((pair) => Boolean(pair.knownDifference) !== (pair.knownMaximum > 0 && pair.knownMaximum < 1));
+	expect(wrong.map((pair) => pair.name)).toEqual([]);
+});
