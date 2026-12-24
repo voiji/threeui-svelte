@@ -1,6 +1,6 @@
 # threeui-svelte
 
-Shaders, Three.js scenes and interactive pages as Svelte 5 components. The package has 103 components, and the site in this repository shows each one with live controls and its source code.
+Shaders, Three.js scenes and interactive pages as Svelte 5 components. The package has 103 components. The site in this repository shows them with their source code, and most have live controls.
 
 This project is an independent port of [ThreeUI Community](https://github.com/MengTo/threeui) by Meng To, from React to Svelte. It is not affiliated with ThreeUI.
 
@@ -96,10 +96,33 @@ In that build, `spark-badge.html` stops with an error. Copy `static/spark-badge.
 
 ### Release
 
-1. Change the version in `package.json` and `package-lock.json` with `npm version <version> --no-git-tag-version`, and commit it.
-2. Publish a GitHub release with the tag `v<version>`. The workflow `release.yml` tests the package and publishes it with provenance.
+The first version is published by hand, because you set the trusted publisher in the settings of a package, so the package must exist first.
 
-npm accepts the workflow only for a package that exists. So publish the first version by hand, and then add `release.yml` as the trusted publisher in the settings of the package on npmjs.com.
+1. Publish `0.1.0-beta.0`. Set the version, commit it, and publish with a tag, because npm refuses a pre-release without one:
+
+   ```bash
+   npm version 0.1.0-beta.0 --no-git-tag-version
+   git commit -am "Set the version to 0.1.0-beta.0"
+   npm ci
+   npm login
+   npm publish --access public --tag next
+   ```
+
+2. On npmjs.com, open the settings of the package and add a trusted publisher for GitHub Actions with these values:
+   - Organization or user: `voiji`
+   - Repository: `threeui-svelte`
+   - Workflow filename: `release.yml`
+   - Environment name: `npm`
+   - Allowed actions: also allow `npm publish`. A configuration made now allows only `npm stage publish` by default, and the workflow runs `npm publish`.
+
+3. On GitHub, create the environment `npm` in the settings of the repository, best with a required reviewer.
+
+npm does not check these values when you save them, so a mistake shows only at the first release.
+
+For each later version:
+
+1. Change the version in `package.json` and `package-lock.json` with `npm version <version> --no-git-tag-version`, commit it and push it.
+2. Publish a GitHub release with the tag `v<version>`. The workflow `release.yml` tests the package and publishes it with provenance. It refuses a pre-release version.
 
 ## License
 

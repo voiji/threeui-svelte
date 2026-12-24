@@ -28,13 +28,17 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      - name: The release tag must be the version in package.json
+      - name: The release tag must be the version in package.json, and not a pre-release
         env:
           TAG: ${{ github.event.release.tag_name }}
-        run: test "$TAG" = "v$(node -p "require('./package.json').version")"
+        run: |
+          version=$(node -p "require('./package.json').version")
+          case "$version" in *-*) echo "The version $version is a pre-release. npm refuses it without a tag, so publish it by hand." >&2; exit 1 ;; esac
+          test "$TAG" = "v$version"
       - run: npm ci
       - run: npm run check
       - run: npm test
       - run: npm run package
       - run: npm run smoke
-      - run: npm publish --access public --provenance
+      # --ignore-scripts: prepack would build dist again, after the smoke test.
+      - run: npm publish --access public --provenance --ignore-scripts
