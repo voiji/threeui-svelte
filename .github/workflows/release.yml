@@ -1,0 +1,40 @@
+name: Release
+
+# Publishing a GitHub release publishes the package to npm. npm accepts this workflow only after the
+# owner adds it as the trusted publisher of the package, which needs a first version on npm (README).
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      # npm uses this token in place of a password, and signs the provenance with it.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: The release tag must be the version in package.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test "$TAG" = "v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run package
+      - run: npm run smoke
+      - run: npm publish --access public --provenance

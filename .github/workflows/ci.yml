@@ -31,3 +31,4 @@ jobs:
           SITE_ORIGIN: https://example.test
       - run: npm run test:build
         env: *site
+      - run: npm run smoke
