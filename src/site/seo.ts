@@ -13,6 +13,8 @@ export type RouteSeo = {
 };
 
 export const SITE_NAME = "threeui-svelte";
+/** The link preview of every page without its own thumbnail. The site itself serves it, from static/. */
+export const SITE_IMAGE = "/threeui-svelte-preview.jpg";
 export const SITE_TITLE = "Three.js Components & Interactive Shaders";
 export const SITE_DESCRIPTION = "Browse high-quality Three.js hero components, 3D shaders, prompts, and templates with customizable variants. Framework-agnostic. Copy, paste, and ship.";
 
@@ -87,7 +89,7 @@ export function buildRouteSeo(
   catalog: readonly ReadyShader[] = [],
   mediaOptions?: MediaOptions,
 ): RouteSeo {
-  const defaultImage = absoluteMediaUrl(origin, "/thumbnails/threeui-intro.jpg", mediaOptions);
+  const defaultImage = absoluteUrl(origin, SITE_IMAGE);
   const nonIndexableBrowseTag = route.page === "browse"
     && Boolean(route.browseTag)
     && !isIndexableBrowseTag(route.browseTag);
