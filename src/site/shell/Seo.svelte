@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { VISIBLE_READY_SHADERS } from '../catalog/publicShaders.js';
 	import type { AppRoute } from '../routes.js';
-	import { buildRouteSeo } from '../seo.js';
+	import { buildRouteSeo, SITE_NAME } from '../seo.js';
 	import { jsonLdScript } from './jsonLd.js';
 	import { SITE_ROOT } from './siteUrl.js';
 
@@ -17,7 +17,7 @@
 	<meta name="description" content={seo.description} />
 	<meta name="robots" content={seo.robots} />
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="ThreeUI" />
+	<meta property="og:site_name" content={SITE_NAME} />
 	<meta property="og:title" content={seo.title} />
 	<meta property="og:description" content={seo.description} />
 	<meta property="og:url" content={seo.canonical} />

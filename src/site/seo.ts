@@ -12,6 +12,7 @@ export type RouteSeo = {
   structuredData: Record<string, unknown> | undefined;
 };
 
+export const SITE_NAME = "threeui-svelte";
 export const SITE_TITLE = "Three.js Components & Interactive Shaders";
 export const SITE_DESCRIPTION = "Browse high-quality Three.js hero components, 3D shaders, prompts, and templates with customizable variants. Framework-agnostic. Copy, paste, and ship.";
 
@@ -37,9 +38,9 @@ function compactText(value: string, maxLength: number): string {
   return `${clipped.slice(0, end).trim()}…`;
 }
 
+// 52 characters is the room that the shorter " | ThreeUI" suffix of the React site left for a title.
 function brandedTitle(primary: string): string {
-  const suffix = " | ThreeUI";
-  return `${compactText(primary, 62 - suffix.length)}${suffix}`;
+  return `${compactText(primary, 52)} | ${SITE_NAME}`;
 }
 
 // origin may carry a base path (https://example.test/threeui-svelte). A path with a leading "/"
@@ -107,7 +108,7 @@ export function buildRouteSeo(
       headline: "Install ThreeUI for Svelte",
       description,
       url: absoluteUrl(origin, canonicalPath),
-      about: { "@type": "SoftwareApplication", name: "ThreeUI for Svelte", applicationCategory: "DeveloperApplication" },
+      about: { "@type": "SoftwareApplication", name: SITE_NAME, applicationCategory: "DeveloperApplication" },
     };
   } else if (route.page === "shader") {
     const { shader } = route;
@@ -131,14 +132,14 @@ export function buildRouteSeo(
       runtimePlatform: shader.runtime,
       isPartOf: {
         "@type": "CollectionPage",
-        name: "ThreeUI",
+        name: SITE_NAME,
         url: absoluteUrl(origin, STATIC_ROUTE_PATHS.browse),
       },
       ...(variant ? { isBasedOn: absoluteUrl(origin, shaderRoutePath(shader)) } : {}),
     };
   } else if (route.page === "not-found") {
     title = brandedTitle("Page Not Found");
-    description = "The requested ThreeUI page could not be found. Browse the complete component collection instead.";
+    description = "The requested threeui-svelte page could not be found. Browse the complete component collection instead.";
   } else {
     const browseCatalog = route.browseCategory
       ? catalog.filter((shader) => shader.category === route.browseCategory)

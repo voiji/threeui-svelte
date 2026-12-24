@@ -107,7 +107,7 @@ describe('BrowsePage', () => {
 	it('shows the tag heading and a link that clears the tag', () => {
 		const app = render({ browseTag: 'glsl' });
 		expect(one('#browse-title')?.textContent).toBe('GLSL components and templates');
-		expect(one('.lede')?.textContent).toContain('Explore 47 ThreeUI components');
+		expect(one('.lede')?.textContent).toContain('Explore 47 threeui-svelte components');
 		const clear = one('a.browse-active-filter')!;
 		expect(clear.getAttribute('href')).toBe('/browse');
 		expect(clear.textContent).toBe('Tagged glsl ×');

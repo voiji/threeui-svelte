@@ -19,12 +19,12 @@ describe('Seo', () => {
 		const app = mount(Seo, { target: document.body, props: { route: route('/hero/sylva') } });
 		flushSync();
 		const canonical = 'http://localhost:4173/hero/sylva';
-		expect(document.title).toMatch(/\| ThreeUI$/);
+		expect(document.title).toMatch(/\| threeui-svelte$/);
 		expect(document.head.querySelectorAll('title')).toHaveLength(1);
 		expect(meta('meta[name="description"]')).toBeTruthy();
 		expect(meta('meta[name="robots"]')).toBe('index, follow, max-image-preview:large');
 		expect(meta('meta[property="og:type"]')).toBe('website');
-		expect(meta('meta[property="og:site_name"]')).toBe('ThreeUI');
+		expect(meta('meta[property="og:site_name"]')).toBe('threeui-svelte');
 		expect(meta('meta[property="og:title"]')).toBe(document.title);
 		expect(meta('meta[property="og:description"]')).toBe(meta('meta[name="description"]'));
 		expect(meta('meta[property="og:url"]')).toBe(canonical);
@@ -43,7 +43,7 @@ describe('Seo', () => {
 	it('writes noindex and no structured data for the not-found page', () => {
 		const app = mount(Seo, { target: document.body, props: { route: { page: 'not-found', canonicalPath: '/mcp' } } });
 		flushSync();
-		expect(document.title).toBe('Page Not Found | ThreeUI');
+		expect(document.title).toBe('Page Not Found | threeui-svelte');
 		expect(meta('meta[name="robots"]')).toBe('noindex, nofollow');
 		expect(document.head.querySelector('script#threeui-structured-data')).toBeNull();
 		unmount(app);

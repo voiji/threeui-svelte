@@ -44,8 +44,8 @@ describe('browseTaxonomy', () => {
 	});
 
 	it('builds tag content with the result count', () => {
-		expect(browseTagContent('glsl', 12).description).toContain('Explore 12 ThreeUI components');
-		expect(browseTagContent('glsl').description).toContain('Explore ThreeUI components');
+		expect(browseTagContent('glsl', 12).description).toContain('Explore 12 threeui-svelte components');
+		expect(browseTagContent('glsl').description).toContain('Explore threeui-svelte components');
 		expect(browseRouteContent({ browseTag: 'glsl', browseCategory: 'Hero' }, 3).title).toBe(
 			'GLSL Components & Templates'
 		);

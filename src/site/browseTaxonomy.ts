@@ -238,7 +238,7 @@ export function browseTagContent(tag: string, resultCount = 0): BrowseContent {
   return {
     title: `${label} Components & Templates`,
     heading: `${label} components and templates`,
-    description: `Explore ${countText}ThreeUI components, templates, backgrounds, and interactive effects tagged ${label}, with previews and editable implementation source.`,
+    description: `Explore ${countText}threeui-svelte components, templates, backgrounds, and interactive effects tagged ${label}, with previews and editable implementation source.`,
   };
 }
 

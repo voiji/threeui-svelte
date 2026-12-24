@@ -27,7 +27,7 @@ describe('buildRouteSeo', () => {
 
 	it('builds the browse page with every visible item', () => {
 		const result = seo('/browse');
-		expect(result.title).toBe('Three.js Components, Templates & Interactive Shaders | ThreeUI');
+		expect(result.title).toBe('Three.js Components, Templates & Interactive Shaders | threeui-svelte');
 		expect(result.canonical).toBe(`${ORIGIN}/browse`);
 		expect(result.robots).toBe('index, follow, max-image-preview:large');
 		expect(result.image).toBe('https://threeui.com/thumbnails/threeui-intro.jpg');
@@ -57,7 +57,7 @@ describe('buildRouteSeo', () => {
 
 	it('builds a detail page and a variant page', () => {
 		const detail = seo('/landing-pages/kage-landing-page');
-		expect(detail.title).toBe('Kage Landing Page | ThreeUI');
+		expect(detail.title).toBe('Kage Landing Page | threeui-svelte');
 		expect(detail.canonical).toBe(`${ORIGIN}/landing-pages/kage-landing-page`);
 		expect(detail.image).toBe('https://threeui.com/thumbnails/kage-landing-page.jpg');
 		expect(detail.structuredData).toMatchObject({
@@ -67,7 +67,7 @@ describe('buildRouteSeo', () => {
 		});
 
 		const variant = seo('/backgrounds/portal-field/bell-field');
-		expect(variant.title).toBe('Bell Field WebGL Background — Portal Field | ThreeUI');
+		expect(variant.title).toBe('Bell Field WebGL Background — Portal Field | threeui-svelte');
 		expect(variant.description).toBe(
 			'A Chladni-inspired bell field with nodal metal patterns and rising foundry embers.'
 		);
@@ -92,7 +92,7 @@ describe('buildRouteSeo', () => {
 
 	it('describes the Svelte package on the installation page', () => {
 		const result = seo('/installation');
-		expect(result.title).toBe('Install ThreeUI for Svelte | ThreeUI');
+		expect(result.title).toBe('Install ThreeUI for Svelte | threeui-svelte');
 		expect(result.description).toBe(
 			'Install @voiji/threeui-svelte, check the requirements, and copy a usage example.'
 		);
@@ -102,7 +102,7 @@ describe('buildRouteSeo', () => {
 	it('does not index the not-found page or a removed page', () => {
 		for (const path of ['/no-such-page', '/mcp', '/pricing', '/privacy']) {
 			const result = seo(path);
-			expect(result.title).toBe('Page Not Found | ThreeUI');
+			expect(result.title).toBe('Page Not Found | threeui-svelte');
 			expect(result.robots).toBe('noindex, nofollow');
 			expect(result.structuredData).toBeUndefined();
 		}
