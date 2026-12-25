@@ -36,6 +36,11 @@
 	function endPreview() {
 		activePreview = null;
 	}
+
+	/** A press on one card blurs another. That blur must not end the preview of the pressed card. */
+	function endPreviewOf(id: string) {
+		if (activePreview === id) activePreview = null;
+	}
 </script>
 
 <main class={['browse-page', faqs.length > 0 && 'browse-page--with-faq']} aria-labelledby="browse-title">
@@ -104,9 +109,9 @@
 						href={siteHref(shaderRoutePath(shader, variant?.id))}
 						aria-label="{label}. {tags.join(', ')}. Community component."
 						onpointerenter={() => beginPreview(resultId)}
-						onpointerleave={endPreview}
+						onpointerleave={() => endPreviewOf(resultId)}
 						onfocus={() => beginPreview(resultId)}
-						onblur={endPreview}
+						onblur={() => endPreviewOf(resultId)}
 					>
 						<span class="browse-media" aria-hidden="true">
 							<img

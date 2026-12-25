@@ -161,6 +161,21 @@ describe('BrowsePage', () => {
 		unmount(app);
 	});
 
+	it('keeps the video of the pressed tile when the press blurs another tile', () => {
+		const app = render();
+		const [first, second] = tiles().map((tile) => tile.querySelector('a.browse-item-link')!);
+		first.dispatchEvent(new FocusEvent('focus'));
+		second.dispatchEvent(new Event('pointerenter'));
+		flushSync();
+		const video = second.querySelector('video');
+		expect(video).not.toBeNull();
+
+		first.dispatchEvent(new FocusEvent('blur'));
+		flushSync();
+		expect(second.querySelector('video')).toBe(video);
+		unmount(app);
+	});
+
 	it('plays no hover video when the reader prefers reduced motion', () => {
 		stubReducedMotion(true);
 		const app = render();

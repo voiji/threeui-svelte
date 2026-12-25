@@ -23,10 +23,8 @@ describe('LegacyQuery', () => {
 	});
 
 	it.each([
-		['/', '/', '/browse'],
 		['/?shader=sylva-hero', '/', '/hero/sylva'],
-		['/browse?page=installation', '/browse', '/installation'],
-		['/?page=mcp', '/', '/browse']
+		['/browse?page=installation', '/browse', '/installation']
 	] as const)('moves %s on the %s page to %s', (url, pathname, target) => {
 		const app = open(url, pathname);
 		// A local .env can set BASE_PATH, so the href may start with a base path.
@@ -37,6 +35,8 @@ describe('LegacyQuery', () => {
 	});
 
 	it.each([
+		['/', '/'],
+		['/?page=mcp', '/'],
 		['/browse', '/browse'],
 		['/browse?shader=nope', '/browse']
 	] as const)('leaves %s where it is', (url, pathname) => {

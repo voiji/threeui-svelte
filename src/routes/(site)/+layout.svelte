@@ -47,9 +47,14 @@
 			shell.closeSidebar();
 		}
 	}
+
+	// A press that moves a few pixels starts a native drag of the link, and then no click follows.
+	function ondragstart(event: DragEvent) {
+		if (event.target instanceof Element && event.target.closest('a[href]')) event.preventDefault();
+	}
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} {ondragstart} />
 
 <header class="topbar">
 	<button class="icon-btn" type="button" aria-label="Open navigation" onclick={() => shell.toggleSidebar()}>

@@ -7,13 +7,25 @@
 	import { catalogResultLabel, catalogResultMedia } from '../catalog/catalogResults.js';
 	import type { ReadyShader, ShaderVariant } from '../catalog/data.js';
 	import { COMPONENT_LOADERS } from '../catalog/loaders.js';
-	import { staticProps } from '../catalog/staticPages.js';
+	import { ISOLATED_PAGE_IDS, staticProps } from '../catalog/staticPages.js';
 	import Icon from '../shell/Icon.svelte';
 	import { mediaHref, siteHref } from '../shell/siteUrl.js';
 	import PreviewFpsMeter from './PreviewFpsMeter.svelte';
 
-	let { shader, variant, props }: { shader: ReadyShader; variant?: ShaderVariant; props: Record<string, unknown> } =
-		$props();
+	type Props = {
+		shader: ReadyShader;
+		variant?: ShaderVariant;
+		props: Record<string, unknown>;
+		/** The visitor changed a control of this entry. */
+		customized?: boolean;
+	};
+
+	let { shader, variant, props, customized = false }: Props = $props();
+
+	// These landing pages block their process while they start. Isolated, they cannot hold up a
+	// click or the back button of the site. The typography controls need the same origin, so the
+	// first change of a control loads the page again without the isolation.
+	const isolation = $derived(ISOLATED_PAGE_IDS.has(shader.id) ? { isolated: !customized } : {});
 
 	const tall = $derived(shader.category === 'Landing Pages' || shader.category === 'Hero');
 
@@ -62,7 +74,7 @@
 		<!-- A new key mounts the component again. A change of a setting only updates its props. -->
 		{#key instance}
 			<svelte:boundary onerror={(error) => console.error(error)}>
-				<Preview {...props} {...staticProps(shader.id, siteHref)} />
+				<Preview {...props} {...staticProps(shader.id, siteHref)} {...isolation} />
 				<PreviewFpsMeter sampleKey={instance} />
 				{#snippet failed()}
 					<div class="preview-loading" role="status">The preview stopped because of an error.</div>

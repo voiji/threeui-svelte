@@ -166,6 +166,19 @@ describe('landing pages', () => {
 		unmount(component);
 	});
 
+	test('drops only the same origin from the sandbox while isolated, and loads the page again on a change', () => {
+		const props = $state({ isolated: true });
+		const { component, frame } = render(SylvaHero, props);
+		expect(frame.getAttribute('sandbox')).toBe(SANDBOX.replace(' allow-same-origin', ''));
+
+		props.isolated = false;
+		flushSync();
+		const next = document.body.querySelector('iframe')!;
+		expect(next).not.toBe(frame);
+		expect(next.getAttribute('sandbox')).toBe(SANDBOX);
+		unmount(component);
+	});
+
 	test('loads a copy of the page from sourceUrl', () => {
 		const { component, frame } = render(KageLandingPage, { sourceUrl: '/copies/kage.html' });
 

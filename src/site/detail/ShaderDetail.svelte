@@ -85,7 +85,7 @@
 		</DetailHeader>
 
 		<section class="demo inset-shadow" id="usage" aria-label="Usage">
-			<ShaderPreview {shader} {variant} props={previewProps(shader, variant, settings)} />
+			<ShaderPreview {shader} {variant} props={previewProps(shader, variant, settings)} customized={pageKey in changed} />
 			{#if variant && shader.variants && shader.variants.length > 1}
 				<VariantPicker {shader} {variant} />
 			{/if}

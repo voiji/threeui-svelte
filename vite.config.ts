@@ -1,8 +1,20 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { loadEnv } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { siteAddress } from './src/site/siteAddress.js';
+
+// The site previews some landing pages in an isolated frame, whose origin is "null". Their fonts need
+// this header. Vercel sends it for every file, and the dev server sends it for this folder only.
+const landingPageCors: Plugin = {
+	name: 'landing-page-cors',
+	configureServer(server) {
+		server.middlewares.use((request, response, next) => {
+			if (request.url?.includes('/landing-pages/')) response.setHeader('Access-Control-Allow-Origin', '*');
+			next();
+		});
+	}
+};
 
 export default defineConfig(({ mode }) => {
 	// O1: the site address. SvelteKit reads src/env.ts from the same files (loadEnv with no prefix),
@@ -11,6 +23,7 @@ export default defineConfig(({ mode }) => {
 
 	return {
 		plugins: [
+			landingPageCors,
 			sveltekit({
 				compilerOptions: {
 					// Force runes mode for the project, except for libraries. Can be removed in Svelte 6.

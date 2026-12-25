@@ -9,6 +9,7 @@
 	// because it writes into contentDocument. Do not widen or narrow this string.
 	const FRAME_SANDBOX =
 		'allow-downloads allow-forms allow-modals allow-popups allow-same-origin allow-scripts';
+	const ISOLATED_SANDBOX = 'allow-downloads allow-forms allow-modals allow-popups allow-scripts';
 
 	type Props = LandingPageProps & {
 		title: string;
@@ -20,6 +21,7 @@
 		title,
 		sourceUrl,
 		srcDoc,
+		isolated = false,
 		customization,
 		class: className,
 		style,
@@ -42,17 +44,20 @@
 	});
 </script>
 
-<HtmlDocumentFrame
-	bind:frame
-	{...attrs}
-	class={['threeui-background', 'landing-page-frame', className]}
-	style={rootStyle}
-	{title}
-	{src}
-	{srcdoc}
-	sandbox={FRAME_SANDBOX}
-	background="#080808"
-	pauseOffscreen={false}
-	fadeIn={false}
-	onframeload={(loaded) => applyPageCustomization(loaded, customization)}
-/>
+<!-- A sandbox applies only to a page that loads after it is set, so a change mounts a new frame. -->
+{#key isolated}
+	<HtmlDocumentFrame
+		bind:frame
+		{...attrs}
+		class={['threeui-background', 'landing-page-frame', className]}
+		style={rootStyle}
+		{title}
+		{src}
+		{srcdoc}
+		sandbox={isolated ? ISOLATED_SANDBOX : FRAME_SANDBOX}
+		background="#080808"
+		pauseOffscreen={false}
+		fadeIn={false}
+		onframeload={(loaded) => applyPageCustomization(loaded, customization)}
+	/>
+{/key}

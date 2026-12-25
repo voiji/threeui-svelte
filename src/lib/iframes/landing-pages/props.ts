@@ -11,4 +11,12 @@ export type LandingPageProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
 	 * your page. Pass only HTML that you trust.
 	 */
 	srcDoc?: string;
+	/**
+	 * Run the page without the rights of your origin. Chrome then gives it its own process, so its
+	 * start does not block your page. The typography props do nothing while it is set, and the
+	 * server must send `Access-Control-Allow-Origin: *` for the fonts of the page. The page cannot
+	 * use its image files in WebGL, so the cloth cards of Kage do not work. A change of this prop
+	 * loads the page again. The default is `false`.
+	 */
+	isolated?: boolean;
 };

@@ -79,6 +79,19 @@ describe('the (site) layout', () => {
 		unmount(app);
 	});
 
+	test('stops the native drag of a link, which would take the click, and no other drag', () => {
+		const app = mount(LayoutHost, { target: document.body });
+		flushSync();
+		const drag = (target: Element) => {
+			const event = new Event('dragstart', { bubbles: true, cancelable: true });
+			target.dispatchEvent(event);
+			return event.defaultPrevented;
+		};
+		expect(drag(document.querySelector('a.topbar-brand-button')!.firstElementChild!)).toBe(true);
+		expect(drag(document.querySelector('.pane-scroll')!)).toBe(false);
+		unmount(app);
+	});
+
 	test('opens the sidebar from the menu button and closes it from the scrim', () => {
 		const app = mount(LayoutHost, { target: document.body });
 		flushSync();

@@ -44,6 +44,13 @@ export const STATIC_PAGES: Readonly<Record<string, StaticPage>> = {
 	sketchbook: { prop: 'assetBaseUrl', path: '/sketchbook/', copies: ['sketchbook'] }
 };
 
+/**
+ * The landing pages that the site previews with the `isolated` prop, because their start blocks the
+ * main thread for 0.3 to 0.8 seconds. Kage blocks it too, but an isolated page cannot give its images to
+ * WebGL, so it would lose its cloth cards. The other two pages do not block it.
+ */
+export const ISOLATED_PAGE_IDS: ReadonlySet<string> = new Set(['complete-shelf-landing-page', 'sylva-hero']);
+
 /** The URL prop with the base path of the site. Without it, the frame of the entry gives a 404 under a base path. */
 export function staticProps(id: string, href: (path: string) => string): Record<string, string> {
 	const page = STATIC_PAGES[id];

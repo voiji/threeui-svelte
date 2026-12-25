@@ -17,3 +17,11 @@
 
 <video class={className} {src} {poster} muted loop playsinline autoplay preload="metadata" tabindex="-1" {onloadeddata}
 ></video>
+
+<style>
+	/* The video comes and goes with the hover. A press on it would lose its click if it goes before
+	   the release, so the link below takes the press. */
+	video {
+		pointer-events: none;
+	}
+</style>
