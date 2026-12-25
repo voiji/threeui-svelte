@@ -98,7 +98,7 @@ describe('VariantPicker', () => {
 		fire(tiles()[1], new Event('pointerenter'));
 		const video = one('video.variant-option-preview-video');
 		expect(tiles()[1].contains(video)).toBe(true);
-		expect(video.getAttribute('src')).toBe(`https://threeui.com${predictive.variants![1].preview}`);
+		expect(video.getAttribute('src')).toBe(predictive.variants![1].preview);
 		fire(tiles()[1], new Event('pointerleave'));
 		expect(document.querySelector('video')).toBeNull();
 		fire(tiles()[2], new Event('focus'));

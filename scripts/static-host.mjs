@@ -19,6 +19,7 @@ const types = {
 	'.png': 'image/png',
 	'.jpg': 'image/jpeg',
 	'.webp': 'image/webp',
+	'.webm': 'video/webm',
 	'.woff2': 'font/woff2'
 };
 

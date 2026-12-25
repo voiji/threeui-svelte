@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-	DEFAULT_MEDIA_BASE_URL,
 	fallbackToLocalMedia,
 	isPublicMediaPath,
 	localPublicMediaPath,
@@ -26,10 +25,9 @@ describe('media paths', () => {
 		expect(isPublicMediaPath(undefined)).toBe(false);
 	});
 
-	it('serves a thumbnail from the site and a preview from the upstream host by default', () => {
-		expect(DEFAULT_MEDIA_BASE_URL).toBe('https://threeui.com');
+	it('serves a thumbnail and a preview from the site by default', () => {
 		expect(resolvePublicMediaUrl('/thumbnails/a.jpg')).toBe('/thumbnails/a.jpg');
-		expect(resolvePublicMediaUrl('/previews/a.webm')).toBe('https://threeui.com/previews/a.webm');
+		expect(resolvePublicMediaUrl('/previews/a.webm')).toBe('/previews/a.webm');
 	});
 
 	it('reads the one setting VITE_MEDIA_BASE_URL', () => {
@@ -55,7 +53,7 @@ describe('media paths', () => {
 	});
 
 	it('turns a remote media URL back into its local path', () => {
-		expect(localPublicMediaPath('https://threeui.com/thumbnails/a.jpg')).toBe('/thumbnails/a.jpg');
+		expect(localPublicMediaPath('https://threeui.com/thumbnails/a.jpg')).toBe('https://threeui.com/thumbnails/a.jpg');
 		expect(
 			localPublicMediaPath('https://cdn.example/media/previews/a.webm', { baseUrl: 'https://cdn.example/media' })
 		).toBe('/previews/a.webm');
@@ -67,7 +65,7 @@ describe('media paths', () => {
 describe('fallbackToLocalMedia', () => {
 	it('switches an image to the local path once', () => {
 		const image = document.createElement('img');
-		image.src = 'https://threeui.com/thumbnails/a.jpg';
+		image.src = 'https://media.example/thumbnails/a.jpg';
 		expect(fallbackToLocalMedia(image, '/thumbnails/a.jpg')).toBe(true);
 		expect(image.getAttribute('src')).toBe('/thumbnails/a.jpg');
 		expect(image.dataset.mediaFallback).toBe('local');
@@ -87,7 +85,7 @@ describe('startResilientVideoPlayback', () => {
 
 	function video() {
 		const element = document.createElement('video');
-		element.src = 'https://threeui.com/previews/a.webm';
+		element.src = 'https://media.example/previews/a.webm';
 		const play = vi.fn(() => Promise.resolve());
 		element.play = play;
 		element.load = vi.fn();

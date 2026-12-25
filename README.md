@@ -96,4 +96,4 @@ In that build, `spark-badge.html` stops with an error. Copy `static/spark-badge.
 
 ## License
 
-MIT. See `LICENSE`, `ASSET-LICENSES.md`, `FONT-LICENSES.md` and `THIRD_PARTY_NOTICES.md`. The preview videos of the catalog load from `https://threeui.com` and are not part of this repository. The thumbnails are pictures of the components in this repository. `npm run thumbnails` takes them again.
+MIT. See `LICENSE`, `ASSET-LICENSES.md`, `FONT-LICENSES.md` and `THIRD_PARTY_NOTICES.md`. The thumbnails and the preview videos of the catalog show the components in this repository. `npm run thumbnails` and `npm run previews` take them again. The videos need ffmpeg.

@@ -142,7 +142,7 @@ describe('SearchDialog', () => {
 		button.dispatchEvent(new MouseEvent('mouseenter'));
 		flushSync();
 		const video = button.querySelector('video.search-result-preview-video')!;
-		expect(video.getAttribute('src')).toMatch(/^https:\/\/threeui\.com\/previews\//);
+		expect(video.getAttribute('src')).toMatch(/^\/previews\//);
 		expect(video.getAttribute('poster')).toMatch(/^\/thumbnails\//);
 		const tooltip = document.querySelector('.search-result-tooltip')!;
 		expect(tooltip.getAttribute('role')).toBe('tooltip');

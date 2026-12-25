@@ -5,31 +5,31 @@ import { CATALOG_RESULTS, catalogResultId, catalogResultMedia } from './catalogR
 const byId = (id: string) => CATALOG_RESULTS.find((result) => catalogResultId(result) === id)!;
 
 describe('catalogResultMedia', () => {
-	it('gives the local thumbnail and the remote preview of a variant', () => {
+	it('gives the thumbnail and the preview of a variant', () => {
 		const result = byId('sylva-hero--living-green');
 		expect(catalogResultMedia(result)).toEqual({
 			thumbnail: result.variant!.thumbnail,
-			preview: `https://threeui.com${result.variant!.preview}`
+			preview: result.variant!.preview
 		});
 	});
 
 	it('falls back to /previews/<id>.webm for a result without a preview', () => {
 		const result = CATALOG_RESULTS.find((item) => !item.variant && !item.shader.preview)!;
-		expect(catalogResultMedia(result).preview).toBe(`https://threeui.com/previews/${result.shader.id}.webm`);
+		expect(catalogResultMedia(result).preview).toBe(`/previews/${result.shader.id}.webm`);
 	});
 
 	it('falls back for a variant with an empty preview', () => {
 		expect(catalogResultMedia(byId('liquid-metal-button--play-circle')).preview).toBe(
-			'https://threeui.com/previews/liquid-metal-button.webm'
+			'/previews/liquid-metal-button.webm'
 		);
 	});
 
-	it('has a thumbnail file and a remote preview URL for every result', () => {
+	it('has a thumbnail file and a preview file for every result', () => {
 		for (const result of CATALOG_RESULTS) {
 			const media = catalogResultMedia(result);
 			expect(existsSync(`static${media.thumbnail}`), media.thumbnail).toBe(true);
 			expect(existsSync(`static${result.shader.thumbnail}`), result.shader.thumbnail).toBe(true);
-			expect(media.preview, catalogResultId(result)).toMatch(/^https:\/\/threeui\.com\//);
+			expect(existsSync(`static${media.preview}`), media.preview).toBe(true);
 		}
 	});
 });

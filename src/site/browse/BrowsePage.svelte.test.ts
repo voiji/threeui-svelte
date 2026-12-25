@@ -146,13 +146,13 @@ describe('BrowsePage', () => {
 		unmount(app);
 	});
 
-	it('plays the hover video of one tile from the media host', () => {
+	it('plays the hover video of one tile', () => {
 		const app = render();
 		const link = tiles()[0].querySelector('a.browse-item-link')!;
 		link.dispatchEvent(new Event('pointerenter'));
 		flushSync();
 		const video = link.querySelector('video')!;
-		expect(video.getAttribute('src')).toMatch(/^https:\/\/threeui\.com\/previews\//);
+		expect(video.getAttribute('src')).toMatch(/^\/previews\//);
 		expect(video.getAttribute('poster')).toMatch(/^\/thumbnails\//);
 		expect(all('.browse-media video')).toHaveLength(1);
 		link.dispatchEvent(new Event('pointerleave'));

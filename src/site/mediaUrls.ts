@@ -1,13 +1,5 @@
 const PUBLIC_MEDIA_PATH = /^\/(?:previews|thumbnails)\//;
 
-const PREVIEW_PATH = /^\/previews\//;
-
-/**
- * The host of the upstream preview videos. The site serves the thumbnails itself, from static/thumbnails.
- * VITE_MEDIA_BASE_URL replaces the host of both.
- */
-export const DEFAULT_MEDIA_BASE_URL = "https://threeui.com";
-
 export type MediaOptions = { baseUrl?: string; cacheNonce?: string | null };
 
 type TimerHandle = ReturnType<typeof globalThis.setTimeout> | number;
@@ -38,10 +30,11 @@ function normalizedBaseUrl(value: unknown): string {
   return typeof value === "string" ? value.trim().replace(/\/+$/, "") : "";
 }
 
-function mediaOptions(options: MediaOptions = {}, defaultBaseUrl = DEFAULT_MEDIA_BASE_URL) {
+/** The site serves its media itself, from static/. VITE_MEDIA_BASE_URL names another host. */
+function mediaOptions(options: MediaOptions = {}) {
   return {
     baseUrl: normalizedBaseUrl(
-      Object.hasOwn(options, "baseUrl") ? options.baseUrl : runtimeEnv("VITE_MEDIA_BASE_URL") || defaultBaseUrl,
+      Object.hasOwn(options, "baseUrl") ? options.baseUrl : runtimeEnv("VITE_MEDIA_BASE_URL"),
     ),
     cacheNonce: String(
       Object.hasOwn(options, "cacheNonce") ? options.cacheNonce ?? "" : runtimeEnv("VITE_MEDIA_CACHE_NONCE"),
@@ -55,7 +48,7 @@ export function isPublicMediaPath(value: unknown): boolean {
 
 export function resolvePublicMediaUrl(localPath: string, options?: MediaOptions): string {
   if (!isPublicMediaPath(localPath)) return localPath;
-  const { baseUrl, cacheNonce } = mediaOptions(options, PREVIEW_PATH.test(localPath) ? DEFAULT_MEDIA_BASE_URL : "");
+  const { baseUrl, cacheNonce } = mediaOptions(options);
   if (!baseUrl) return localPath;
 
   const url = new URL(localPath.replace(/^\/+/, ""), `${baseUrl}/`);
