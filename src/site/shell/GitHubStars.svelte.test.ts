@@ -37,7 +37,7 @@ describe('GitHubStars', () => {
 		expect(link().href).toBe('https://github.com/voiji/threeui-svelte');
 		expect(link().target).toBe('_blank');
 		expect(link().rel).toBe('noreferrer');
-		expect(link().getAttribute('aria-label')).toBe('View ThreeUI on GitHub, 1234 stars');
+		expect(link().getAttribute('aria-label')).toBe('View threeui-svelte on GitHub, 1234 stars');
 		expect(link().textContent?.trim()).toBe('1.2K');
 		unmount(app);
 	});
@@ -55,7 +55,7 @@ describe('GitHubStars', () => {
 		flushSync();
 		await settle();
 		flushSync();
-		expect(link().getAttribute('aria-label')).toBe('View ThreeUI on GitHub, 0 stars');
+		expect(link().getAttribute('aria-label')).toBe('View threeui-svelte on GitHub, 0 stars');
 		unmount(app);
 		expect(signal?.aborted).toBe(true);
 	});

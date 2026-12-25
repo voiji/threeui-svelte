@@ -12,7 +12,7 @@
 <main class="browse-page" aria-labelledby="not-found-title">
 	<header class="browse-header">
 		<h1 id="not-found-title">Page not found</h1>
-		<p class="lede">This ThreeUI URL does not match a component, variant, or documentation page.</p>
+		<p class="lede">This URL does not match a component, variant, or documentation page.</p>
 		<a href={siteHref(STATIC_ROUTE_PATHS.browse)}>Browse all components</a>
 	</header>
 </main>

@@ -23,7 +23,7 @@
 	href={GITHUB_REPOSITORY_URL}
 	target="_blank"
 	rel="noreferrer"
-	aria-label="View ThreeUI on GitHub, {stars} stars"
+	aria-label="View threeui-svelte on GitHub, {stars} stars"
 >
 	<Icon name="github" />
 	<span>{formatStars(stars)}</span>

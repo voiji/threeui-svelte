@@ -23,7 +23,7 @@ describe('the (site) error page', () => {
 		expect(main.getAttribute('aria-labelledby')).toBe('not-found-title');
 		expect(main.querySelector('header.browse-header h1#not-found-title')?.textContent).toBe('Page not found');
 		expect(main.querySelector('p.lede')?.textContent).toBe(
-			'This ThreeUI URL does not match a component, variant, or documentation page.'
+			'This URL does not match a component, variant, or documentation page.'
 		);
 		const link = main.querySelector('a')!;
 		expect(link.getAttribute('href')).toBe('/browse');

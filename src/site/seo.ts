@@ -102,12 +102,12 @@ export function buildRouteSeo(
   let structuredData: Record<string, unknown> | undefined;
 
   if (route.page === "installation") {
-    title = brandedTitle("Install ThreeUI for Svelte");
+    title = brandedTitle("Installation");
     description = "Install @voiji/threeui-svelte, check the requirements, and copy a usage example.";
     structuredData = {
       "@context": "https://schema.org",
       "@type": "TechArticle",
-      headline: "Install ThreeUI for Svelte",
+      headline: "Install threeui-svelte",
       description,
       url: absoluteUrl(origin, canonicalPath),
       about: { "@type": "SoftwareApplication", name: SITE_NAME, applicationCategory: "DeveloperApplication" },

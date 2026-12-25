@@ -71,7 +71,7 @@
 		</button>
 	</div>
 	<div class="sb-scroll scroll-area" onscroll={hidePreview}>
-		<nav class="sb-nav" aria-label="ThreeUI documentation">
+		<nav class="sb-nav" aria-label="threeui-svelte documentation">
 			<div class="nav-section">
 				<h2 class="nav-label">Documentation</h2>
 				<div class="nav-list nav-list-root">
@@ -99,7 +99,7 @@
 						aria-expanded={expanded}
 						onclick={() => (expanded = !expanded)}
 					>
-						<span>ThreeUI</span>
+						<span>threeui-svelte</span>
 						<Icon name="maximize" class="maximize-icon" />
 					</button>
 				</h2>

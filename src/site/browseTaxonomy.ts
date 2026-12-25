@@ -99,7 +99,7 @@ const CATEGORY_FAQS: Readonly<Record<string, readonly BrowseFaq[]>> = Object.fre
       answer: "A Three.js component is a reusable 3D scene, interaction, or visual effect packaged so it can be adapted and added to a website without rebuilding the idea from scratch.",
     }),
     Object.freeze({
-      question: "Do ThreeUI components require Svelte?",
+      question: "Do threeui-svelte components require Svelte?",
       answer: "The components ship as the Svelte 5 package @voiji/threeui-svelte. Each item identifies its runtime and implementation source, so the visual idea can also be adapted to another stack.",
     }),
     Object.freeze({

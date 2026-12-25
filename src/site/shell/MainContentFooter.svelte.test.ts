@@ -20,6 +20,8 @@ describe('MainContentFooter', () => {
 		const links = [...footer.querySelectorAll('a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')]);
 		expect(links).toEqual([
 			['', '/browse'],
+			['Meng To', 'https://mengto.com/'],
+			['voiji', 'https://voiji.dev'],
 			['Browse', '/browse'],
 			['Installation', '/installation'],
 			['Three.js Components', '/three-js'],
@@ -28,6 +30,9 @@ describe('MainContentFooter', () => {
 			['WebGL Backgrounds', '/backgrounds'],
 			['GitHub', 'https://github.com/voiji/threeui-svelte']
 		]);
+		expect(footer.querySelector('.main-content-footer__identity')!.textContent!.replace(/\s+/g, ' ')).toContain(
+			'Built by Meng To. Ported to Svelte by voiji.'
+		);
 		const brand = footer.querySelector('.main-content-footer__identity > a')!;
 		expect(brand.getAttribute('aria-label')).toBe('Browse threeui-svelte');
 		expect(brand.querySelector('.brand-wordmark')).not.toBeNull();

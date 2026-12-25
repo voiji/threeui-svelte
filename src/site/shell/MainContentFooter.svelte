@@ -24,6 +24,10 @@
 				<BrandMark />
 			</a>
 			<p>Procedural Three.js components, templates, and shaders for interactive websites.</p>
+			<p>
+				Built by <a href="https://mengto.com/" target="_blank" rel="noreferrer">Meng To</a>. Ported to Svelte by
+				<a href="https://voiji.dev" target="_blank" rel="noreferrer">voiji</a>.
+			</p>
 		</div>
 
 		<nav class="main-content-footer__nav" aria-label="Product">

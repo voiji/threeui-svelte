@@ -130,7 +130,7 @@ export function buildCopyPrompt(options: CopyPromptOptions): string {
 	const name = shader.importName;
 	const page = STATIC_PAGES[shader.id];
 	return [
-		`# Add <${name} /> from ThreeUI Svelte to this app`,
+		`# Add <${name} /> from threeui-svelte to this app`,
 		'',
 		`You work in an existing Svelte 5 app. Install the npm package and import the component from it. Do not write the component again from its description.`,
 		'',

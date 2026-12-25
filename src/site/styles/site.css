@@ -3222,6 +3222,12 @@ tbody tr:not(:last-child) {
   line-height: 19px;
 }
 
+.main-content-footer__identity p a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .main-content-footer__nav {
   display: flex;
   align-items: flex-start;
