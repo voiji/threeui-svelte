@@ -11,9 +11,13 @@ The Community components include the ThreeUI-authored images, textures, and othe
 
 The public sync explicitly removes the SF Pro font files used by the private source snapshot and uses the system-font fallback instead.
 
+## Catalog thumbnails
+
+The files in `static/thumbnails` are pictures of the components in this repository, taken with `scripts/capture-thumbnails.mjs`. No thumbnail of `https://threeui.com` is copied.
+
 ## External catalog media
 
-Catalog thumbnails and preview videos are loaded from `https://threeui.com`. They are not copied into this repository and are not covered by this repository's MIT license.
+Catalog preview videos are loaded from `https://threeui.com`. They are not copied into this repository and are not covered by this repository's MIT license.
 
 Some Community HTML scenes also reference open-source browser libraries from public CDNs and ThreeUI-managed public image/video endpoints. They require no account, token, or paid API. Those remote files are not redistributed by this repository.
 

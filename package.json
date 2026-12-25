@@ -26,7 +26,9 @@
     "!dist/**/*.spec.*",
     "!dist/test-utils",
     "static",
-    "!static/threeui-mark.svg",
+    "!static/thumbnails",
+    "!static/threeui-svelte-mark.svg",
+    "!static/threeui-svelte-preview.jpg",
     "ASSET-LICENSES.md",
     "FONT-LICENSES.md",
     "THIRD_PARTY_NOTICES.md"
@@ -69,6 +71,7 @@
     "smoke": "node scripts/smoke-package.mjs",
     "catalog:contract": "node scripts/generate-catalog-contract.mjs",
     "catalog:sources": "node scripts/generate-catalog-sources.mjs",
+    "thumbnails": "vite build && node scripts/capture-thumbnails.mjs",
     "parity:probe": "node tests/parity/probe.mjs",
     "parity:serve": "npm run build && node tests/parity/serve.mjs",
     "parity": "npm run build && node tests/parity/run.mjs",

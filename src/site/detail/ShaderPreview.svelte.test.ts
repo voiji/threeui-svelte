@@ -7,7 +7,10 @@ import ShaderPreview from './ShaderPreview.svelte';
 
 // The jsdom build of $app/env/public needs the dev server. The base path shows in the static pages.
 vi.mock('$app/env/public', () => ({ BASE_PATH: '', SITE_ORIGIN: 'http://localhost:4173' }));
-vi.mock('../shell/siteUrl.js', () => ({ siteHref: (path: string) => `/base${path}` }));
+vi.mock('../shell/siteUrl.js', () => ({
+	siteHref: (path: string) => `/base${path}`,
+	mediaHref: (url: string) => (url.startsWith('/') ? `/base${url}` : url)
+}));
 
 const loaders = vi.hoisted(() => ({}) as Record<string, ReturnType<typeof vi.fn>>);
 vi.mock('../catalog/loaders.js', () => ({ COMPONENT_LOADERS: loaders }));
@@ -60,7 +63,7 @@ describe('ShaderPreview', () => {
 		expect(preview.dataset.variant).toBe(variant.id);
 		expect(preview.classList.contains('tall-page-preview')).toBe(false);
 		const image = preview.querySelector('img.preview-thumbnail')!;
-		expect(image.getAttribute('src')).toBe(`https://threeui.com${variant.thumbnail}`);
+		expect(image.getAttribute('src')).toBe(`/base${variant.thumbnail}`);
 		expect(image.getAttribute('alt')).toBe(`${predictive.label} — ${variant.label} preview`);
 		expect(one('.tools')).toBeNull();
 
@@ -113,7 +116,7 @@ describe('ShaderPreview', () => {
 		props.variant = undefined;
 		flushSync();
 		expect(one('.fake-effect')).toBeNull();
-		expect(one('img.preview-thumbnail').getAttribute('src')).toBe(`https://threeui.com${sylva.thumbnail}`);
+		expect(one('img.preview-thumbnail').getAttribute('src')).toBe(`/base${sylva.thumbnail}`);
 		await settle();
 		expect(one('.fake-effect')).not.toBeNull();
 		unmount(app);

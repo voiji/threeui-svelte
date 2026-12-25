@@ -20,3 +20,8 @@ export function appPathname(pathname: string): string {
 export function siteHref(path: string): string {
 	return resolve(path.replace(/^\/+/, ''));
 }
+
+/** The URL of a thumbnail or a video: a path of this site gets the base path, and a URL of another host stays. */
+export function mediaHref(url: string): string {
+	return url.startsWith('/') ? siteHref(url) : url;
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">threeui-svelte</title>
+  <desc id="desc">Three slanted bars that step into the letter S.</desc>
+  <style>
+    path { fill: #050608; }
+    @media (prefers-color-scheme: dark) {
+      path { fill: #fff; }
+    }
+  </style>
+  <path d="M196 60H452L396 164H140ZM128 204H384V308H128ZM116 348H372L316 452H60Z" />
+</svg>

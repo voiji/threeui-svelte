@@ -108,7 +108,7 @@ describe('Sidebar', () => {
 		unmount(app);
 	});
 
-	test('shows the hover thumbnail outside .sb-scroll, through the media base URL', () => {
+	test('shows the hover thumbnail outside .sb-scroll', () => {
 		const app = mount(SidebarHost, { target: document.body });
 		flushSync();
 		const link = navLinks()[2];
@@ -118,7 +118,7 @@ describe('Sidebar', () => {
 		expect(tooltip.parentElement!.classList.contains('sidebar')).toBe(true);
 		expect(tooltip.getAttribute('aria-hidden')).toBe('true');
 		expect(tooltip.style.getPropertyValue('--sidebar-preview-top')).toBe('12px');
-		expect(tooltip.querySelector('img')!.getAttribute('src')).toMatch(/^https:\/\/threeui\.com\/thumbnails\//);
+		expect(tooltip.querySelector('img')!.getAttribute('src')).toMatch(/^\/thumbnails\//);
 		link.dispatchEvent(new PointerEvent('pointerleave'));
 		flushSync();
 		expect(document.querySelector('.sidebar-preview-tooltip')).toBeNull();

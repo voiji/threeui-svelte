@@ -14,7 +14,7 @@
 		import HoverPreview, { previewAllowed } from './HoverPreview.svelte';
 	import Icon from './Icon.svelte';
 	import { getShell } from './shell.svelte.js';
-	import { siteHref } from './siteUrl.js';
+	import { mediaHref, siteHref } from './siteUrl.js';
 
 	type Tooltip = { result: CatalogResult; left: number; top: number; side: 'top' | 'bottom' };
 
@@ -122,9 +122,9 @@
 				onclick={() => select(result)}
 			>
 				<span class="search-result-thumbnail" aria-hidden="true">
-					<img src={media.thumbnail} alt="" width="320" height="180" decoding="async" />
+					<img src={mediaHref(media.thumbnail)} alt="" width="320" height="180" decoding="async" />
 					{#if activePreview === resultId}
-						<HoverPreview class="search-result-preview-video" src={media.preview} poster={media.thumbnail} />
+						<HoverPreview class="search-result-preview-video" src={mediaHref(media.preview)} poster={mediaHref(media.thumbnail)} />
 					{/if}
 				</span>
 			</button>

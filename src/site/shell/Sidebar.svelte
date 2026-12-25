@@ -10,7 +10,7 @@
 	import Icon from './Icon.svelte';
 	import ThemeButtons from './ThemeButtons.svelte';
 	import { getShell } from './shell.svelte.js';
-	import { siteHref } from './siteUrl.js';
+	import { mediaHref, siteHref } from './siteUrl.js';
 
 	type Preview = { thumbnail: string; top: number; left: number };
 
@@ -166,7 +166,7 @@
 			style:--sidebar-preview-left="{preview.left}px"
 			aria-hidden="true"
 		>
-			<img src={resolvePublicMediaUrl(preview.thumbnail)} alt="" />
+			<img src={mediaHref(resolvePublicMediaUrl(preview.thumbnail))} alt="" />
 		</div>
 	{/if}
 </aside>

@@ -78,10 +78,10 @@ describe('BrowsePage', () => {
 		unmount(app);
 	});
 
-	it('loads every thumbnail from the media host, the first 6 eagerly', () => {
+	it('loads every thumbnail from the site itself, the first 6 eagerly', () => {
 		const app = render();
 		const images = all<HTMLImageElement>('.browse-media img');
-		for (const img of images) expect(img.getAttribute('src')).toMatch(/^https:\/\/threeui\.com\/thumbnails\//);
+		for (const img of images) expect(img.getAttribute('src')).toMatch(/^\/thumbnails\//);
 		expect(images.slice(0, 6).every((img) => img.getAttribute('loading') === 'eager')).toBe(true);
 		expect(images[6].getAttribute('loading')).toBe('lazy');
 		unmount(app);
@@ -153,7 +153,7 @@ describe('BrowsePage', () => {
 		flushSync();
 		const video = link.querySelector('video')!;
 		expect(video.getAttribute('src')).toMatch(/^https:\/\/threeui\.com\/previews\//);
-		expect(video.getAttribute('poster')).toMatch(/^https:\/\/threeui\.com\/thumbnails\//);
+		expect(video.getAttribute('poster')).toMatch(/^\/thumbnails\//);
 		expect(all('.browse-media video')).toHaveLength(1);
 		link.dispatchEvent(new Event('pointerleave'));
 		flushSync();

@@ -28,7 +28,7 @@ describe('Seo', () => {
 		expect(meta('meta[property="og:title"]')).toBe(document.title);
 		expect(meta('meta[property="og:description"]')).toBe(meta('meta[name="description"]'));
 		expect(meta('meta[property="og:url"]')).toBe(canonical);
-		expect(meta('meta[property="og:image"]')).toMatch(/^https:\/\//);
+		expect(meta('meta[property="og:image"]')).toMatch(/^http:\/\/localhost:4173\/thumbnails\//);
 		expect(meta('meta[name="twitter:card"]')).toBe('summary_large_image');
 		expect(meta('meta[name="twitter:title"]')).toBe(document.title);
 		expect(meta('meta[name="twitter:description"]')).toBe(meta('meta[name="description"]'));

@@ -26,9 +26,10 @@ describe('media paths', () => {
 		expect(isPublicMediaPath(undefined)).toBe(false);
 	});
 
-	it('resolves a path against the upstream host by default', () => {
+	it('serves a thumbnail from the site and a preview from the upstream host by default', () => {
 		expect(DEFAULT_MEDIA_BASE_URL).toBe('https://threeui.com');
-		expect(resolvePublicMediaUrl('/thumbnails/a.jpg')).toBe('https://threeui.com/thumbnails/a.jpg');
+		expect(resolvePublicMediaUrl('/thumbnails/a.jpg')).toBe('/thumbnails/a.jpg');
+		expect(resolvePublicMediaUrl('/previews/a.webm')).toBe('https://threeui.com/previews/a.webm');
 	});
 
 	it('reads the one setting VITE_MEDIA_BASE_URL', () => {

@@ -98,10 +98,10 @@ describe('SearchDialog', () => {
 		unmount(app);
 	});
 
-	it('loads each thumbnail from the media host', () => {
+	it('loads each thumbnail from the site itself', () => {
 		const { app } = render();
 		for (const img of document.querySelectorAll('.search-result-thumbnail img')) {
-			expect(img.getAttribute('src')).toMatch(/^https:\/\/threeui\.com\/thumbnails\//);
+			expect(img.getAttribute('src')).toMatch(/^\/thumbnails\//);
 		}
 		unmount(app);
 	});
@@ -143,7 +143,7 @@ describe('SearchDialog', () => {
 		flushSync();
 		const video = button.querySelector('video.search-result-preview-video')!;
 		expect(video.getAttribute('src')).toMatch(/^https:\/\/threeui\.com\/previews\//);
-		expect(video.getAttribute('poster')).toMatch(/^https:\/\/threeui\.com\/thumbnails\//);
+		expect(video.getAttribute('poster')).toMatch(/^\/thumbnails\//);
 		const tooltip = document.querySelector('.search-result-tooltip')!;
 		expect(tooltip.getAttribute('role')).toBe('tooltip');
 		expect(button.getAttribute('aria-describedby')).toBe(tooltip.id);

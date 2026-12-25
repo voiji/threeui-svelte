@@ -87,7 +87,7 @@ describe('ShaderDetail', () => {
 		const variant = predictive.variants![1];
 		const { app } = render({ shader: predictive, variantId: variant.id });
 		expect(one('.preview').getAttribute('data-variant')).toBe(variant.id);
-		expect(one('img.preview-thumbnail').getAttribute('src')).toBe(`https://threeui.com${variant.thumbnail}`);
+		expect(one('img.preview-thumbnail').getAttribute('src')).toBe(variant.thumbnail);
 		unmount(app);
 	});
 

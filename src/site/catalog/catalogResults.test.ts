@@ -1,13 +1,14 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CATALOG_RESULTS, catalogResultId, catalogResultMedia } from './catalogResults.js';
 
 const byId = (id: string) => CATALOG_RESULTS.find((result) => catalogResultId(result) === id)!;
 
 describe('catalogResultMedia', () => {
-	it('gives the remote thumbnail and preview of a variant', () => {
+	it('gives the local thumbnail and the remote preview of a variant', () => {
 		const result = byId('sylva-hero--living-green');
 		expect(catalogResultMedia(result)).toEqual({
-			thumbnail: `https://threeui.com${result.variant!.thumbnail}`,
+			thumbnail: result.variant!.thumbnail,
 			preview: `https://threeui.com${result.variant!.preview}`
 		});
 	});
@@ -23,10 +24,11 @@ describe('catalogResultMedia', () => {
 		);
 	});
 
-	it('gives a remote URL for every result', () => {
+	it('has a thumbnail file and a remote preview URL for every result', () => {
 		for (const result of CATALOG_RESULTS) {
 			const media = catalogResultMedia(result);
-			expect(media.thumbnail, catalogResultId(result)).toMatch(/^https:\/\/threeui\.com\//);
+			expect(existsSync(`static${media.thumbnail}`), media.thumbnail).toBe(true);
+			expect(existsSync(`static${result.shader.thumbnail}`), result.shader.thumbnail).toBe(true);
 			expect(media.preview, catalogResultId(result)).toMatch(/^https:\/\/threeui\.com\//);
 		}
 	});

@@ -4,7 +4,7 @@
 	import type { ReadyShader, ShaderVariant } from '../catalog/data.js';
 	import { shaderRoutePath } from '../routes.js';
 	import HoverPreview, { previewAllowed } from '../shell/HoverPreview.svelte';
-	import { siteHref } from '../shell/siteUrl.js';
+	import { mediaHref, siteHref } from '../shell/siteUrl.js';
 
 	let { shader, variant: active }: { shader: ReadyShader; variant: ShaderVariant } = $props();
 
@@ -70,9 +70,9 @@
 					onblur={() => endPreview(variant.id)}
 				>
 					<span class="variant-option-thumbnail" aria-hidden="true">
-						<img src={media.thumbnail} alt="" width="640" height="360" loading="lazy" decoding="async" />
+						<img src={mediaHref(media.thumbnail)} alt="" width="640" height="360" loading="lazy" decoding="async" />
 						{#if previewId === variant.id && variant.preview}
-							<HoverPreview class="variant-option-preview-video" src={media.preview} poster={media.thumbnail} />
+							<HoverPreview class="variant-option-preview-video" src={mediaHref(media.preview)} poster={mediaHref(media.thumbnail)} />
 						{/if}
 					</span>
 					<span class="variant-option-label">

@@ -9,7 +9,7 @@
 	import { COMPONENT_LOADERS } from '../catalog/loaders.js';
 	import { staticProps } from '../catalog/staticPages.js';
 	import Icon from '../shell/Icon.svelte';
-	import { siteHref } from '../shell/siteUrl.js';
+	import { mediaHref, siteHref } from '../shell/siteUrl.js';
 	import PreviewFpsMeter from './PreviewFpsMeter.svelte';
 
 	let { shader, variant, props }: { shader: ReadyShader; variant?: ShaderVariant; props: Record<string, unknown> } =
@@ -52,7 +52,7 @@
 	{#if loaded?.id !== shader.id}
 		<img
 			class="preview-thumbnail"
-			src={catalogResultMedia({ shader, variant }).thumbnail}
+			src={mediaHref(catalogResultMedia({ shader, variant }).thumbnail)}
 			alt="{catalogResultLabel({ shader, variant })} preview"
 			width="1280"
 			height="720"

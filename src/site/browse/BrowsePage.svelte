@@ -5,7 +5,7 @@
 	import { browseCategoryRoutePath, browseTagRoutePath, shaderRoutePath, STATIC_ROUTE_PATHS } from '../routes.js';
 	import HoverPreview, { previewAllowed } from '../shell/HoverPreview.svelte';
 	import Icon from '../shell/Icon.svelte';
-	import { siteHref } from '../shell/siteUrl.js';
+	import { mediaHref, siteHref } from '../shell/siteUrl.js';
 	import {
 		BROWSE_CATEGORY_CHIPS,
 		BROWSE_SORT_MODES,
@@ -110,7 +110,7 @@
 					>
 						<span class="browse-media" aria-hidden="true">
 							<img
-								src={media.thumbnail}
+								src={mediaHref(media.thumbnail)}
 								alt=""
 								width="640"
 								height="360"
@@ -118,7 +118,7 @@
 								decoding="async"
 							/>
 							{#if activePreview === resultId}
-								<HoverPreview src={media.preview} poster={media.thumbnail} />
+								<HoverPreview src={mediaHref(media.preview)} poster={mediaHref(media.thumbnail)} />
 							{/if}
 						</span>
 						<span class="browse-details">

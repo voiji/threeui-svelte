@@ -60,7 +60,7 @@ describe('buildRouteSeo', () => {
 		const detail = seo('/landing-pages/kage-landing-page');
 		expect(detail.title).toBe('Kage Landing Page | threeui-svelte');
 		expect(detail.canonical).toBe(`${ORIGIN}/landing-pages/kage-landing-page`);
-		expect(detail.image).toBe('https://threeui.com/thumbnails/kage-landing-page.jpg');
+		expect(detail.image).toBe(`${ORIGIN}/thumbnails/kage-landing-page.jpg`);
 		expect(detail.structuredData).toMatchObject({
 			'@type': 'SoftwareSourceCode',
 			codeRepository: 'https://github.com/voiji/threeui-svelte',
@@ -72,7 +72,7 @@ describe('buildRouteSeo', () => {
 		expect(variant.description).toBe(
 			'A Chladni-inspired bell field with nodal metal patterns and rising foundry embers.'
 		);
-		expect(variant.image).toBe('https://threeui.com/thumbnails/bell-field.jpg');
+		expect(variant.image).toBe(`${ORIGIN}/thumbnails/bell-field.jpg`);
 		expect(variant.structuredData).toMatchObject({ isBasedOn: `${ORIGIN}/backgrounds/portal-field` });
 	});
 
