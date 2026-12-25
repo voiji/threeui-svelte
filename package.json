@@ -4,6 +4,7 @@
   "description": "Svelte 5 and Threlte port of the ThreeUI Community components: shaders, Three.js scenes, and interactive templates.",
   "license": "MIT",
   "type": "module",
+  "packageManager": "pnpm@10.33.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/voiji/threeui-svelte.git"
@@ -61,9 +62,9 @@
   },
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build && npm run package",
+    "build": "vite build && pnpm package",
     "package": "svelte-kit sync && svelte-package && publint",
-    "prepack": "npm run package",
+    "prepack": "pnpm package",
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -75,9 +76,9 @@
     "thumbnails": "vite build && node scripts/capture-thumbnails.mjs",
     "previews": "vite build && node scripts/capture-previews.mjs",
     "parity:probe": "node tests/parity/probe.mjs",
-    "parity:serve": "npm run build && node tests/parity/serve.mjs",
-    "parity": "npm run build && node tests/parity/run.mjs",
-    "parity:pages": "npm run build && node tests/parity/pages.mjs"
+    "parity:serve": "pnpm build && node tests/parity/serve.mjs",
+    "parity": "pnpm build && node tests/parity/run.mjs",
+    "parity:pages": "pnpm build && node tests/parity/pages.mjs"
   },
   "peerDependencies": {
     "@threlte/core": "^8.7.0",

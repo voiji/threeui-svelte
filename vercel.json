@@ -1,7 +1,8 @@
 {
 	"$schema": "https://openapi.vercel.sh/vercel.json",
 	"framework": null,
-	"buildCommand": "SITE_ORIGIN=\"${SITE_ORIGIN:-https://$VERCEL_PROJECT_PRODUCTION_URL}\" npx vite build",
+	"installCommand": "pnpm install --frozen-lockfile",
+	"buildCommand": "SITE_ORIGIN=\"${SITE_ORIGIN:-https://$VERCEL_PROJECT_PRODUCTION_URL}\" pnpm exec vite build",
 	"outputDirectory": "build",
 	"cleanUrls": true,
 	"trailingSlash": false,

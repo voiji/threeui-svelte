@@ -1,6 +1,6 @@
 // Photographs the live preview of each catalog page and writes static/thumbnails/<name>.jpg.
 // The thumbnails of threeui.com are not under the MIT license, so the site shows its own.
-// Usage: npx vite build && node scripts/capture-thumbnails.mjs [--wait=<ms>] [name ...]
+// Usage: pnpm exec vite build && node scripts/capture-thumbnails.mjs [--wait=<ms>] [name ...]
 // Without a name it takes every thumbnail.
 import { mkdirSync } from 'node:fs';
 import { captureAll } from './capture.mjs';

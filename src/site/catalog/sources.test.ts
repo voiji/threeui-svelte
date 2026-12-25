@@ -73,9 +73,9 @@ const COUNTS: Record<string, [files: number, assets: number]> = {
 };
 
 describe('the source lists', () => {
-	it('match the source files. If it fails, run npm run catalog:sources', () => {
+	it('match the source files. If it fails, run pnpm catalog:sources', () => {
 		const committed = read('src/site/catalog/sources.generated.ts');
-		expect(committed === renderCatalogSources(catalogSources()), 'run npm run catalog:sources').toBe(true);
+		expect(committed === renderCatalogSources(catalogSources()), 'run pnpm catalog:sources').toBe(true);
 		// This walks and renders every source file, which takes about 3 s; the default limit is 5000 ms.
 	}, 30_000);
 

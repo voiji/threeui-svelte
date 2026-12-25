@@ -59,21 +59,23 @@ Some of these pages load libraries, fonts or images from other servers, so they 
 
 ## Work on this repository
 
+This repository uses [pnpm](https://pnpm.io).
+
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 | Command | What it does |
 | --- | --- |
-| `npm run check` | Checks the types. |
-| `npm test` | Runs the unit and server-render tests. |
-| `npm run build` | Builds the site into `build/` and the package into `dist/`. |
-| `npm run test:build` | Checks the built site. |
-| `npm run smoke` | Installs the built package in a new SvelteKit app and builds it. |
-| `npm run catalog:sources` | Updates the source lists of the Code tab. Run it after a change in `src/lib`. |
-| `npm run parity` | Compares each component with the React version. It needs the setup below. |
-| `npm run parity:pages` | Takes pictures of whole pages in both versions, for you to compare. It needs the same setup. |
+| `pnpm check` | Checks the types. |
+| `pnpm test` | Runs the unit and server-render tests. |
+| `pnpm build` | Builds the site into `build/` and the package into `dist/`. |
+| `pnpm test:build` | Checks the built site. |
+| `pnpm smoke` | Installs the built package in a new SvelteKit app and builds it. |
+| `pnpm catalog:sources` | Updates the source lists of the Code tab. Run it after a change in `src/lib`. |
+| `pnpm parity` | Compares each component with the React version. It needs the setup below. |
+| `pnpm parity:pages` | Takes pictures of whole pages in both versions, for you to compare. It needs the same setup. |
 
 The site runs on Vercel, with the settings in `vercel.json`. The build takes the site address from the production domain of the Vercel project. On another host, set `SITE_ORIGIN` to the address of the site, and `BASE_PATH` to its folder, if it has one. Without `SITE_ORIGIN`, the links for search engines point at `http://localhost:4173`.
 
@@ -90,10 +92,10 @@ npx vite build
 
 In that build, `spark-badge.html` stops with an error. Copy `static/spark-badge.html` of this repository over `dist/spark-badge.html` to compare it.
 
-`npm run parity` opens each component in both versions, stops the clock, and compares the pictures. The report is `tests/parity/report/index.html`. Add names to compare only some, for example `npm run parity -- crt gallery`. The browser draws with Metal, so on a machine that is not a Mac, set `PARITY_RENDERER=software`, which is much slower for the heavy scenes.
+`pnpm parity` opens each component in both versions, stops the clock, and compares the pictures. The report is `tests/parity/report/index.html`. Add names to compare only some, for example `pnpm parity crt gallery`. The browser draws with Metal, so on a machine that is not a Mac, set `PARITY_RENDERER=software`, which is much slower for the heavy scenes.
 
-`npm run parity:pages` writes its pictures to `tests/parity/report-pages/index.html`.
+`pnpm parity:pages` writes its pictures to `tests/parity/report-pages/index.html`.
 
 ## License
 
-MIT. See `LICENSE`, `ASSET-LICENSES.md`, `FONT-LICENSES.md` and `THIRD_PARTY_NOTICES.md`. The thumbnails and the preview videos of the catalog show the components in this repository. `npm run thumbnails` and `npm run previews` take them again. The videos need ffmpeg.
+MIT. See `LICENSE`, `ASSET-LICENSES.md`, `FONT-LICENSES.md` and `THIRD_PARTY_NOTICES.md`. The thumbnails and the preview videos of the catalog show the components in this repository. `pnpm thumbnails` and `pnpm previews` take them again. The videos need ffmpeg.

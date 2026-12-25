@@ -67,7 +67,7 @@ export async function startServers() {
 	if (used.length) {
 		throw new Error(
 			`Port ${used.join(' and ')} is already in use. Stop the process on it ` +
-				'(for example a running "npm run dev" or "vite preview") and run the parity tool again, ' +
+				'(for example a running "pnpm dev" or "vite preview") and run the parity tool again, ' +
 				'or set PARITY_PORT and PARITY_REFERENCE_PORT to free ports.'
 		);
 	}

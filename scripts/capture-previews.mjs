@@ -1,6 +1,6 @@
 // Films the live preview of each catalog page and writes static/previews/<name>.webm: a silent loop of 4 seconds.
 // The videos of threeui.com are not under the MIT license, so the site shows its own.
-// Usage: npx vite build && node scripts/capture-previews.mjs [name ...]
+// Usage: pnpm exec vite build && node scripts/capture-previews.mjs [name ...]
 // Without a name it takes every video. It needs ffmpeg with libvpx-vp9.
 import { execFile, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';

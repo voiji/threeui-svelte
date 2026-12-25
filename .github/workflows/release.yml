@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # The version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -30,20 +32,21 @@ jobs:
           version=$(node -p "require('./package.json').version")
           case "$version" in *-*) echo "The version $version is a pre-release. npm refuses it without a tag, so publish it by hand." >&2; exit 1 ;; esac
           test "$TAG" = "v$version"
-      - run: npm ci
-      - run: npm run check
-      - run: npm test
-      - run: npm run package
-      - run: npm run smoke
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test
+      - run: pnpm package
+      - run: pnpm smoke
       # --ignore-scripts: prepack would build dist again, after the smoke test.
-      - run: npm pack --ignore-scripts
+      - run: pnpm pack --config.ignore-scripts=true
       - uses: actions/upload-artifact@v7
         with:
           name: package
           path: '*.tgz'
           if-no-files-found: error
 
-  # This job publishes the file of the first job. It runs no code of the repository.
+  # This job publishes the file of the first job. It runs no code of the repository. It uses the npm
+  # that comes with Node, so the job with the right to publish needs no other tool.
   publish:
     needs: package
     runs-on: ubuntu-latest

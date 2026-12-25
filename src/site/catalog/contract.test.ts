@@ -12,7 +12,7 @@ const catalogFolder = dirname(fileURLToPath(import.meta.url));
 const componentsFolder = join(catalogFolder, '../../lib/components');
 
 describe('the contract file', () => {
-	test('matches the catalog. If it fails, run npm run catalog:contract', () => {
+	test('matches the catalog. If it fails, run pnpm catalog:contract', () => {
 		const committed = readFileSync(join(catalogFolder, 'contract.generated.ts'), 'utf8');
 		expect(committed).toBe(renderCatalogContract(READY_SHADERS));
 	});

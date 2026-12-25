@@ -21,7 +21,7 @@ const canonical = (text: string) => /<link rel="canonical" href="([^"]*)"/.exec(
 const robots = (text: string) => /<meta name="robots" content="([^"]*)"/.exec(text)?.[1];
 
 if (!existsSync(join(BUILD, 'index.html'))) {
-	throw new Error('build/index.html is missing. Run npm run build first, with the same BASE_PATH and SITE_ORIGIN.');
+	throw new Error('build/index.html is missing. Run pnpm build first, with the same BASE_PATH and SITE_ORIGIN.');
 }
 
 function htmlFiles(dir: string): string[] {

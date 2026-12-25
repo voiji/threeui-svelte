@@ -17,18 +17,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # The version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           package-manager-cache: false
-      - run: npm ci
-      - run: npm run check
-      - run: npm test
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test
       # The unit tests mock BASE_PATH as ''. This build and its test are the only guard of the sub-path.
-      - run: npm run build
+      - run: pnpm build
         env: &site
           BASE_PATH: /threeui-svelte
           SITE_ORIGIN: https://example.test
-      - run: npm run test:build
+      - run: pnpm test:build
         env: *site
-      - run: npm run smoke
+      - run: pnpm smoke
