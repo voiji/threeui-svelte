@@ -16,10 +16,10 @@ describe('MainContentFooter', () => {
 		flushSync();
 		const footer = document.querySelector('footer.main-content-footer')!;
 		expect(footer.hasAttribute('data-main-content-footer')).toBe(true);
-		expect(footer.getAttribute('aria-label')).toBe('ThreeUI footer');
+		expect(footer.getAttribute('aria-label')).toBe('threeui-svelte footer');
 		const links = [...footer.querySelectorAll('a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')]);
 		expect(links).toEqual([
-			['threeui', '/browse'],
+			['', '/browse'],
 			['Browse', '/browse'],
 			['Installation', '/installation'],
 			['Three.js Components', '/three-js'],
@@ -28,6 +28,9 @@ describe('MainContentFooter', () => {
 			['WebGL Backgrounds', '/backgrounds'],
 			['GitHub', 'https://github.com/voiji/threeui-svelte']
 		]);
+		const brand = footer.querySelector('.main-content-footer__identity > a')!;
+		expect(brand.getAttribute('aria-label')).toBe('Browse threeui-svelte');
+		expect(brand.querySelector('.brand-wordmark')).not.toBeNull();
 		expect([...footer.querySelectorAll('nav')].map((nav) => nav.getAttribute('aria-label'))).toEqual([
 			'Product',
 			'Explore',
@@ -35,7 +38,7 @@ describe('MainContentFooter', () => {
 		]);
 		expect(footer.textContent).not.toMatch(/MCP|Pricing|Affiliates|Privacy|Terms/);
 		expect(footer.querySelector('.main-content-footer__meta')!.textContent).toContain(
-			`© ${new Date().getFullYear()} ThreeUI`
+			`© ${new Date().getFullYear()} threeui-svelte`
 		);
 		unmount(app);
 	});

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { browseCategoryRoutePath, STATIC_ROUTE_PATHS } from '../routes.js';
+	import BrandMark from './BrandMark.svelte';
 	import { GITHUB_REPOSITORY_URL } from './github.js';
 	import { siteHref } from './siteUrl.js';
 
@@ -16,18 +17,11 @@
 	];
 </script>
 
-<footer class="main-content-footer" data-main-content-footer aria-label="ThreeUI footer">
+<footer class="main-content-footer" data-main-content-footer aria-label="threeui-svelte footer">
 	<div class="main-content-footer__grid">
 		<div class="main-content-footer__identity">
-			<a href={siteHref(STATIC_ROUTE_PATHS.browse)}>
-				<span class="main-content-footer__brand" aria-label="ThreeUI">
-					<svg viewBox="0 0 32 32" aria-hidden="true">
-						<circle cx="16" cy="16" r="14" />
-						<path d="M5 12.2c4.3 4.2 8.2 4.8 12.4.9 4.1-3.7 7.7-4.5 9.6-2.9" />
-						<path d="M5 19.7c4.3 4.2 8.2 4.8 12.4.9 4.1-3.7 7.7-4.5 9.6-2.9" />
-					</svg>
-					<strong>threeui</strong>
-				</span>
+			<a href={siteHref(STATIC_ROUTE_PATHS.browse)} aria-label="Browse threeui-svelte">
+				<BrandMark />
 			</a>
 			<p>Procedural Three.js components, templates, and shaders for interactive websites.</p>
 		</div>
@@ -53,7 +47,7 @@
 	</div>
 
 	<div class="main-content-footer__meta">
-		<span>© {new Date().getFullYear()} ThreeUI</span>
+		<span>© {new Date().getFullYear()} threeui-svelte</span>
 		<span>Three.js · WebGL · GLSL</span>
 	</div>
 </footer>

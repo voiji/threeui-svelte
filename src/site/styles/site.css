@@ -3215,35 +3215,6 @@ tbody tr:not(:last-child) {
   display: inline-flex;
 }
 
-.main-content-footer__brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--foreground);
-}
-
-.main-content-footer__brand svg {
-  width: 28px;
-  height: 28px;
-  flex: none;
-  overflow: visible;
-  fill: currentColor;
-}
-
-.main-content-footer__brand path {
-  fill: none;
-  stroke: var(--content-bg);
-  stroke-linecap: round;
-  stroke-width: 1.8;
-}
-
-.main-content-footer__brand strong {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.45px;
-  line-height: 24px;
-}
-
 .main-content-footer__identity p {
   max-width: 39ch;
   margin: 16px 0 0;
